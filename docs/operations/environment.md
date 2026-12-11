@@ -53,7 +53,7 @@ just test
 
 Shell scripts are declared LF in the repository. A checkout or archive exported with CRLF line endings produces shell scripts that POSIX `sh` cannot parse, so export with `git -c core.autocrlf=false` when copying a commit into the Linux filesystem.
 
-On a cold installation, let the standalone `yaci-devkit download` command extract the pinned devnet components before starting the tests. The scaffold gives the node, indexer and faucet 150 seconds to start, and a first cold download can exceed that window; set `DEVNET_READY_SECONDS` to allow longer (CI uses 600).
+On a cold installation, run `sh devnet/scripts/fetch-components.sh` first. It downloads the devnet node, Yaci Store and Ogmios with `yaci-devkit download` and stops the CLI once they are in place, because the first start otherwise downloads them inside the test's 150-second readiness window and the release hosts can be slower than that. `DEVNET_READY_SECONDS` raises the window (CI uses 300).
 
 ## Commands
 
