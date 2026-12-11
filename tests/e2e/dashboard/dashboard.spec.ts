@@ -1726,7 +1726,7 @@ test("smart contracts: the deployed scripts, verified, inspected and test-encode
   await expect(list.getByText("Dec 08, 2026").first()).toBeVisible();
   const details = page.getByTestId("contract-details");
   await expect(details).toHaveAttribute("data-contract", "shield");
-  await expect(details).toContainText("0407…60aa");
+  await expect(details).toContainText("6b58…2762");
   await expect(details).toContainText("Dec 08, 2026, 14:26:08 UTC");
 
   // Filter to the CIP-113 standard, search, and open the registry.
