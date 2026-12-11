@@ -13,12 +13,13 @@
 
 *Built for the **Cardano DevX Hackathon ("Build DeFi on Cardano", Dec 10–15, 2026)** targeting [`cardano-init`](https://github.com/input-output-hk/cardano-init) and [`input-output-hk/contracts-library`](https://github.com/input-output-hk/contracts-library).*
 
-[TL;DR](#-30-second-tldr) · [Architecture](#-how-it-works) · [Business Model & Pitch](./PITCH.md) · [Product Experience](#-product-experience-28-feature-spec) · [Security Policy](./SECURITY.md) · [Timeline](#-when--execution-timeline) · [Team](#-team)
+[TL;DR](#tldr) · [Architecture](#architecture) · [Business Model & Pitch](./PITCH.md) · [Product Experience](#product-experience) · [Security Policy](./SECURITY.md) · [Timeline](#timeline) · [Team](#team)
 
 </div>
 
 ---
 
+<a id="tldr"></a>
 ## ⚡ 30-Second TL;DR
 
 | The Problem | The Protocol | Why It Makes Money |
@@ -41,6 +42,7 @@ Every loan is an **isolated, authenticated eUTxO** uniting up to three distinct 
 
 ---
 
+<a id="architecture"></a>
 ## ⚙️ How It Works
 
 ![CushionLend Shield Architecture](./docs/assets/architecture.svg)
@@ -104,6 +106,7 @@ Credit is already the highest-monetizing DeFi vertical on Cardano (per DeFiLlama
 
 ---
 
+<a id="product-experience"></a>
 ## 💡 Product Experience (28-Feature Spec)
 
 ![CushionLend Shield Conceptual Interface](./docs/assets/ui-preview.svg)
@@ -131,6 +134,7 @@ Every validator transition maps directly to the **Cardano Developer Portal Vulne
 
 ---
 
+<a id="timeline"></a>
 ## 🗓️ When — Execution Timeline & Preprod Manifest
 
 | Phase | Window (UTC) | Scope & Deliverable | Status |
@@ -166,6 +170,7 @@ Every validator transition maps directly to the **Cardano Developer Portal Vulne
 
 ---
 
+<a id="team"></a>
 ## 👥 Team
 
 | Member | Role & Focus |
