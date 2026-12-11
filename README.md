@@ -11,7 +11,7 @@
 [![Cardano DevX](https://img.shields.io/badge/Cardano_DevX-Hackathon_2026-00A86B?style=for-the-badge)](https://alwaystrue.io/hackathon)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-orange?style=for-the-badge)](./LICENSE)
 
-*Built for the **Cardano DevX Hackathon ("Build DeFi on Cardano", Dec 10–15, 2026)** targeting [`cardano-init`](https://github.com/input-output-hk/cardano-init) and [`input-output-hk/contracts-library`](https://github.com/input-output-hk/contracts-library).*
+*Built by **Team SOLUS** for the **Cardano DevX Hackathon ("Build DeFi on Cardano", Dec 10–15, 2026)** targeting [`cardano-init`](https://github.com/input-output-hk/cardano-init) and [`input-output-hk/contracts-library`](https://github.com/input-output-hk/contracts-library).*
 
 [TL;DR](#tldr) · [Architecture](#architecture) · [Business Model](./BUSINESS_MODEL.md) · [Product Experience](#product-experience) · [Security Policy](./SECURITY.md) · [Timeline](#timeline) · [Team](#team)
 
@@ -175,7 +175,7 @@ Every validator transition maps directly to the **Cardano Developer Portal Vulne
 ---
 
 <a id="team"></a>
-## 👥 Team
+## 👥 Team SOLUS
 
 | Member | Role & Focus |
 | :--- | :--- |
