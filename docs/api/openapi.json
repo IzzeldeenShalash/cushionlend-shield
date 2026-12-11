@@ -6127,6 +6127,136 @@
                           ],
                           "additionalProperties": false
                         },
+                        "summary": {
+                          "type": "object",
+                          "properties": {
+                            "borrowed": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "repaid": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "defaulted": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "refinanced": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "open": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "unclassified": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "partialRepayments": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "loansWithPartials": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "principal": {
+                              "maxItems": 4,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "asset": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 40,
+                                    "pattern": "^[A-Za-z0-9._ -]+$"
+                                  },
+                                  "loans": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 1000000
+                                  },
+                                  "average": {
+                                    "type": "string",
+                                    "pattern": "^(?:0|[1-9]\\d{0,19})$"
+                                  },
+                                  "largest": {
+                                    "type": "string",
+                                    "pattern": "^(?:0|[1-9]\\d{0,19})$"
+                                  }
+                                },
+                                "required": [
+                                  "asset",
+                                  "loans",
+                                  "average",
+                                  "largest"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "lent": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "protected": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "firstBlock": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 1000000000
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "lastBlock": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 1000000000
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "borrowed",
+                            "repaid",
+                            "defaulted",
+                            "refinanced",
+                            "open",
+                            "unclassified",
+                            "partialRepayments",
+                            "loansWithPartials",
+                            "principal",
+                            "lent",
+                            "protected",
+                            "firstBlock",
+                            "lastBlock"
+                          ],
+                          "additionalProperties": false
+                        },
                         "limitations": {
                           "type": "array",
                           "items": {
@@ -6142,6 +6272,7 @@
                         "borrower",
                         "lender",
                         "protector",
+                        "summary",
                         "limitations"
                       ],
                       "additionalProperties": false
@@ -6443,6 +6574,386 @@
                         "txHash",
                         "events",
                         "coverage"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "network",
+                        "asOf",
+                        "stale",
+                        "requestId"
+                      ],
+                      "properties": {
+                        "network": {
+                          "enum": [
+                            "preprod",
+                            "devnet"
+                          ]
+                        },
+                        "asOf": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "chainSlot": {
+                          "type": "string"
+                        },
+                        "stale": {
+                          "type": "boolean"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/pricing": {
+      "get": {
+        "summary": "Pricing history: interest rates and protector premium rates of indexed agreements with the same principal asset and term bucket, split by outcome (repaid, defaulted, refinanced, open), as 25th percentile, median and 75th percentile with the sample size; no range below three samples. A record of past agreements, not a quote or recommendation.",
+        "parameters": [
+          {
+            "name": "unit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:lovelace|[a-f0-9]{56}(?:[a-f0-9]{2}){0,32})$"
+            }
+          },
+          {
+            "name": "termDays",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9]\\d{0,2})(?:\\.\\d{1,6})?$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pricing history: interest rates and protector premium rates of indexed agreements with the same principal asset and term bucket, split by outcome (repaid, defaulted, refinanced, open), as 25th percentile, median and 75th percentile with the sample size; no range below three samples. A record of past agreements, not a quote or recommendation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "unit": {
+                          "type": "string",
+                          "pattern": "^(?:lovelace|[a-f0-9]{56}(?:[a-f0-9]{2}){0,32})$"
+                        },
+                        "termDays": {
+                          "type": "string"
+                        },
+                        "bucket": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "enum": [
+                                "day",
+                                "week",
+                                "month",
+                                "quarter",
+                                "long"
+                              ]
+                            },
+                            "label": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minSample": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "agreements": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "interest": {
+                          "type": "object",
+                          "properties": {
+                            "groups": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "outcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "repaid",
+                                      "defaulted",
+                                      "refinanced",
+                                      "open"
+                                    ]
+                                  },
+                                  "n": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "p25": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "median": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "p75": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "outcome",
+                                  "n",
+                                  "p25",
+                                  "median",
+                                  "p75"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "unclassified": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "groups",
+                            "unclassified"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "premium": {
+                          "type": "object",
+                          "properties": {
+                            "groups": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "outcome": {
+                                    "type": "string",
+                                    "enum": [
+                                      "repaid",
+                                      "defaulted",
+                                      "refinanced",
+                                      "open"
+                                    ]
+                                  },
+                                  "n": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "p25": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "median": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "p75": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "outcome",
+                                  "n",
+                                  "p25",
+                                  "median",
+                                  "p75"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "unclassified": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "groups",
+                            "unclassified"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        },
+                        "coverage": {
+                          "type": "object",
+                          "properties": {
+                            "indexedHeight": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "tipHeight": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "stale": {
+                              "type": "boolean"
+                            },
+                            "staleReason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "coverageStartHeight": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "complete": {
+                              "type": "boolean"
+                            },
+                            "rollbacks": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "lastRollback": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "height": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "rejoinHeight": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "height",
+                                    "rejoinHeight"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "label": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "indexedHeight",
+                            "tipHeight",
+                            "stale",
+                            "staleReason",
+                            "coverageStartHeight",
+                            "complete",
+                            "rollbacks",
+                            "lastRollback",
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "basis": {
+                          "type": "string"
+                        },
+                        "note": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "unit",
+                        "termDays",
+                        "bucket",
+                        "minSample",
+                        "agreements",
+                        "interest",
+                        "premium",
+                        "truncated",
+                        "coverage",
+                        "basis",
+                        "note"
                       ],
                       "additionalProperties": false
                     },
@@ -9216,7 +9727,7 @@
     },
     "/api/v1/assistant/ask": {
       "post": {
-        "summary": "Shield Assistant: answers questions about the app's screens and the protocol from public guide facts and live index figures; a read-only local-model answer validated against them, or the labelled rule-based app guide; secrets, actions, advice, forecasts and injection are refused",
+        "summary": "Shield Assistant: answers questions about the app's screens and the protocol from public guide facts, live index figures and cited documentation sections (sources); a read-only local-model answer validated against them, or the labelled rule-based app guide; data questions become a validated query filter the browser runs against the read API; secrets, actions, advice, forecasts and injection are refused",
         "requestBody": {
           "required": true,
           "content": {
@@ -9379,6 +9890,15 @@
                                 "additionalProperties": {
                                   "type": "string"
                                 }
+                              },
+                              "filter": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {
+                                  "type": "string"
+                                }
                               }
                             },
                             "required": [
@@ -9392,6 +9912,48 @@
                           "type": "array",
                           "items": {
                             "type": "string"
+                          }
+                        },
+                        "sources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "doc": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "section": {
+                                "type": "string"
+                              },
+                              "anchor": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "path": {
+                                "type": "string"
+                              },
+                              "excerpt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "doc",
+                              "title",
+                              "section",
+                              "anchor",
+                              "path",
+                              "excerpt"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "supported": {
@@ -9487,6 +10049,7 @@
                         "route",
                         "actions",
                         "followUps",
+                        "sources",
                         "supported",
                         "refusal",
                         "fallbackReason",
@@ -9538,6 +10101,230 @@
             "$ref": "#/components/responses/Error"
           },
           "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/assistant/describe": {
+      "post": {
+        "summary": "Reword a pre-signing transaction summary in plainer language: the browser's own summary text and figures only (no address, hash or transaction body); every number in the reply must be one of the given figures, or the browser's text is returned under its label",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "enum": [
+                      "Post a lending offer",
+                      "Commit protection",
+                      "Cancel a lending offer",
+                      "Cancel a protection commitment",
+                      "Take a loan",
+                      "Refinance a loan",
+                      "Repay a loan",
+                      "Repay part of a loan",
+                      "Claim a defaulted loan",
+                      "Transfer a loan position"
+                    ]
+                  },
+                  "lines": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 320
+                    }
+                  },
+                  "facts": {
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z-]{0,23}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "useModel": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "title",
+                  "lines",
+                  "facts",
+                  "useModel"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Summary text",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "model",
+                            "rules"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "fallbackReason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "disabled",
+                                "user-disabled",
+                                "unavailable",
+                                "model-unavailable",
+                                "digest-mismatch",
+                                "timeout",
+                                "busy",
+                                "invalid-output",
+                                "unverified-number",
+                                "unsafe-output"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "model": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "digest": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "digest"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "elapsedMs": {
+                          "type": "number"
+                        },
+                        "disclaimer": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "label",
+                        "text",
+                        "fallbackReason",
+                        "model",
+                        "elapsedMs",
+                        "disclaimer"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "network",
+                        "asOf",
+                        "stale",
+                        "requestId"
+                      ],
+                      "properties": {
+                        "network": {
+                          "enum": [
+                            "preprod",
+                            "devnet"
+                          ]
+                        },
+                        "asOf": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "chainSlot": {
+                          "type": "string"
+                        },
+                        "stale": {
+                          "type": "boolean"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
@@ -9872,6 +10659,311 @@
             "$ref": "#/components/responses/Error"
           },
           "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/assistant/explain/credit-summary": {
+      "post": {
+        "summary": "Word a credit passport summary with the local model, only on the user's explicit choice: the body carries aggregate counts, amounts and asset names (never an address, hash or per-loan history); the wording must use only those numbers and add no judgement, advice or prediction, otherwise the labelled rule-based sentences are returned",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "summary": {
+                    "type": "object",
+                    "properties": {
+                      "borrowed": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "repaid": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "defaulted": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "refinanced": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "open": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "unclassified": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "partialRepayments": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "loansWithPartials": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "principal": {
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "asset": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40,
+                              "pattern": "^[A-Za-z0-9._ -]+$"
+                            },
+                            "loans": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "average": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9]\\d{0,19})$"
+                            },
+                            "largest": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9]\\d{0,19})$"
+                            }
+                          },
+                          "required": [
+                            "asset",
+                            "loans",
+                            "average",
+                            "largest"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "lent": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "protected": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "firstBlock": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "lastBlock": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000000000
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "borrowed",
+                      "repaid",
+                      "defaulted",
+                      "refinanced",
+                      "open",
+                      "unclassified",
+                      "partialRepayments",
+                      "loansWithPartials",
+                      "principal",
+                      "lent",
+                      "protected",
+                      "firstBlock",
+                      "lastBlock"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "useModel": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "summary",
+                  "useModel"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Summary wording",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "model",
+                            "rules"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "sentences": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "fallbackReason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "disabled",
+                                "user-disabled",
+                                "unavailable",
+                                "model-unavailable",
+                                "digest-mismatch",
+                                "timeout",
+                                "busy",
+                                "invalid-output",
+                                "unverified-number",
+                                "unsafe-output"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "model": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "digest": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "digest"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "elapsedMs": {
+                          "type": "number"
+                        },
+                        "disclaimer": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "label",
+                        "text",
+                        "sentences",
+                        "fallbackReason",
+                        "model",
+                        "elapsedMs",
+                        "disclaimer"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "network",
+                        "asOf",
+                        "stale",
+                        "requestId"
+                      ],
+                      "properties": {
+                        "network": {
+                          "enum": [
+                            "preprod",
+                            "devnet"
+                          ]
+                        },
+                        "asOf": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "chainSlot": {
+                          "type": "string"
+                        },
+                        "stale": {
+                          "type": "boolean"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
