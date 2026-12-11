@@ -1208,9 +1208,7 @@ test("3d explorer: the wallet's agreements in 3D, views, selection and layers", 
 /* Real Preprod transactions the indexer tests replay, for the X-Ray. */
 const CHAIN = JSON.parse(
   readFileSync(
-    fileURLToPath(
-      new URL("./xray-transactions.json", import.meta.url),
-    ),
+    fileURLToPath(new URL("./xray-transactions.json", import.meta.url)),
     "utf8",
   ),
 ) as {
