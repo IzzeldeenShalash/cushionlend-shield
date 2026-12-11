@@ -27,6 +27,10 @@ Standard peer-to-peer lending only earns on a single origination/repayment event
 2. **Four Monetizable Lifecycle Events per Dollar of TVL:** Instead of a single static borrow event, CushionLend Shield creates velocity across **origination**, **protection reserve matching**, **single-transaction atomic refinancing**, and **dual-signed secondary position assignments**.
 3. **Zero Liquidation & Bad-Debt Leakage:** Pooled protocols lose 5–10% of defaulted collateral value to external liquidation bots and suffer TVL flight when bad debt hits. CushionLend Shield settles defaults in-kind directly to the lender with zero third-party bot extraction.
 
+### Protection Market Incentive Alignment
+- **Borrower Capital Efficiency:** Borrowers who do not hold extra liquid ADA can pay a small upfront premium (`Q`, e.g. `1.5%`) to access higher loan-to-value liquidity with zero price-triggered mid-term liquidations.
+- **Protector Expected Value:** Protectors set reserve ratios and upfront premiums above their break-even default probability (`Q / R0`), underwriting short-duration loans across uncorrelated borrowers rather than concentrating on a single position.
+
 ---
 
 ## 3. Four-Stream Commercialization Architecture

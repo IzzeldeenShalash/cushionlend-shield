@@ -62,6 +62,7 @@ Every loan is an **isolated, authenticated eUTxO** uniting up to three distinct 
 - **Protection Layer:** 2 independent protectors lock `R0 = 150 + 100 = 250` in reserves for upfront premiums `Q = 9 + 6 = 15` paid by the borrower at origination.
 - **Performing Repayment (`< T`):** Lender receives `1,050` (`+50` fixed interest); Borrower reclaims `10,000 ADA`; Protectors reclaim `250` reserves and keep `15` premiums.
 - **Default at Maturity (`>= T`):** Lender claims **`10,000 ADA + 250 reserve`** directly on-chain (no oracle, no auction, no keeper bot). At **USD 0.07/ADA**, unprotected recovery is `USD 700` (`-350` shortfall) while CushionLend Shield recovers **USD 950** (**71% shortfall reduction**). At **USD 0.15/ADA**, fixed in-kind payout exceeds debt—this trade-off and strategic-default moral hazard are modeled in **Risk Lab**.
+- **Incentive Alignment:** Borrowers without extra liquid ADA pay a small upfront premium (`1.5%` in this example) to unlock higher-LTV liquidity without margin-call liquidation, while protectors price `Q` above their break-even default probability (`Q / R0`) and diversify across short-term loans.
 
 ### How CushionLend Shield Compares
 
