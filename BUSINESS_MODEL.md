@@ -65,5 +65,9 @@ Standard peer-to-peer lending only earns on a single origination/repayment event
 ## 5. Three-Phase Go-To-Market Rollout
 
 1. **Phase 1 — Testnet Proof & Security Audit:** Complete Preprod MVP (`F01–F28`), publish open adversarial Aiken test artifacts, and undergo an independent third-party eUTxO security audit prior to any mainnet deployment.
-2. **Phase 2 — DAO Treasury & Stablecoin Desk Onboarding:** Partner directly with Cardano DAOs and `USDCx` / `USDM` / `USDA` treasury holders seeking fixed-term, oracle-free yield via the B2B Treasury Desk.
+2. **Phase 2 — DAO Treasury & Stablecoin Desk Onboarding:** Partner directly with Cardano DAOs and `USDCx` / `USDM` / `USDA` treasury holders seeking fixed-term, oracle-free yield via the B2B Treasury Desk (while `0`-protector loans operate immediately from Day 1).
 3. **Phase 3 — Secondary Fixed-Income & CIP-113 Expansion:** Activate secondary position liquidity (tradable lender/protector rights) and compliant CIP-113 programmable asset lanes to support institutional real-world credit.
+
+---
+
+For full evidence and research see [`BUSINESS_MODEL_EVIDENCE.md`](./BUSINESS_MODEL_EVIDENCE.md).

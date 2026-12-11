@@ -105,6 +105,8 @@ Credit is already the highest-monetizing DeFi vertical on Cardano (per DeFiLlama
 | **Base Case** (15% stablecoin capture) | USD 8.1M | USD 64.8M | **~USD 280K – 380K / yr** |
 | **Growth Case** (30% capture + native tokens) | USD 18.0M | USD 180.0M | **~USD 800K – 1.2M+ / yr** |
 
+For full evidence and research see [`BUSINESS_MODEL_EVIDENCE.md`](./BUSINESS_MODEL_EVIDENCE.md).
+
 ---
 
 <a id="product-experience"></a>
@@ -154,6 +156,7 @@ Every validator transition maps directly to the **Cardano Developer Portal Vulne
 | Path | Description |
 | :--- | :--- |
 | [`BUSINESS_MODEL.md`](./BUSINESS_MODEL.md) | Standalone business model, Shield Multiplier thesis, 4 revenue streams, illustrative unit economics, and 3-phase GTM. |
+| [`BUSINESS_MODEL_EVIDENCE.md`](./BUSINESS_MODEL_EVIDENCE.md) | Verified DeFiLlama benchmarks, competitor fee/TVL data, audit references, and model assumptions. |
 | [`SECURITY.md`](./SECURITY.md) | Supported networks, vulnerability mitigations, Preprod deployment scope, and vulnerability disclosure process. |
 | [`LICENSE`](./LICENSE) | Apache License 2.0. |
 | [`spec/CUSHIONLEND_SHIELD_SPEC.md`](./spec/CUSHIONLEND_SHIELD_SPEC.md) | Complete 1,547-line master specification: economic math, 28-feature register, fail-closed security rules, and gated stages. |
