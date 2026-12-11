@@ -7,6 +7,15 @@ This document strictly separates **verified empirical facts and primary document
 
 ---
 
+## Summary
+
+- **Verified Market Wedge:** Cardano holds **USD 54.35M** in stablecoins (65.31% USDC/USDCx)—**43.5% larger** than total chain DeFi TVL (**USD 37.86M**)—and lending generates the chain's highest daily protocol fees (**Liqwid: USD 20,276/day** vs. **Minswap: USD 11,765/day**).
+- **Verified Supply-Side Gap:** Pooled lending and CDPs lost **-25% to -48%** TVL in 30 days during ADA volatility, while Yamfore (the main no-margin-call lending protocol) has transitioned into **maintenance mode**—leaving active demand for fixed-term, oracle-free credit with prefunded downside protection.
+- **Verified Safety & Cold-Start Design:** Eliminating runtime admin/settings UTxOs directly addresses recurring eUTxO audit failures (`GitHoney` / `Asteria`), `ContractsLibrary` `Credential` auth enables DAO/smart-wallet participation, and `0`-protector loans (`F05`) operate from Day 1 without waiting on third-party protection reserves.
+- **Fact vs. Assumption Boundary:** Market TVL, fee benchmarks, protocol statuses, and audit findings in Sections 1–3 come directly from the 13 primary sources in Section 5; the revenue tiers (`15–30 bps`, B2B SaaS, API pricing) and `5% / 15% / 30%` capture scenarios in [`BUSINESS_MODEL.md`](./BUSINESS_MODEL.md) are **capacity-model assumptions**, not historical revenue.
+
+---
+
 ## 1. Verified Market Evidence (DeFiLlama, Dec 5, 2026)
 
 | Metric | Verified Value | Primary Source | What It Establishes |
