@@ -1,0 +1,17 @@
+# Complete Source Bibliography & Evidentiary Audit
+
+**Research Date:** December 6, 2026  
+
+| # | Source Title | Direct URL | Date / Updated | Source Type | What It Establishes |
+| :- | :--- | :--- | :--- | :--- | :--- |
+| 1 | **alwaystrue — Official Company Website** | https://alwaystrue.io/ | 2026 | Primary / Official | Always True's core practices (Security audits, Product engineering, Team augmentation, Open source), Cardano active since 2021, ownership of `ContractsLibrary` for IOG. |
+| 2 | **ContractsLibrary Case Study — alwaystrue** | https://alwaystrue.io/case-studies/contracts-library | 2026 | Primary / Technical | 5 contracts to ready-to-audit bar by Nov 2026; 3 core principles (Validators must compose; Use/compose/fork; DX over cost, security over everything); Lean 4 formal proofs. |
+| 3 | **GitHoney Security Audit Case Study — alwaystrue** | https://alwaystrue.io/case-studies/githoney | May 29, 2025 | Primary / Audit | 21 findings (3 critical: `GH-001`, `GH-002`, `GH-003`; 1 major: `GH-101`); audit rigor and malicious-operator-safe user exit guarantees. |
+| 4 | **Asteria Security Audit Case Study — alwaystrue** | https://alwaystrue.io/case-studies/asteria | 2025–2026 | Primary / Audit | 9 findings (2 critical prize-pool drain vulnerabilities) in TxPipe's Aiken validators. |
+| 5 | **GitHub: `input-output-hk/cardano-init`** | https://github.com/input-output-hk/cardano-init | 2026 | Primary / Code | CLI commands, monorepo structure (`on-chain/`, `off-chain/`, `devnet/`, `blueprint/`, `spec/`), `just` workflow, `doctor`, 21-tool registry. |
+| 6 | **Documentation: `cardano-init`** | https://input-output-hk.github.io/cardano-init/ | 2026 | Primary / Docs | 5 roles (`on-chain`, `off-chain`, `devnet`, `infrastructure`, `formal-methods`), `AGENTS.md` coding-agent support, Apache-2.0 license. |
+| 7 | **GitHub: `input-output-hk/contracts-library`** | https://github.com/input-output-hk/contracts-library | Nov–Dec 2026 | Primary / Code | Aiken workspace, MeshJS + Tx3 off-chain builders, Lean 4 (`Lean-Blaster` / Z3) proofs, Biome + `aiken fmt` CI, composability rules. |
+| 8 | **DeFiLlama — Cardano Chain Dashboard** | https://defillama.com/chain/cardano | Dec 5, 2026 | On-Chain Analytics | Live TVL (USD 37.86M), Stablecoins (USD 54.35M, 65.31% USDC dominance), 24h DEX vol (USD 2.26M, rank #50), active addresses (27,538), ADA (USD 0.12), protocol TVL/fees/revenue rankings. |
+| 9 | **Cardano Developer Portal — Vulnerability Reference** | https://developers.cardano.org/docs/developers/curriculum/smart-contracts/security/vulnerabilities/overview/ | July 30, 2026 | Primary / Security Docs | Official 2026 vulnerability taxonomy with stable audit IDs (`double-satisfaction`, `missing-utxo-authentication`, `time-handling`, `other-token-name`, `unbounded-value`, `utxo-contention`, `missed-input`, `insufficient-staking-control`, `certificate-deregistration`). |
+| 10 | **Ouroboros Leios Roadmap** | https://leios.cardano-scaling.org/docs/roadmap/ | 2026 | Official Roadmap | Dijkstra era scoping, 140–300+ TxB/s (30–65x Praos), 1,500+ peak TPS, Peras ~2 min finality, formal specs in Agda. |
+| 11 | **Cardano Foundation Monthly Updates (Mar & Oct 2026)** | https://cardanofoundation.org/blog/march-2026-activities & https://cardanofoundation.org/blog/october-2026-activities | Apr & Nov 2026 | Official Blog | Confirms ecosystem event organization, Hydra workshops, Ouroboros Leios focus. |
