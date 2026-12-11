@@ -1,0 +1,35 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "node"
+    ],
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false
+  },
+  "include": [
+    "e2e",
+    "../tests/e2e/wallet",
+    "../tests/e2e/market",
+    "../tests/e2e/borrow",
+    "../tests/e2e/repayment",
+    "../tests/e2e/refinance-ui",
+    "../tests/e2e/cleanup",
+    "../tests/e2e/positions",
+    "../tests/e2e/explorer",
+    "../tests/e2e/risk",
+    "../tests/e2e/visualizer",
+    "../tests/e2e/assistant",
+    "../tests/e2e/pwa",
+    "../tests/e2e/security",
+    "../tests/e2e/quality"
+  ]
+}

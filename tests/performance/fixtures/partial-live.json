@@ -1,0 +1,162 @@
+{
+  "network": "preprod",
+  "observedAt": "2026-12-09T22:44:27.301Z",
+  "lender": "addr_test1vqmrp70xsp7rt8x8cwexkz28ehdh7nxc84ualtmd8g0n7zqjyu57r",
+  "borrower": "addr_test1vql92mt7hmqal5zvkwcm3dmzm4hny62lkrv7t44q8x3e99sha5cvy",
+  "protector": "addr_test1vz57z4rrsevfge077uwfl5e5g83kvq5remxvqn9c7j0gpnq665yqr",
+  "loanId": "65dd5a079497ffc4dbbd93c70e276f88b11433f3464c3df1d3e47f95b332e432",
+  "offer": "701fe5cfd3e7dc9b3f117e52bac82e5517ccb8196545cbd43fdc752198ef17e2#0",
+  "commitment": "0045ed918c29ea3a3ce2db7327634a9b64209ee3df6fdbf2feaaa9d2d2fb3a1e#0",
+  "checks": [
+    {
+      "loanId": "65dd5a079497ffc4dbbd93c70e276f88b11433f3464c3df1d3e47f95b332e432",
+      "state": "partial",
+      "version": "1",
+      "lastTx": "987a8f0d7b119801f1d7b6c9d76dab2d0d76f1c0104e7fede5b9029416f6437f",
+      "flows": [
+        {
+          "id": "collateral",
+          "from": "borrower",
+          "to": "agreement",
+          "asset": "ADA",
+          "amount": "6666667"
+        },
+        {
+          "id": "reserve-1",
+          "from": "protector-1",
+          "to": "agreement",
+          "asset": "tUSDM",
+          "amount": "26"
+        },
+        {
+          "id": "debt",
+          "from": "agreement",
+          "to": "lender",
+          "asset": "tUSDM",
+          "amount": "70"
+        }
+      ],
+      "actors": 3,
+      "transitions": 2,
+      "sceneNodes": 7,
+      "name": "visualizer-partial",
+      "status": "active",
+      "remainingDebt": "70",
+      "expectedState": "partial",
+      "timeline": [
+        {
+          "action": "agreement-created",
+          "detail": null,
+          "txHash": "c319f13f16e086fda4ca7bbf3eae7678d1ecf58e4d01a5ad3149730dfbf52d28",
+          "block": 5510494
+        },
+        {
+          "action": "agreement-updated",
+          "detail": "PartialTag",
+          "txHash": "987a8f0d7b119801f1d7b6c9d76dab2d0d76f1c0104e7fede5b9029416f6437f",
+          "block": 5510496
+        }
+      ]
+    },
+    {
+      "loanId": "65dd5a079497ffc4dbbd93c70e276f88b11433f3464c3df1d3e47f95b332e432",
+      "state": "repaid",
+      "version": "1",
+      "lastTx": "0447e8d8f83a2a8eb9e10b860d5c6d1c63e12adf36848d6ea9e652533931a7a9",
+      "flows": [
+        {
+          "id": "debt",
+          "from": "borrower",
+          "to": "lender",
+          "asset": "tUSDM",
+          "amount": "70"
+        },
+        {
+          "id": "collateral",
+          "from": "agreement",
+          "to": "borrower",
+          "asset": "ADA",
+          "amount": "6666667"
+        },
+        {
+          "id": "reserve-1",
+          "from": "agreement",
+          "to": "protector-1",
+          "asset": "tUSDM",
+          "amount": "26"
+        }
+      ],
+      "actors": 3,
+      "transitions": 3,
+      "sceneNodes": 7,
+      "name": "visualizer-repaid",
+      "status": "closed",
+      "remainingDebt": "70",
+      "expectedState": "repaid",
+      "timeline": [
+        {
+          "action": "agreement-created",
+          "detail": null,
+          "txHash": "c319f13f16e086fda4ca7bbf3eae7678d1ecf58e4d01a5ad3149730dfbf52d28",
+          "block": 5510494
+        },
+        {
+          "action": "agreement-updated",
+          "detail": "PartialTag",
+          "txHash": "987a8f0d7b119801f1d7b6c9d76dab2d0d76f1c0104e7fede5b9029416f6437f",
+          "block": 5510496
+        },
+        {
+          "action": "agreement-closed",
+          "detail": "RepayTag",
+          "txHash": "0447e8d8f83a2a8eb9e10b860d5c6d1c63e12adf36848d6ea9e652533931a7a9",
+          "block": 5510498
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "step": "p1-tidy-1",
+      "txHash": "584e6019a128318760a4d045c7061a7c22f6197be623c6d1903c8b16136fad60",
+      "block": 5510483,
+      "slot": 141172626
+    },
+    {
+      "step": "partial-live-offer",
+      "txHash": "701fe5cfd3e7dc9b3f117e52bac82e5517ccb8196545cbd43fdc752198ef17e2",
+      "block": 5510485,
+      "slot": 141172697
+    },
+    {
+      "step": "partial-live-commit",
+      "txHash": "0045ed918c29ea3a3ce2db7327634a9b64209ee3df6fdbf2feaaa9d2d2fb3a1e",
+      "block": 5510492,
+      "slot": 141172863
+    },
+    {
+      "step": "partial-live-accept",
+      "txHash": "c319f13f16e086fda4ca7bbf3eae7678d1ecf58e4d01a5ad3149730dfbf52d28",
+      "block": 5510494,
+      "slot": 141172934
+    },
+    {
+      "step": "partial-live-partial",
+      "txHash": "987a8f0d7b119801f1d7b6c9d76dab2d0d76f1c0104e7fede5b9029416f6437f",
+      "block": 5510496,
+      "slot": 141173003
+    },
+    {
+      "step": "partial-live-consolidate",
+      "txHash": "0ea5f345c709318ad0c32cc5c4c4fb4695e9ffbc648e0d37ed399a5f8a13f801",
+      "block": 5510497,
+      "slot": 141173027
+    },
+    {
+      "step": "partial-live-repay",
+      "txHash": "0447e8d8f83a2a8eb9e10b860d5c6d1c63e12adf36848d6ea9e652533931a7a9",
+      "block": 5510498,
+      "slot": 141173050
+    }
+  ]
+}

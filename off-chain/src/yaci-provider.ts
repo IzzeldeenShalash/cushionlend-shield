@@ -57,7 +57,9 @@ export class YaciProvider extends MeshYaciProvider {
     });
     const body = await response.text();
     if (response.status !== 200 && response.status !== 202) {
-      throw new Error(`Yaci ${endpoint} failed (HTTP ${response.status}): ${body}`);
+      throw new Error(
+        `Yaci ${endpoint} failed (HTTP ${response.status}): ${body}`,
+      );
     }
     return body;
   }
@@ -65,7 +67,9 @@ export class YaciProvider extends MeshYaciProvider {
   override async submitTx(txHex: string): Promise<string> {
     const body = await this.postTx("tx/submit", txHex, "text/plain");
     // Store returns a JSON string; older installations may return plain text.
-    const hash: unknown = body.trim().startsWith('"') ? JSON.parse(body) : body.trim();
+    const hash: unknown = body.trim().startsWith('"')
+      ? JSON.parse(body)
+      : body.trim();
     if (typeof hash !== "string" || !/^[0-9a-fA-F]{64}$/.test(hash)) {
       throw new Error(`Yaci returned an invalid transaction hash: ${body}`);
     }
@@ -73,7 +77,11 @@ export class YaciProvider extends MeshYaciProvider {
   }
 
   override async evaluateTx(txHex: string): Promise<Evaluation> {
-    const body = await this.postTx("utils/txs/evaluate", txHex, "application/cbor");
+    const body = await this.postTx(
+      "utils/txs/evaluate",
+      txHex,
+      "application/cbor",
+    );
     const data = JSON.parse(body);
     const result = data?.result?.EvaluationResult;
     if (!result || typeof result !== "object" || Array.isArray(result)) {
@@ -82,9 +90,9 @@ export class YaciProvider extends MeshYaciProvider {
 
     return Object.entries(result).map(([key, value]) => {
       const [purpose, index, extra] = key.split(":");
-      const tag = tags[purpose as keyof typeof tags];
       const budget = value as { memory?: unknown; steps?: unknown } | null;
       if (
+        purpose === undefined ||
         !Object.hasOwn(tags, purpose) ||
         !/^\d+$/.test(index ?? "") ||
         !Number.isSafeInteger(Number(index)) ||
@@ -100,7 +108,7 @@ export class YaciProvider extends MeshYaciProvider {
         throw new Error(`Yaci returned an invalid evaluation budget: ${key}`);
       }
       return {
-        tag,
+        tag: tags[purpose as keyof typeof tags],
         index: Number(index),
         budget: { mem: budget.memory, steps: budget.steps },
       };

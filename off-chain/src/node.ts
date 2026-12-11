@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
-
-import { config as loadDotenv } from "dotenv";
 import { BlockfrostProvider, MeshWallet, YaciProvider } from "@meshsdk/core";
+import { config as loadDotenv } from "dotenv";
 
 import { GiftCardContract } from "./contract.js";
 import { YaciProvider as CompatibleYaciProvider } from "./yaci-provider.js";
@@ -11,8 +10,7 @@ import { YaciProvider as CompatibleYaciProvider } from "./yaci-provider.js";
 // (via dotenv); frontends import the package root ("." → ./contract), which
 // already carries the bundled blueprint, and build their own BrowserWallet.
 
-const NETWORK_IDS = { preview: 0, preprod: 0, mainnet: 1 } as const;
-export type Network = keyof typeof NETWORK_IDS;
+export type Network = "devnet" | "preprod";
 
 // How this project reaches the chain. The choice is driven entirely by the
 // shared ../.env, which is the cardano-init interface contract's connection
@@ -31,7 +29,7 @@ export type ProviderConfig =
 
 export type GiftCardEnv = {
   network: Network;
-  networkId: 0 | 1;
+  networkId: 0;
   provider: ProviderConfig;
   mnemonic: string[];
 };
@@ -40,6 +38,21 @@ export type EnvResult =
   | { ok: true; env: GiftCardEnv }
   | { ok: false; missing: string[] };
 
+function isLoopbackHttp(value: string): boolean {
+  const url = URL.parse(value);
+  return Boolean(
+    url &&
+      ["http:", "https:"].includes(url.protocol) &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+      !url.username &&
+      !url.password,
+  );
+}
+
+function isPreprodProjectId(value: string): boolean {
+  return /^preprod[A-Za-z0-9]+$/.test(value);
+}
+
 /**
  * Load configuration from the environment. Reads the given dotenv files (the
  * shared `../.env` for CARDANO_NETWORK + the infrastructure connection details,
@@ -47,9 +60,9 @@ export type EnvResult =
  * already set in `process.env`.
  *
  * Connecting to a local devnet (INDEXER_URL set): requires MNEMONIC.
- * Connecting to Blockfrost (INDEXER_URL absent): requires BLOCKFROST_PROJECT_ID
- * and MNEMONIC. CARDANO_NETWORK is optional (preview | preprod | mainnet;
- * default preview).
+ * Connecting to Blockfrost (INDEXER_URL absent): requires a Preprod
+ * BLOCKFROST_PROJECT_ID and MNEMONIC. An explicitly configured network must
+ * match the selected provider.
  */
 export function loadEnv(
   envFiles = ["../.env", ".env.local", ".env"],
@@ -58,23 +71,34 @@ export function loadEnv(
     if (existsSync(path)) loadDotenv({ path, override: false });
   }
 
-  const network = (process.env.CARDANO_NETWORK ?? "preview") as Network;
   const mnemonicRaw = process.env.MNEMONIC ?? "";
   const indexerUrl = (process.env.INDEXER_URL ?? "").trim();
 
+  const network: Network = indexerUrl ? "devnet" : "preprod";
   const missing: string[] = [];
-  if (!(network in NETWORK_IDS))
-    missing.push("CARDANO_NETWORK (one of preview|preprod|mainnet)");
+  if (process.env.CARDANO_NETWORK && process.env.CARDANO_NETWORK !== network) {
+    missing.push(
+      `CARDANO_NETWORK (expected ${network} for the selected provider)`,
+    );
+  }
 
   // The connection seam: a local devnet (INDEXER_URL) wins over Blockfrost.
   let provider: ProviderConfig;
   if (indexerUrl) {
     const adminUrl = (process.env.YACI_ADMIN_URL ?? "").trim();
-    provider = { kind: "yaci", url: indexerUrl, adminUrl: adminUrl || undefined };
+    if (!isLoopbackHttp(indexerUrl))
+      missing.push("INDEXER_URL (local HTTP endpoint)");
+    if (adminUrl && !isLoopbackHttp(adminUrl))
+      missing.push("YACI_ADMIN_URL (local HTTP endpoint)");
+    provider = {
+      kind: "yaci",
+      url: indexerUrl,
+      adminUrl: adminUrl || undefined,
+    };
   } else {
     const projectId = process.env.BLOCKFROST_PROJECT_ID ?? "";
-    if (!projectId)
-      missing.push("BLOCKFROST_PROJECT_ID (or start a local devnet: INDEXER_URL)");
+    if (!isPreprodProjectId(projectId))
+      missing.push("BLOCKFROST_PROJECT_ID (Preprod project)");
     provider = { kind: "blockfrost", projectId };
   }
 
@@ -86,7 +110,7 @@ export function loadEnv(
     ok: true,
     env: {
       network,
-      networkId: NETWORK_IDS[network],
+      networkId: 0,
       provider,
       mnemonic: mnemonicRaw.trim().split(/\s+/),
     },
@@ -96,10 +120,19 @@ export function loadEnv(
 /** Construct the chain provider described by the resolved environment. */
 export function createProvider(config: ProviderConfig): ChainProvider {
   if (config.kind === "yaci") {
+    if (
+      !isLoopbackHttp(config.url) ||
+      (config.adminUrl && !isLoopbackHttp(config.adminUrl))
+    ) {
+      throw new Error("Yaci requires local HTTP endpoints.");
+    }
     // Two-arg form wires up the faucet/topup admin API when available.
     return config.adminUrl
       ? new CompatibleYaciProvider(config.url, config.adminUrl)
       : new CompatibleYaciProvider(config.url);
+  }
+  if (!isPreprodProjectId(config.projectId)) {
+    throw new Error("Blockfrost requires a Preprod project.");
   }
   return new BlockfrostProvider(config.projectId);
 }

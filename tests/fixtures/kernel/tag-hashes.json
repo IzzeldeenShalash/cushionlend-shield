@@ -1,0 +1,67 @@
+[
+  {
+    "name": "AcceptTag.Principal",
+    "cbor": "d8799f01d879805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d8798000ff",
+    "hash": "f0acf32f397732555138b7bcf9caf20a0833b199793479c864e4838756afe053"
+  },
+  {
+    "name": "CancelLenderTag.Cancellation",
+    "cbor": "d8799f01d87a805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d905018000ff",
+    "hash": "f6f2a62f59cce9773ce1e1a4758f7e0aee5092ac7318e40a9e9734a9197b6b50"
+  },
+  {
+    "name": "CancelProtectionTag.Cancellation",
+    "cbor": "d8799f01d87b805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d905018000ff",
+    "hash": "757823150c266e089909153006e8251e025bd7df306e4719f5f4412e56a62efa"
+  },
+  {
+    "name": "RepayTag.Repayment",
+    "cbor": "d8799f01d87c805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d87a8000ff",
+    "hash": "de133434759dd50981ebac68767ce43b39b771c00226c2c5d0a5400bd2efd9d5"
+  },
+  {
+    "name": "RepayTag.Reserve",
+    "cbor": "d8799f01d87c805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d87c8002ff",
+    "hash": "10d6bcb7f0706452dda16d8033a8850db163e3b3ac610c85e865337447285705"
+  },
+  {
+    "name": "RepayTag.StateDeposit",
+    "cbor": "d8799f01d87c805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d905008003ff",
+    "hash": "1354079cb902f7c33c496f37f712423b97053853a2922cf52ca04baa28066877"
+  },
+  {
+    "name": "PartialTag.Collateral",
+    "cbor": "d8799f01d87d805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d87b8000ff",
+    "hash": "1c590ad6f5974b0131105b7df5f663267ae9e277f623522235285dec03262820"
+  },
+  {
+    "name": "DefaultTag.DefaultProceeds",
+    "cbor": "d8799f01d87e805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d905038000ff",
+    "hash": "befcff91a3ea58577d2e36a77083bd1cb580359e9fcfb1b718fcd9f58a2039e9"
+  },
+  {
+    "name": "RefinanceTag.Premium",
+    "cbor": "d8799f01d87f805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d87d8002ff",
+    "hash": "0b34959efccb08cfab7b8ee61cf9192fe397b6cf22c9701787eb865c5f1bd5ca"
+  },
+  {
+    "name": "RefinanceTag.LenderOfferDeposit",
+    "cbor": "d8799f01d87f805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d87e8000ff",
+    "hash": "53f07d670530b2d3dba989a64edab0a65551c1a3c3ae19fec3c0d621b2067591"
+  },
+  {
+    "name": "RefinanceTag.ProtectorOfferDeposit",
+    "cbor": "d8799f01d87f805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d87f8002ff",
+    "hash": "3b24fe1852656f354ea70dcf6433e8d0cdce424ba488f21abd8144784d326cc0"
+  },
+  {
+    "name": "AssignLenderTag.Purchase",
+    "cbor": "d8799f01d90500805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d905028000ff",
+    "hash": "b7f7d5370927051b7fae69025f9e0117d12a4ed60b483b682e49c97876a87932"
+  },
+  {
+    "name": "AssignProtectorTag.Purchase",
+    "cbor": "d8799f01d90501805820d45d4231ae7e62173f81f1abd0182140a3fe0fbce52ad81db9b1e7f6cd86db381b8000000000000000d905028002ff",
+    "hash": "11ffaee7bd76844300046b3db1c26ef5139633174c1406ee87cd46d7e524ef5b"
+  }
+]

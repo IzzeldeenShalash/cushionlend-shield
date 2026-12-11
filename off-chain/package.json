@@ -14,6 +14,58 @@
     "./node": {
       "types": "./dist/node.d.ts",
       "import": "./dist/node.js"
+    },
+    "./preprod": {
+      "types": "./dist/preprod.d.ts",
+      "import": "./dist/preprod.js"
+    },
+    "./provider": {
+      "types": "./dist/provider/index.d.ts",
+      "import": "./dist/provider/index.js"
+    },
+    "./codec": {
+      "types": "./dist/codec/index.d.ts",
+      "import": "./dist/codec/index.js"
+    },
+    "./tx": {
+      "types": "./dist/tx/index.d.ts",
+      "import": "./dist/tx/index.js"
+    },
+    "./tx/offers": {
+      "types": "./dist/tx/offers.d.ts",
+      "import": "./dist/tx/offers.js"
+    },
+    "./tx/protection": {
+      "types": "./dist/tx/protection.d.ts",
+      "import": "./dist/tx/protection.js"
+    },
+    "./tx/accept": {
+      "types": "./dist/tx/accept.d.ts",
+      "import": "./dist/tx/accept.js"
+    },
+    "./tx/repay": {
+      "types": "./dist/tx/repay.d.ts",
+      "import": "./dist/tx/repay.js"
+    },
+    "./tx/refinance": {
+      "types": "./dist/tx/refinance.d.ts",
+      "import": "./dist/tx/refinance.js"
+    },
+    "./tx/assign": {
+      "types": "./dist/tx/assign.d.ts",
+      "import": "./dist/tx/assign.js"
+    },
+    "./tx/multisig": {
+      "types": "./dist/tx/multisig.d.ts",
+      "import": "./dist/tx/multisig.js"
+    },
+    "./tx/default": {
+      "types": "./dist/tx/default.d.ts",
+      "import": "./dist/tx/default.js"
+    },
+    "./query": {
+      "types": "./dist/query/index.d.ts",
+      "import": "./dist/query/index.js"
     }
   },
   "files": [
@@ -21,25 +73,27 @@
   ],
   "scripts": {
     "bundle-blueprint": "node scripts/bundle-blueprint.mjs",
-    "prebuild": "npm run bundle-blueprint",
+    "prebuild": "npm run bundle-blueprint && npm run --silent build -w @cushionlend/shared",
     "build": "tsc",
     "pretypecheck": "npm run bundle-blueprint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.check.json",
     "prestart": "npm run bundle-blueprint",
     "start": "tsx src/cli.ts",
-    "pretest": "npm run bundle-blueprint",
-    "test": "vitest run --passWithNoTests"
+    "pretest": "npm run bundle-blueprint && npm run --silent build -w @cushionlend/shared",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@meshsdk/common": "^1.9.0",
-    "@meshsdk/core": "^1.9.0",
-    "@meshsdk/core-cst": "^1.9.0",
-    "dotenv": "^16.4.0"
+    "@cushionlend/shared": "0.0.0",
+    "@meshsdk/common": "1.9.2",
+    "@meshsdk/core": "1.9.2",
+    "@meshsdk/core-cst": "1.9.2",
+    "dotenv": "16.6.1"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "tsx": "^4.0.0",
-    "typescript": "^5.0.0",
-    "vitest": "^2.0.0"
+    "@contracts-library/meshjs": "0.1.0",
+    "@noble/curves": "2.5.0",
+    "tsx": "4.23.15",
+    "vite": "6.4.6",
+    "vitest": "5.1.2"
   }
 }

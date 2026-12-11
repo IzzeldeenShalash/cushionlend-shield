@@ -13,7 +13,11 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // This script lives at test/scripts/; the project root is two levels up.
-const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const projectRoot = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
 const envPath = resolve(projectRoot, ".env");
 
 const clear = process.argv.includes("--clear");
@@ -22,6 +26,7 @@ const clear = process.argv.includes("--clear");
 // INDEXER_URL / INDEXER_PORT are the contract's connection keys; YACI_ADMIN_URL
 // is an extra key Yaci adds for its faucet/topup admin API.
 const SET = {
+  CARDANO_NETWORK: "devnet",
   INDEXER_URL: "http://localhost:8080/api/v1/",
   INDEXER_PORT: "8080",
   YACI_ADMIN_URL: "http://localhost:10000",
@@ -29,7 +34,7 @@ const SET = {
 
 // On clear: blank the contract keys; drop the Yaci-specific admin key entirely.
 const updates = clear
-  ? { INDEXER_URL: "", INDEXER_PORT: "" }
+  ? { CARDANO_NETWORK: "preprod", INDEXER_URL: "", INDEXER_PORT: "" }
   : SET;
 const removeKeys = clear ? new Set(["YACI_ADMIN_URL"]) : new Set();
 

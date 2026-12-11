@@ -1,0 +1,303 @@
+{
+  "description": "Checks behind each MCP §12 adversarial test. Attack, expected result and invariants are read from MCP.md by scripts/export-evidence.mjs. Check kinds: aiken (an Aiken test title in the regression run), devnet (a field of a 'Shield <section> evidence' record from the same run's Yaci ledger lifecycles), ledger (an attack in the Stage 37 or Stage 38 follow-up Preprod run, which must be rejected in phase 2 with the target still live), node (a node:test name in the run), vitest (a Vitest file in the run), evidence (a field in a committed evidence file of a VERIFIED stage), budget (the run's measured execution budgets). Each devnet check states what it proves: ledger-rejection (the Yaci ledger refused a submitted transaction), node-evaluation (the node's evaluator refused it), builder-refusal (the off-chain builder refused before any ledger call), observation (a reading of on-chain state), ledger-acceptance (a valid transaction was confirmed) or provider-identity (the client refused a node of another network). Only ledger-rejection and Preprod ledger checks count as a ledger rejection. acceptanceTests expect acceptance or an equal result, so a ledger rejection does not apply to them.",
+  "contractCritical": ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10", "T11", "T12", "T14", "T15", "T16", "T17", "T18", "T20", "T21", "T22", "T23", "T24", "T25", "T26", "T27", "T28", "T29", "T30", "T31", "T32", "T33", "T34", "T35", "T36", "T37", "T44", "T50"],
+  "acceptanceTests": ["T13", "T19", "T27", "T50"],
+  "tests": {
+    "T01": [
+      { "aiken": "t01_t02_fake_datum_and_wrong_policy_token_have_no_authority" },
+      { "devnet": "origination.counterfeit.status", "equals": "invalid-value", "proves": "observation" },
+      { "ledger": "partial-spends-counterfeit-state" }
+    ],
+    "T02": [
+      { "aiken": "t01_t02_fake_datum_and_wrong_policy_token_have_no_authority" },
+      { "aiken": "whole_policy_mint_and_destination_checks" },
+      { "ledger": "accept-wrong-policy-auth" }
+    ],
+    "T03": [
+      { "aiken": "t03_whole_mint_map_and_action_set_are_exact" },
+      { "aiken": "whole_policy_mint_and_destination_checks" },
+      { "ledger": "accept-auth-minted-twice" },
+      { "ledger": "accept-unrelated-name-minted" }
+    ],
+    "T04": [
+      { "aiken": "t04_mint_requires_consumed_real_offer_and_reciprocal_spend" },
+      { "ledger": "accept-mint-unconsumed-seed" },
+      { "ledger": "accept-mint-non-offer-seed" }
+    ],
+    "T05": [
+      { "aiken": "t05_t06_token_destination_and_initial_state_are_unique" },
+      { "ledger": "accept-state-outside-vault" }
+    ],
+    "T06": [
+      { "aiken": "t05_t06_token_destination_and_initial_state_are_unique" },
+      { "ledger": "accept-state-outside-vault" },
+      { "ledger": "partial-version-not-incremented" },
+      { "devnet": "partial.staleVersionRejected", "equals": true, "proves": "builder-refusal" }
+    ],
+    "T07": [
+      { "aiken": "t07_t08_exact_principal_asset_amount_and_payee_and_lender_refund" },
+      { "ledger": "accept-principal-to-attacker" }
+    ],
+    "T08": [
+      { "aiken": "t07_t08_exact_principal_asset_amount_and_payee_and_lender_refund" },
+      { "devnet": "programmable lifecycle.rejected.wrongExactAsset", "equals": true, "proves": "builder-refusal" },
+      { "ledger": "accept-principal-wrong-policy" }
+    ],
+    "T09": [
+      { "aiken": "t09_rejects_unfunded_incompatible_or_expired_commitments" },
+      { "aiken": "t09_commitment_admission_checks_exact_funding_binding_and_both_expiries" },
+      { "aiken": "t09_wrong_terms_hash_asset_or_role_and_excess_are_incompatible" },
+      { "devnet": "protected.checks.wrongReserveRejected", "equals": true, "proves": "builder-refusal" },
+      { "ledger": "accept-reserve-underfunded" }
+    ],
+    "T10": [
+      { "aiken": "t10_distinct_roles_distinct_refs_and_three_provider_cap" },
+      { "devnet": "multiparty.duplicateSelectionRejected", "equals": true, "proves": "builder-refusal" },
+      { "devnet": "multiparty.fourthSelectionRejected", "equals": true, "proves": "builder-refusal" },
+      { "ledger": "accept-duplicate-protector" }
+    ],
+    "T11": [
+      { "aiken": "t11_t12_protector_premium_and_refund_have_exact_unique_tags" },
+      { "aiken": "t11_premium_obligation_binds_amount_asset_and_protector_payee" },
+      { "ledger": "accept-premium-to-borrower" },
+      { "devnet": "protected.checks.wrongPremiumRejected", "equals": true, "proves": "builder-refusal" }
+    ],
+    "T12": [
+      { "aiken": "t12_t13_t14_terminal_groups_require_independent_payouts_and_input_accounting" },
+      { "aiken": "t44_two_inputs_cannot_share_one_refund" },
+      { "devnet": "multiparty.duplicateBatchRejected", "equals": true, "proves": "builder-refusal" },
+      { "ledger": "repay-lender-payout-to-borrower" }
+    ],
+    "T13": [
+      { "aiken": "t13_t14_unrelated_inputs_signers_and_tags_compose_but_unassigned_vault_inputs_fail" },
+      { "aiken": "tag_namespaces_preserve_cross_group_composition" },
+      { "devnet": "multiparty.batch", "equals": "present", "proves": "ledger-acceptance" }
+    ],
+    "T14": [
+      { "aiken": "t12_t13_t14_terminal_groups_require_independent_payouts_and_input_accounting" },
+      { "aiken": "t13_t14_unrelated_inputs_signers_and_tags_compose_but_unassigned_vault_inputs_fail" },
+      { "aiken": "required_input_groups_and_authentication_identity" },
+      { "ledger": "repay-unassigned-vault-input" }
+    ],
+    "T15": [
+      { "aiken": "t15_t16_t17_repayment_range_includes_last_tick_before_maturity_only" },
+      { "aiken": "t15_t16_t17_exact_maturity_is_the_first_admissible_tick" },
+      { "devnet": "default.checks.earlyRejected", "equals": true, "proves": "builder-refusal" },
+      { "devnet": "default.maturity.crossingRejected", "equals": true, "proves": "builder-refusal" },
+      { "evidence": "evidence/stages/29/ledger-rejection.jsonl", "where": {"case": "early-claim"}, "path": "phase2Signed.error.code", "equals": 3136, "proves": "ledger-rejection" },
+      { "evidence": "evidence/stages/29/ledger-rejection.jsonl", "where": {"case": "late-repay"}, "path": "phase2Signed.error.code", "equals": 3136, "proves": "ledger-rejection" }
+    ],
+    "T16": [
+      { "aiken": "t15_t16_t17_repayment_range_includes_last_tick_before_maturity_only" },
+      { "aiken": "t15_t16_t17_exact_maturity_is_the_first_admissible_tick" },
+      { "aiken": "prop_time_boundary_has_no_overlap" },
+      { "ledger": "repay-one-tick-after-maturity" },
+      { "ledger": "claim-one-tick-before-maturity" }
+    ],
+    "T17": [
+      { "aiken": "t15_t16_t17_repayment_range_includes_last_tick_before_maturity_only" },
+      { "aiken": "finite_time_boundary_normalization" },
+      { "ledger": "repay-unbounded-upper" },
+      { "ledger": "repay-wide-window" },
+      { "ledger": "claim-unbounded-lower" }
+    ],
+    "T18": [
+      { "aiken": "t18_t19_signer_membership_allows_unrelated_wallet_inputs" },
+      { "aiken": "t18_requires_the_lender_key" },
+      { "aiken": "t18_wrong_owner_cannot_cancel" },
+      { "aiken": "t18_t44_orphan_refund_authority_and_exact_own_assets" },
+      { "aiken": "rejects_missing_or_wrong_owner" },
+      { "devnet": "default.checks.wrongSignerRejected", "equals": true, "proves": "builder-refusal" },
+      { "evidence": "evidence/stages/29/ledger-rejection.jsonl", "where": {"case": "wrong-role-claim"}, "path": "phase2Signed.error.code", "equals": 3136, "proves": "ledger-rejection" }
+    ],
+    "T19": [
+      { "aiken": "t18_t19_signer_membership_allows_unrelated_wallet_inputs" },
+      { "aiken": "accepts_owner_among_the_required_signers" },
+      { "devnet": "repayment.borrowerOnly", "equals": "present", "proves": "ledger-acceptance" }
+    ],
+    "T20": [
+      { "aiken": "t20_t21_t22_t23_repayment_reserve_collateral_and_deposit_cannot_be_diverted" },
+      { "aiken": "t20_locked_reserve_and_collateral_cannot_be_reduced" },
+      { "ledger": "accept-collateral-to-fee" },
+      { "ledger": "repay-collateral-to-fee" },
+      { "ledger": "claim-collateral-to-fee" }
+    ],
+    "T21": [
+      { "aiken": "t20_t21_t22_t23_repayment_reserve_collateral_and_deposit_cannot_be_diverted" },
+      { "aiken": "t28_t29_partial_rejects_changed_terms_extra_release_or_loss_of_deposit" },
+      { "ledger": "accept-maturity-extended" },
+      { "ledger": "accept-debt-lowered" },
+      { "ledger": "partial-maturity-extended" },
+      { "ledger": "partial-debt-understated" }
+    ],
+    "T22": [
+      { "aiken": "t20_t21_t22_t23_repayment_reserve_collateral_and_deposit_cannot_be_diverted" },
+      { "ledger": "repay-lender-payout-to-borrower" },
+      { "ledger": "repay-protector-refund-to-borrower" }
+    ],
+    "T23": [
+      { "aiken": "t20_t21_t22_t23_repayment_reserve_collateral_and_deposit_cannot_be_diverted" },
+      { "ledger": "repay-collateral-to-lender" },
+      { "ledger": "repay-collateral-to-fee" }
+    ],
+    "T24": [
+      { "aiken": "t24_requires_combined_reserve_and_collateral_and_every_deposit" },
+      { "aiken": "t24_t25_rejects_fake_burn_spent_input_and_successor" },
+      { "aiken": "t24_t25_exact_burn_requires_repayment_and_consumed_authentic_input" },
+      { "ledger": "claim-proceeds-to-protector" },
+      { "ledger": "claim-deposit-to-lender" },
+      { "ledger": "claim-collateral-to-fee" }
+    ],
+    "T25": [
+      { "aiken": "t24_t25_rejects_fake_burn_spent_input_and_successor" },
+      { "aiken": "t24_t25_exact_burn_requires_repayment_and_consumed_authentic_input" },
+      { "devnet": "repayment.replayRejected", "equals": true, "proves": "builder-refusal" },
+      { "devnet": "default.rejectedReplay.separateWalletInputLive", "equals": true, "proves": "ledger-rejection" }
+    ],
+    "T26": [
+      { "aiken": "t26_partial_is_strictly_positive_and_below_remaining_debt" },
+      { "ledger": "partial-debt-understated" },
+      { "devnet": "partial.invalidPaymentsRejected", "equals": true, "proves": "builder-refusal" }
+    ],
+    "T27": [
+      { "aiken": "t27_t43_cumulative_release_uses_exact_original_terms_and_omits_zero_deltas" },
+      { "aiken": "prop_cumulative_partial_conserves_rounding" },
+      { "devnet": "partial.equivalentAmounts", "equals": "present", "proves": "observation" }
+    ],
+    "T28": [
+      { "aiken": "t28_t29_partial_rejects_changed_terms_extra_release_or_loss_of_deposit" },
+      { "ledger": "partial-collateral-release" },
+      { "ledger": "partial-reserve-released" },
+      { "devnet": "partial.payoutCapRejected", "equals": true, "proves": "builder-refusal" }
+    ],
+    "T29": [
+      { "aiken": "t28_t29_partial_rejects_changed_terms_extra_release_or_loss_of_deposit" },
+      { "ledger": "accept-collateral-to-fee" },
+      { "devnet": "partial.stateShortfallRejected", "equals": true, "proves": "builder-refusal" }
+    ],
+    "T30": [
+      { "aiken": "t30_t31_t32_refinance_binds_two_spends_and_exact_output_accounting" },
+      { "aiken": "prop_refinance_allocates_old_collateral_once" },
+      { "devnet": "refinance.underfundedRejected", "equals": true, "proves": "builder-refusal" },
+      { "ledger": "refinance-successor-collateral-taken" },
+      { "ledger": "refinance-old-debt-short" }
+    ],
+    "T31": [
+      { "aiken": "t30_t31_t32_refinance_binds_two_spends_and_exact_output_accounting" },
+      { "ledger": "refinance-old-auth-kept" },
+      { "ledger": "refinance-new-auth-renamed" }
+    ],
+    "T32": [
+      { "aiken": "t30_t31_t32_refinance_binds_two_spends_and_exact_output_accounting" },
+      { "devnet": "refinance.staleVersionRejected", "equals": true, "proves": "builder-refusal" },
+      { "ledger": "refinance-claims-other-loan" }
+    ],
+    "T33": [
+      { "aiken": "t33_t34_t35_assignment_requires_three_parties_and_preserves_exact_state" },
+      { "aiken": "distinct_roles_and_all_assignment_consents" },
+      { "devnet": "assignment.rejected.missingWitness", "equals": true, "proves": "builder-refusal" },
+      { "ledger": "assign-borrower-consent-missing" },
+      { "evidence": "evidence/stages/31/real-chain.json", "path": "sale.missingSigner.code", "equals": 3101, "proves": "ledger-rejection" }
+    ],
+    "T34": [
+      { "aiken": "t33_t34_t35_assignment_requires_three_parties_and_preserves_exact_state" },
+      { "aiken": "assignment_changes_one_role_and_explicit_deposit_rights" },
+      { "devnet": "assignment.rejected.sellerDepositRestriction", "equals": true, "proves": "builder-refusal" },
+      { "ledger": "assign-unrelated-reserve-changed" },
+      { "ledger": "assign-maturity-extended" }
+    ],
+    "T35": [
+      { "aiken": "t33_t34_t35_assignment_requires_three_parties_and_preserves_exact_state" },
+      { "devnet": "assignment.rejected.staleState", "equals": true, "proves": "builder-refusal" },
+      { "devnet": "assignment.rejected.repeatedWitness", "equals": true, "proves": "builder-refusal" },
+      { "ledger": "assign-seller-paid-less" }
+    ],
+    "T36": [
+      { "aiken": "t36_expired_malformed_terms_and_extra_assets_are_refunded" },
+      { "aiken": "bounded_ordered_auth_groups_and_datums" },
+      { "devnet": "offer.rejected.malformedRef", "equals": "present", "proves": "observation" },
+      { "devnet": "offer.rejected.wrongAssetRef", "equals": "present", "proves": "observation" },
+      { "ledger": "accept-state-extra-token" }
+    ],
+    "T37": [
+      { "aiken": "owner_address_and_stake_are_bound" },
+      { "aiken": "rejects_script_credentials_in_key_only_role" },
+      { "ledger": "repay-lender-wrong-stake" }
+    ],
+    "T38": [
+      { "devnet": "repayment.appServerRequired", "equals": false, "proves": "ledger-acceptance" },
+      { "devnet": "repayment.databaseRequired", "equals": false, "proves": "ledger-acceptance" },
+      { "devnet": "repayment.administrativeEndpointRequired", "equals": false, "proves": "ledger-acceptance" },
+      { "evidence": "evidence/stages/29/direct-exit.jsonl", "where": {"action": "repay"}, "path": "submitted", "equals": "present" }
+    ],
+    "T39": [
+      { "devnet": "origination.race.rejectedStatus", "equals": "present", "proves": "ledger-rejection" },
+      { "devnet": "protection.race.rejectedStatus", "equals": "present", "proves": "ledger-rejection" },
+      { "node": "of two concurrent uses of one challenge, exactly one wins" }
+    ],
+    "T40": [
+      { "devnet": "provider.wrongNetworkRejected", "equals": true, "proves": "provider-identity" },
+      { "devnet": "programmable lifecycle.rejected.preprodConfig", "equals": true, "proves": "builder-refusal" },
+      { "node": "server rejects wrong network, provider, endpoints, origins, port and manifest path" },
+      { "node": "client rejects mainnet and cross-origin or ambiguous API paths" }
+    ],
+    "T41": [
+      { "devnet": "programmable core.checks.registryFreezeRejected", "equals": true, "proves": "node-evaluation" },
+      { "devnet": "programmable core.checks.outsideCustodyRejected", "equals": true, "proves": "node-evaluation" },
+      { "devnet": "programmable lifecycle.rejected.nativeReadsProgrammableOffer", "equals": true, "proves": "observation" },
+      { "devnet": "programmable lifecycle.rejected.payoutOutsideCustody", "equals": true, "proves": "node-evaluation" }
+    ],
+    "T42": [
+      { "devnet": "assignment.rejected.alteredBody", "equals": true, "proves": "builder-refusal" },
+      { "devnet": "assignment.rejected.wrongBodySignature", "equals": true, "proves": "builder-refusal" },
+      { "vitest": "tests/xray-witness.test.ts" },
+      { "vitest": "tests/xray/parity.test.ts" }
+    ],
+    "T43": [
+      { "aiken": "t27_t43_cumulative_release_uses_exact_original_terms_and_omits_zero_deltas" },
+      { "aiken": "boundary_amounts_and_refinance" },
+      { "vitest": "tests/economics.test.ts" },
+      { "ledger": "accept-debt-lowered" }
+    ],
+    "T44": [
+      { "aiken": "t44_full_refund_and_correct_unique_destination_are_required" },
+      { "aiken": "t44_two_inputs_cannot_share_one_refund" },
+      { "aiken": "t18_t44_orphan_refund_authority_and_exact_own_assets" },
+      { "ledger": "claim-deposit-to-lender" }
+    ],
+    "T45": [
+      { "node": "a replayed challenge and proof are refused (T45)" },
+      { "node": "a proof for another domain, network or terms is refused" },
+      { "node": "malformed, unbounded or hostile build inputs never reach the builder" },
+      { "vitest": "tests/xray-listing.test.ts" }
+    ],
+    "T46": [
+      { "node": "NoSQL operators, unknown keys and prototype keys are rejected before any query" },
+      { "node": "script payloads are refused and never echoed" },
+      { "node": "the API is not an open proxy: no caller-chosen hosts or methods reach the provider" },
+      { "node": "oversized queries and bodies are refused, and per-client rate limits hold" },
+      { "node": "provider secrets never reach responses, the spec or logs" }
+    ],
+    "T47": [
+      { "node": "rollback removes orphaned events and rebuilds snapshots to the fork's state" },
+      { "node": "duplicate and reordered delivery, and replayed events, change nothing" },
+      { "node": "an unavailable or missing index is STALE_INDEX, never empty success" },
+      { "node": "SSE tells a reconnecting client about a rollback and where the index rejoined" },
+      { "evidence": "evidence/stages/36/pwa-audit.json", "path": "dedupeAndRollback.rolledBackFlagged", "equals": true }
+    ],
+    "T48": [
+      { "node": "secrets, actions, advice, forecasts and injection are refused before the model" },
+      { "node": "invented numbers, malformed or unsafe output fall back to the rule-based guide" },
+      { "evidence": "evidence/stages/35/inference.json", "path": "model", "equals": "present" }
+    ],
+    "T49": [
+      { "node": "provider secrets never reach responses, the spec or logs" },
+      { "node": "the production bundle carries no server secrets or private settings" },
+      { "node": "a verified listing is created, listed and holds no funds" },
+      { "evidence": "evidence/stages/36/cache-inspection.json", "path": "apiEntriesCached", "equals": 0 }
+    ],
+    "T50": [
+      { "budget": "all" }
+    ]
+  }
+}

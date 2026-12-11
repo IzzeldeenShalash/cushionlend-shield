@@ -1,8 +1,11 @@
 import { existsSync } from "node:fs";
-
-import { config as loadDotenv } from "dotenv";
 import { MeshWallet } from "@meshsdk/core";
+import { config as loadDotenv } from "dotenv";
 import { describe, expect, it } from "vitest";
+import {
+  checkEvaluation,
+  checkMeshAuthorization,
+} from "../tests/compatibility/mesh-devnet.js";
 
 import { GiftCardContract, hasBundledBlueprint } from "./contract.js";
 import { YaciProvider } from "./yaci-provider.js";
@@ -24,7 +27,9 @@ for (const path of ["../.env", ".env.local", ".env"]) {
 }
 
 const indexerUrl = (process.env.INDEXER_URL ?? "").trim();
-const adminUrl = (process.env.YACI_ADMIN_URL ?? "http://localhost:10000").trim();
+const adminUrl = (
+  process.env.YACI_ADMIN_URL ?? "http://localhost:10000"
+).trim();
 const canRun = indexerUrl !== "" && hasBundledBlueprint();
 
 // When set (by the end-to-end CI smoke test), a skip is a failure — but only
@@ -33,7 +38,8 @@ const canRun = indexerUrl !== "" && hasBundledBlueprint();
 // devnet phase; that skip is expected and must stay green. So strict mode fails
 // only when the devnet is up yet the round-trip still can't run (e.g. the
 // on-chain blueprint wasn't bundled) — a real, actionable breakage.
-const requireDevnet = (process.env.CARDANO_INIT_REQUIRE_DEVNET ?? "").trim() !== "";
+const requireDevnet =
+  (process.env.CARDANO_INIT_REQUIRE_DEVNET ?? "").trim() !== "";
 
 if (requireDevnet && indexerUrl !== "" && !hasBundledBlueprint()) {
   describe("GiftCard round-trip on a Yaci devnet", () => {
@@ -60,7 +66,9 @@ async function poll<T>(
     if (ok(last)) return last;
     await wait(ms);
   }
-  throw new Error("timed out waiting for the devnet to reach the expected state");
+  throw new Error(
+    "timed out waiting for the devnet to reach the expected state",
+  );
 }
 
 /**
@@ -85,56 +93,64 @@ async function confirmed(
   throw new Error(`tx ${txHash} was not confirmed on the devnet in time`);
 }
 
-(canRun ? describe : describe.skip)("GiftCard round-trip on a Yaci devnet", () => {
-  it("mints + locks a gift card, then redeems it", async () => {
-    const provider = new YaciProvider(indexerUrl, adminUrl);
+(canRun ? describe : describe.skip)(
+  "GiftCard round-trip on a Yaci devnet",
+  () => {
+    it("mints + locks a gift card, then redeems it", async () => {
+      const provider = new YaciProvider(indexerUrl, adminUrl);
 
-    // A fresh throwaway wallet — no seed phrase needed, the devnet faucet funds
-    // it. (brew() returns the mnemonic words; tolerate string or string[].)
-    const brewed = MeshWallet.brew();
-    const words = Array.isArray(brewed) ? brewed : String(brewed).split(" ");
-    const wallet = new MeshWallet({
-      networkId: 0,
-      fetcher: provider,
-      submitter: provider,
-      key: { type: "mnemonic", words },
-    });
-    await wallet.init();
-    const address = await wallet.getChangeAddress();
+      // A fresh throwaway wallet — no seed phrase needed, the devnet faucet funds
+      // it. (brew() returns the mnemonic words; tolerate string or string[].)
+      const brewed = MeshWallet.brew();
+      const words = Array.isArray(brewed) ? brewed : String(brewed).split(" ");
+      const wallet = new MeshWallet({
+        networkId: 0,
+        fetcher: provider,
+        submitter: provider,
+        key: { type: "mnemonic", words },
+      });
+      await wallet.init();
+      const address = await wallet.getChangeAddress();
 
-    // Fund from the faucet: a small UTxO usable as collateral + a large one to
-    // spend. NOTE: Yaci's topup amount is in ADA, not lovelace. Wait until both
-    // UTxOs are indexed before building a transaction.
-    await provider.addressTopup(address, "10"); // 10 ADA (collateral)
-    await provider.addressTopup(address, "10000"); // 10,000 ADA (funds)
-    await poll(
-      () => provider.fetchAddressUTxOs(address),
-      (utxos) => utxos.length >= 2,
-    );
+      // Fund from the faucet: a small UTxO usable as collateral + a large one to
+      // spend. NOTE: Yaci's topup amount is in ADA, not lovelace. Wait until both
+      // UTxOs are indexed before building a transaction.
+      await provider.addressTopup(address, "10"); // 10 ADA (collateral)
+      await provider.addressTopup(address, "10000"); // 10,000 ADA (funds)
+      await poll(
+        () => provider.fetchAddressUTxOs(address),
+        (utxos) => utxos.length >= 2,
+      );
+      await checkMeshAuthorization(wallet, provider);
 
-    const contract = new GiftCardContract({
-      fetcher: provider,
-      submitter: provider,
-      wallet,
-      networkId: 0,
-    });
+      const contract = new GiftCardContract({
+        fetcher: provider,
+        submitter: provider,
+        wallet,
+        networkId: 0,
+      });
 
-    // Create: mint a unique token and lock 5 ADA at the redeem script address.
-    const createTx = await contract.signAndSubmit(
-      await contract.createGiftCard("IntegrationGift", [
+      // Create: mint a unique token and lock 5 ADA at the redeem script address.
+      const createBody = await contract.createGiftCard("IntegrationGift", [
         { unit: "lovelace", quantity: "5000000" },
-      ]),
-    );
-    await confirmed(provider, createTx);
+      ]);
+      await checkEvaluation(provider, createBody, "MINT");
+      const createTx = await contract.signAndSubmit(createBody);
+      await confirmed(provider, createTx);
 
-    const giftUtxo = await contract.getGiftCardUtxo(createTx);
-    expect(giftUtxo, "the create tx should produce a gift-card UTxO").toBeDefined();
+      const giftUtxo = await contract.getGiftCardUtxo(createTx);
+      if (!giftUtxo)
+        throw new Error("The create tx did not produce a gift-card UTxO.");
 
-    // Redeem: burn the token and release the locked assets back to the wallet.
-    const redeemTx = await contract.signAndSubmit(
-      await contract.redeemGiftCard(giftUtxo!),
-    );
-    await confirmed(provider, redeemTx);
-    expect(redeemTx).toMatch(/^[0-9a-f]{64}$/);
-  }, 180_000);
-});
+      // Redeem: burn the token and release the locked assets back to the wallet.
+      const redeemBody = await contract.redeemGiftCard(giftUtxo);
+      await checkEvaluation(provider, redeemBody, "SPEND");
+      const redeemTx = await contract.signAndSubmit(redeemBody);
+      await confirmed(provider, redeemTx);
+      expect(redeemTx).toMatch(/^[0-9a-f]{64}$/);
+      console.info(
+        `Compatibility: local devnet confirmed mint ${createTx} and redemption ${redeemTx}.`,
+      );
+    }, 180_000);
+  },
+);

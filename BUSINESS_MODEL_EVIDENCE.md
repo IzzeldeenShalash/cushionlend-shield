@@ -1,6 +1,6 @@
 # Business Model Evidence & Market Benchmarks
 
-**Research Date:** December 6, 2026 (verified through December 11, 2026)  
+**Research Date:** December 6, 2026  
 **Primary On-Chain Analytics Source:** [DeFiLlama — Cardano Chain Dashboard](https://defillama.com/chain/cardano) (snapshot December 5, 2026)
 
 This document grounds [`BUSINESS_MODEL.md`](./BUSINESS_MODEL.md) in **verified empirical market data, primary protocol documentation, published Medium/technical articles, and public security audit reports**, separated cleanly from commercial model assumptions.

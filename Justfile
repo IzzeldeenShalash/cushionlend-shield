@@ -10,6 +10,127 @@
 default:
     @just --list
 
+doctor:
+    @node scripts/doctor.mjs
+
+setup: doctor
+    npm ci --no-fund
+
+build-app:
+    @npm run --silent build:app
+
+lint:
+    @just -f on-chain/Justfile lint
+    @npm run lint
+
+format:
+    @just -f on-chain/Justfile format
+    @npm run format
+
+check-env: build-app
+    @npm run --silent check:env -w @cushionlend/server
+
+compat-preprod:
+    @node off-chain/tests/compatibility/preprod-smoke.mjs
+
+verify-deployment manifest:
+    @node --import tsx scripts/verify-deployment.ts {{quote(manifest)}}
+
+deploy-preprod manifest mode:
+    @node --import tsx scripts/deploy-preprod.ts {{quote(manifest)}} {{quote(mode)}}
+
+# Needs the relay gateway, the indexer, the API on 4011 and the three test
+# wallet seeds (scripts/adversarial/run-preprod-ledger.ps1 sets them).
+
+# Run balanced malicious transactions against the Preprod ledger
+test-adversarial out="evidence/stages/37/ledger-adversarial.json":
+    @node --import tsx scripts/adversarial/preprod-ledger.ts {{quote(out)}}
+
+# Build the T01-T50 security report and Security Inspector manifest from a run log
+export-evidence log commit:
+    @node scripts/export-evidence.mjs --log {{quote(log)}} --commit {{quote(commit)}}
+
+# Check the security manifest against the current contract sources and deployment
+export-evidence-check:
+    @node scripts/export-evidence.mjs --check
+
+# Profile the production client bundle (needs a client build)
+test-bundle:
+    @node tests/performance/bundle.mjs
+
+# API latency and OWASP checks against a running server on 4011
+test-performance:
+    @node tests/performance/api-latency.mjs
+    @node tests/adversarial/owasp.mjs
+
+# Browser matrix sweep over the real server and Preprod index (needs MongoDB, the gateway and a client build)
+test-quality:
+    cd client && npx playwright test -c ../tests/e2e/quality/playwright.config.mjs
+
+# Outage and recovery suite; stops and restarts MongoDB and the gateway on this host
+test-resilience:
+    cd client && SHIELD_QUALITY=resilience npx playwright test -c ../tests/e2e/quality/playwright.config.mjs
+
+test-math:
+    @npm test -w @cushionlend/shared -- economics.test.ts
+
+test-abi: build-app
+    @node scripts/check-shield-schema.mjs
+    @node scripts/check-shield-abi.mjs
+    @node scripts/check-shield-envelope.mjs
+    @npm test -w @cushionlend/shared -- abi.test.ts
+
+test-codec: build-on-chain build-app
+    @node scripts/check-shield-schema.mjs
+    @node scripts/check-shield-abi.mjs
+    @npm test -w cushionlend-shield-off-chain -- tests/kernel
+
+test-primitives: test-on-chain build-app
+    @node on-chain/tests/check-math-parity.mjs
+
+# --- Release recipes (MCP §13.5) ---
+
+# Start the API and the Vite client with the validated .env; Ctrl-C stops both
+frontend: build-app
+    @node scripts/frontend.mjs
+
+# One real Yaci lifecycle: offers protection origination protected repay default multiparty partial refinance assignment cip113
+test-ledger suite:
+    @node scripts/doctor.mjs --ledger
+    cd devnet && SHIELD_LEDGER_SUITE={{quote(suite)}} CARDANO_INIT_REQUIRE_DEVNET=1 sh scripts/devnet-test.sh --provider-only
+
+# X-Ray decoding unit tests, then the real CIP-30 bridge suite (needs SHIELD_TEST_WALLET_SEED; set by the wallet launcher)
+test-wallet: build-app
+    @npm test -w @cushionlend/shared -- xray
+    @node -e "if(!process.env.SHIELD_TEST_WALLET_SEED){console.error('test-wallet: SHIELD_TEST_WALLET_SEED is not set; the real-wallet suite was NOT run.');process.exit(1)}"
+    cd client && npx playwright test -c ../tests/e2e/wallet/playwright.config.mjs
+
+# Indexer: rebuild, duplicates, ordering, rollback and crash recovery on scripted chains
+test-indexer: build-app
+    cd server && node --test ../tests/indexer/*.test.mjs
+
+# API schemas, integration, request limits, signed proofs and failure handling
+test-api: build-app
+    cd server && node --test ../tests/api/api.test.mjs ../tests/api/build.test.mjs ../tests/api/listings.test.mjs
+
+# Browser suite: market borrow repay refinance positions explorer risk visualizer ai pwa security shell
+test-ui suite: build-app
+    @node scripts/test-ui.mjs {{quote(suite)}}
+
+# AI Risk Assistant: deterministic fallback and security cases, then the real local model (needs Ollama on loopback)
+test-ai: build-app
+    cd server && node --test ../tests/ai/assistant.test.mjs ../tests/ai/guide.test.mjs
+    cd server && SHIELD_AI_REAL=1 node --test ../tests/ai/inference.test.mjs
+
+# Sanitized, hash-linked security report and manifest from a regression log; fails on absent required proof
+evidence log commit out="evidence/stages/39/security-report.json":
+    @node scripts/export-evidence.mjs --log {{quote(log)}} --commit {{quote(commit)}} --out {{quote(out)}}
+    @node scripts/export-evidence.mjs --check
+
+# Release gate in a fresh checkout: profile ledger (Linux, Yaci) or browser (Playwright, Preprod); see spec/RELEASE.md
+test-release profile="" out="":
+    @node scripts/test-release.mjs {{ if profile != "" { "--profile " + profile } else { "" } }} {{ if out != "" { "--out " + quote(out) } else { "" } }}
+
 # --- On-chain (Aiken) ---
 build-on-chain:
     @echo '{{BOLD + CYAN}}▶ on-chain · building · Aiken{{NORMAL}}'
@@ -29,23 +150,34 @@ test-off-chain:
     @just -f off-chain/Justfile test
 
 # --- Devnet (Yaci DevKit) ---
+devnet: build
+    @node scripts/doctor.mjs --ledger
+    @just -f devnet/Justfile test-provider
+
 test-integration:
+    @node scripts/doctor.mjs --ledger
     @echo '{{BOLD + CYAN}}▶ devnet · integration test · Yaci DevKit{{NORMAL}}'
     @just -f devnet/Justfile test
 
 # --- Aggregate tasks ---
-build: build-on-chain build-off-chain
+build: build-on-chain build-off-chain build-app
     @echo '{{BOLD + GREEN}}✓ Build complete{{NORMAL}}'
 
 # Build the blueprint first (consumers read ../blueprint/plutus.json), then run
 # each component's tests in role order. A fullstack `protocol` component is the
 # blueprint producer, so it builds and tests first.
-test: build-on-chain test-on-chain test-off-chain test-integration
+test: build test-on-chain test-integration
+    @node scripts/check-shield-schema.mjs
+    @node scripts/check-shield-abi.mjs
+    @node scripts/check-shield-envelope.mjs
+    @node on-chain/tests/check-math-parity.mjs
+    @npm run --silent test:app
     @echo '{{BOLD + BLACK + BG_GREEN}}  ✓  All tests passed  {{NORMAL}}'
 
 clean:
     just -f on-chain/Justfile clean
     just -f off-chain/Justfile clean
     just -f devnet/Justfile clean
+    rm -rf packages/shared/dist client/dist server/dist
     rm -f blueprint/plutus.json
     @echo '{{BOLD + GREEN}}✓ Clean complete{{NORMAL}}'

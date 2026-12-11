@@ -1,0 +1,1122 @@
+{
+  "parameters": [
+    {
+      "title": "config",
+      "schema": {
+        "$ref": "#/definitions/shield~1types~1DeploymentConfig"
+      }
+    },
+    {
+      "title": "datum",
+      "schema": {
+        "$ref": "#/definitions/shield~1types~1VaultDatum"
+      }
+    },
+    {
+      "title": "spend",
+      "schema": {
+        "$ref": "#/definitions/shield~1types~1SpendRedeemer"
+      }
+    },
+    {
+      "title": "mint",
+      "schema": {
+        "$ref": "#/definitions/shield~1types~1AuthRedeemer"
+      }
+    },
+    {
+      "title": "tag",
+      "schema": {
+        "$ref": "#/definitions/shield~1types~1SettlementTag"
+      }
+    },
+    {
+      "title": "terms",
+      "schema": {
+        "$ref": "#/definitions/shield~1types~1TermsPreimage"
+      }
+    }
+  ],
+  "definitions": {
+    "ByteArray": {
+      "title": "ByteArray",
+      "dataType": "bytes"
+    },
+    "Int": {
+      "dataType": "integer"
+    },
+    "List<ByteArray>": {
+      "dataType": "list",
+      "items": {
+        "$ref": "#/definitions/ByteArray"
+      }
+    },
+    "List<Int>": {
+      "dataType": "list",
+      "items": {
+        "$ref": "#/definitions/Int"
+      }
+    },
+    "List<cardano/transaction/OutputReference>": {
+      "dataType": "list",
+      "items": {
+        "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+      }
+    },
+    "List<shield/types/AuthAction>": {
+      "dataType": "list",
+      "items": {
+        "$ref": "#/definitions/shield~1types~1AuthAction"
+      }
+    },
+    "List<shield/types/DepositRefund>": {
+      "dataType": "list",
+      "items": {
+        "$ref": "#/definitions/shield~1types~1DepositRefund"
+      }
+    },
+    "List<shield/types/OutputFunding>": {
+      "dataType": "list",
+      "items": {
+        "$ref": "#/definitions/shield~1types~1OutputFunding"
+      }
+    },
+    "List<shield/types/ProtectorShare>": {
+      "dataType": "list",
+      "items": {
+        "$ref": "#/definitions/shield~1types~1ProtectorShare"
+      }
+    },
+    "Option<ByteArray>": {
+      "title": "Option",
+      "anyOf": [
+        {
+          "title": "Some",
+          "description": "An optional value.",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/ByteArray"
+            }
+          ]
+        },
+        {
+          "title": "None",
+          "description": "Nothing.",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    },
+    "Option<cardano/address/StakeCredential>": {
+      "title": "Option",
+      "anyOf": [
+        {
+          "title": "Some",
+          "description": "An optional value.",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/cardano~1address~1StakeCredential"
+            }
+          ]
+        },
+        {
+          "title": "None",
+          "description": "Nothing.",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    },
+    "Option<cardano/transaction/OutputReference>": {
+      "title": "Option",
+      "anyOf": [
+        {
+          "title": "Some",
+          "description": "An optional value.",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            }
+          ]
+        },
+        {
+          "title": "None",
+          "description": "Nothing.",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    },
+    "aiken/crypto/ScriptHash": {
+      "title": "ScriptHash",
+      "dataType": "bytes"
+    },
+    "aiken/crypto/VerificationKeyHash": {
+      "title": "VerificationKeyHash",
+      "dataType": "bytes"
+    },
+    "cardano/address/Address": {
+      "title": "Address",
+      "anyOf": [
+        {
+          "title": "Address",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "payment_credential",
+              "$ref": "#/definitions/cardano~1address~1PaymentCredential"
+            },
+            {
+              "title": "stake_credential",
+              "$ref": "#/definitions/Option<cardano~1address~1StakeCredential>"
+            }
+          ]
+        }
+      ]
+    },
+    "cardano/address/Credential": {
+      "title": "Credential",
+      "anyOf": [
+        {
+          "title": "VerificationKey",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+            }
+          ]
+        },
+        {
+          "title": "Script",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1ScriptHash"
+            }
+          ]
+        }
+      ]
+    },
+    "cardano/address/PaymentCredential": {
+      "title": "PaymentCredential",
+      "anyOf": [
+        {
+          "title": "VerificationKey",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1VerificationKeyHash"
+            }
+          ]
+        },
+        {
+          "title": "Script",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "$ref": "#/definitions/aiken~1crypto~1ScriptHash"
+            }
+          ]
+        }
+      ]
+    },
+    "cardano/address/StakeCredential": {
+      "title": "StakeCredential",
+      "anyOf": [
+        {
+          "title": "Inline",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/cardano~1address~1Credential"
+            }
+          ]
+        },
+        {
+          "title": "Pointer",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "title": "slot_number",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "transaction_index",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "certificate_index",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "cardano/transaction/OutputReference": {
+      "title": "OutputReference",
+      "anyOf": [
+        {
+          "title": "OutputReference",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "transaction_id",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "output_index",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/ActionTag": {
+      "title": "ActionTag",
+      "anyOf": [
+        {
+          "title": "AcceptTag",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "CancelLenderTag",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        },
+        {
+          "title": "CancelProtectionTag",
+          "dataType": "constructor",
+          "index": 2,
+          "fields": []
+        },
+        {
+          "title": "RepayTag",
+          "dataType": "constructor",
+          "index": 3,
+          "fields": []
+        },
+        {
+          "title": "PartialTag",
+          "dataType": "constructor",
+          "index": 4,
+          "fields": []
+        },
+        {
+          "title": "DefaultTag",
+          "dataType": "constructor",
+          "index": 5,
+          "fields": []
+        },
+        {
+          "title": "RefinanceTag",
+          "dataType": "constructor",
+          "index": 6,
+          "fields": []
+        },
+        {
+          "title": "AssignLenderTag",
+          "dataType": "constructor",
+          "index": 7,
+          "fields": []
+        },
+        {
+          "title": "AssignProtectorTag",
+          "dataType": "constructor",
+          "index": 8,
+          "fields": []
+        }
+      ]
+    },
+    "shield/types/AgreementDatum": {
+      "title": "AgreementDatum",
+      "anyOf": [
+        {
+          "title": "AgreementDatum",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "version",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "id",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "state_version",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "origin_offer_ref",
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            },
+            {
+              "title": "terms_hash",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "principal_asset",
+              "$ref": "#/definitions/shield~1types~1AssetId"
+            },
+            {
+              "title": "original_principal",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "original_interest",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "remaining_debt",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "original_collateral_ada",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "remaining_collateral_ada",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "lender",
+              "$ref": "#/definitions/shield~1types~1Owner"
+            },
+            {
+              "title": "borrower",
+              "$ref": "#/definitions/shield~1types~1Owner"
+            },
+            {
+              "title": "protectors",
+              "$ref": "#/definitions/List<shield~1types~1ProtectorShare>"
+            },
+            {
+              "title": "deposits",
+              "$ref": "#/definitions/List<shield~1types~1DepositRefund>"
+            },
+            {
+              "title": "started_at_ms",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "maturity_ms",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "refinance_from",
+              "$ref": "#/definitions/Option<ByteArray>"
+            },
+            {
+              "title": "asset_lane",
+              "$ref": "#/definitions/shield~1types~1AssetLane"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/AssetId": {
+      "title": "AssetId",
+      "anyOf": [
+        {
+          "title": "AssetId",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "policy_id",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "asset_name",
+              "$ref": "#/definitions/ByteArray"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/AssetLane": {
+      "title": "AssetLane",
+      "anyOf": [
+        {
+          "title": "Native",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "Programmable",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    },
+    "shield/types/Assignment": {
+      "title": "Assignment",
+      "anyOf": [
+        {
+          "title": "Assignment",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "buyer",
+              "$ref": "#/definitions/shield~1types~1Owner"
+            },
+            {
+              "title": "purchase",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "deposit_ordinals",
+              "$ref": "#/definitions/List<Int>"
+            },
+            {
+              "title": "added_deposit",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/AuthAction": {
+      "title": "AuthAction",
+      "anyOf": [
+        {
+          "title": "Originate",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "offer_ref",
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            },
+            {
+              "title": "protection_refs",
+              "$ref": "#/definitions/List<cardano~1transaction~1OutputReference>"
+            }
+          ]
+        },
+        {
+          "title": "Close",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "title": "loan_ref",
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            }
+          ]
+        },
+        {
+          "title": "RefinanceAuth",
+          "dataType": "constructor",
+          "index": 2,
+          "fields": [
+            {
+              "title": "old_loan_ref",
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            },
+            {
+              "title": "new_offer_ref",
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            },
+            {
+              "title": "protection_refs",
+              "$ref": "#/definitions/List<cardano~1transaction~1OutputReference>"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/AuthRedeemer": {
+      "title": "AuthRedeemer",
+      "anyOf": [
+        {
+          "title": "AuthRedeemer",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "actions",
+              "$ref": "#/definitions/List<shield~1types~1AuthAction>"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/DeploymentConfig": {
+      "title": "DeploymentConfig",
+      "anyOf": [
+        {
+          "title": "DeploymentConfig",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "deployment_anchor",
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            },
+            {
+              "title": "network_profile",
+              "$ref": "#/definitions/shield~1types~1NetworkProfile"
+            },
+            {
+              "title": "principal_asset",
+              "$ref": "#/definitions/shield~1types~1AssetId"
+            },
+            {
+              "title": "asset_lane",
+              "$ref": "#/definitions/shield~1types~1AssetLane"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/DepositRefund": {
+      "title": "DepositRefund",
+      "anyOf": [
+        {
+          "title": "DepositRefund",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "owner",
+              "$ref": "#/definitions/shield~1types~1Owner"
+            },
+            {
+              "title": "lovelace",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "ordinal",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/NetworkProfile": {
+      "title": "NetworkProfile",
+      "anyOf": [
+        {
+          "title": "Devnet",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "Preprod",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        }
+      ]
+    },
+    "shield/types/OfferDatum": {
+      "title": "OfferDatum",
+      "anyOf": [
+        {
+          "title": "OfferDatum",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "version",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "seed_ref",
+              "$ref": "#/definitions/Option<cardano~1transaction~1OutputReference>"
+            },
+            {
+              "title": "lender",
+              "$ref": "#/definitions/shield~1types~1Owner"
+            },
+            {
+              "title": "principal_asset",
+              "$ref": "#/definitions/shield~1types~1AssetId"
+            },
+            {
+              "title": "principal",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "interest",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "collateral_ada",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "duration_ms",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "expiry_ms",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "min_protection",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "max_protection",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "max_premium",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "allowed_borrower",
+              "$ref": "#/definitions/Option<ByteArray>"
+            },
+            {
+              "title": "deposit_lovelace",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "asset_lane",
+              "$ref": "#/definitions/shield~1types~1AssetLane"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/OutputFunding": {
+      "title": "OutputFunding",
+      "anyOf": [
+        {
+          "title": "OutputFunding",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "tag",
+              "$ref": "#/definitions/shield~1types~1SettlementTag"
+            },
+            {
+              "title": "lovelace",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/Owner": {
+      "title": "Owner",
+      "anyOf": [
+        {
+          "title": "Owner",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "payment_key_hash",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "payout_address",
+              "$ref": "#/definitions/cardano~1address~1Address"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/PayoutRole": {
+      "title": "PayoutRole",
+      "anyOf": [
+        {
+          "title": "Principal",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "Repayment",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        },
+        {
+          "title": "Collateral",
+          "dataType": "constructor",
+          "index": 2,
+          "fields": []
+        },
+        {
+          "title": "Reserve",
+          "dataType": "constructor",
+          "index": 3,
+          "fields": []
+        },
+        {
+          "title": "Premium",
+          "dataType": "constructor",
+          "index": 4,
+          "fields": []
+        },
+        {
+          "title": "LenderOfferDeposit",
+          "dataType": "constructor",
+          "index": 5,
+          "fields": []
+        },
+        {
+          "title": "ProtectorOfferDeposit",
+          "dataType": "constructor",
+          "index": 6,
+          "fields": []
+        },
+        {
+          "title": "StateDeposit",
+          "dataType": "constructor",
+          "index": 7,
+          "fields": []
+        },
+        {
+          "title": "Cancellation",
+          "dataType": "constructor",
+          "index": 8,
+          "fields": []
+        },
+        {
+          "title": "Purchase",
+          "dataType": "constructor",
+          "index": 9,
+          "fields": []
+        },
+        {
+          "title": "DefaultProceeds",
+          "dataType": "constructor",
+          "index": 10,
+          "fields": []
+        }
+      ]
+    },
+    "shield/types/ProtectionDatum": {
+      "title": "ProtectionDatum",
+      "anyOf": [
+        {
+          "title": "ProtectionDatum",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "version",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "lender_offer_ref",
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            },
+            {
+              "title": "terms_hash",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "protector",
+              "$ref": "#/definitions/shield~1types~1Owner"
+            },
+            {
+              "title": "principal_asset",
+              "$ref": "#/definitions/shield~1types~1AssetId"
+            },
+            {
+              "title": "reserve",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "premium",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "expiry_ms",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "deposit_lovelace",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "asset_lane",
+              "$ref": "#/definitions/shield~1types~1AssetLane"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/ProtectorShare": {
+      "title": "ProtectorShare",
+      "anyOf": [
+        {
+          "title": "ProtectorShare",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "owner",
+              "$ref": "#/definitions/shield~1types~1Owner"
+            },
+            {
+              "title": "original_reserve",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "remaining_reserve",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "premium_paid",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/SettlementTag": {
+      "title": "SettlementTag",
+      "anyOf": [
+        {
+          "title": "SettlementTag",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "protocol_version",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "action",
+              "$ref": "#/definitions/shield~1types~1ActionTag"
+            },
+            {
+              "title": "entity_id",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "state_version",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "role",
+              "$ref": "#/definitions/shield~1types~1PayoutRole"
+            },
+            {
+              "title": "ordinal",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/SpendAction": {
+      "title": "SpendAction",
+      "anyOf": [
+        {
+          "title": "Accept",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "CancelLender",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": []
+        },
+        {
+          "title": "RefinanceAccept",
+          "dataType": "constructor",
+          "index": 2,
+          "fields": [
+            {
+              "title": "old_loan_ref",
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            }
+          ]
+        },
+        {
+          "title": "FundAgreement",
+          "dataType": "constructor",
+          "index": 3,
+          "fields": [
+            {
+              "title": "lender_offer_ref",
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            }
+          ]
+        },
+        {
+          "title": "CancelProtection",
+          "dataType": "constructor",
+          "index": 4,
+          "fields": []
+        },
+        {
+          "title": "Repay",
+          "dataType": "constructor",
+          "index": 5,
+          "fields": []
+        },
+        {
+          "title": "Partial",
+          "dataType": "constructor",
+          "index": 6,
+          "fields": [
+            {
+              "title": "payment",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        },
+        {
+          "title": "Default",
+          "dataType": "constructor",
+          "index": 7,
+          "fields": []
+        },
+        {
+          "title": "Refinance",
+          "dataType": "constructor",
+          "index": 8,
+          "fields": [
+            {
+              "title": "new_offer_ref",
+              "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+            }
+          ]
+        },
+        {
+          "title": "AssignLender",
+          "dataType": "constructor",
+          "index": 9,
+          "fields": [
+            {
+              "title": "assignment",
+              "$ref": "#/definitions/shield~1types~1Assignment"
+            }
+          ]
+        },
+        {
+          "title": "AssignProtector",
+          "dataType": "constructor",
+          "index": 10,
+          "fields": [
+            {
+              "title": "index",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "assignment",
+              "$ref": "#/definitions/shield~1types~1Assignment"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/SpendRedeemer": {
+      "title": "SpendRedeemer",
+      "anyOf": [
+        {
+          "title": "SpendRedeemer",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "action",
+              "$ref": "#/definitions/shield~1types~1SpendAction"
+            },
+            {
+              "title": "funding",
+              "$ref": "#/definitions/List<shield~1types~1OutputFunding>"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/TermsPreimage": {
+      "title": "TermsPreimage",
+      "anyOf": [
+        {
+          "title": "TermsPreimage",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "domain",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "version",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "offer",
+              "$ref": "#/definitions/shield~1types~1OfferDatum"
+            }
+          ]
+        }
+      ]
+    },
+    "shield/types/VaultDatum": {
+      "title": "VaultDatum",
+      "anyOf": [
+        {
+          "title": "LendingOffer",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "$ref": "#/definitions/shield~1types~1OfferDatum"
+            }
+          ]
+        },
+        {
+          "title": "ProtectionOffer",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "$ref": "#/definitions/shield~1types~1ProtectionDatum"
+            }
+          ]
+        },
+        {
+          "title": "Agreement",
+          "dataType": "constructor",
+          "index": 2,
+          "fields": [
+            {
+              "$ref": "#/definitions/shield~1types~1AgreementDatum"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

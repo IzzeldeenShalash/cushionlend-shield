@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "protocolVersion": 1,
+  "chain": {
+    "network": "preprod",
+    "fingerprint": "162d29c4e1cf6b8a84f2d692e67a3ac6bc7851bc3e6e4afe64d15778bed8bd86",
+    "slotLengthMs": 1000,
+    "networkMagic": 1
+  },
+  "sha256": {
+    "blueprint": "f0eb4594f061e318f8f983b876b1bdf888ff4446a044cd3a570bcc429e12af75",
+    "abi": "7a004ebc2993ca91e469bd214e0913d82346360cbb13f5ad7536b1389887cc0c",
+    "cip113": "e31aacf6361ee98ee9f3c935b2a947ecea3a48208fe20d001a4d38c5c0121236"
+  },
+  "native": {
+    "anchor": {
+      "txHash": "cbbbe69d574395202f7c8348c72c1179d42434e01ee0b8bfc165276738953928",
+      "outputIndex": 1
+    },
+    "configCbor": "d8799fd8799f5820cbbbe69d574395202f7c8348c72c1179d42434e01ee0b8bfc16527673895392801ffd87a80d8799f581ce675b46e4d2242c991a8932a99db3044e80515ae14b4c4ccf6b3f4c9490014df10745553444dffd87980ff",
+    "principalUnit": "e675b46e4d2242c991a8932a99db3044e80515ae14b4c4ccf6b3f4c90014df10745553444d",
+    "reference": {
+      "txHash": "754799a313404e4445c7beaefb5823f03cdf48d8e94ce3a31d1f09a337d28b8c",
+      "outputIndex": 0
+    },
+    "vaultAddress": "addr_test1wp44ser7lsufzdmn6wnlazxc0c83ka9am7fvm9m98rkzwcstr60nk",
+    "loanAuthPolicy": "6b58647efc38913773d3a7fe88d87e0f1b74bddf92cd976538ec2762"
+  },
+  "programmable": {
+    "genesis": {
+      "params": {
+        "txHash": "b4ccb3771f65c58b0619a780bea48489349f09bf202bc6def43bf5bc29b0ca52",
+        "outputIndex": 0
+      },
+      "registry": {
+        "txHash": "b4ccb3771f65c58b0619a780bea48489349f09bf202bc6def43bf5bc29b0ca52",
+        "outputIndex": 1
+      },
+      "template": {
+        "txHash": "b4ccb3771f65c58b0619a780bea48489349f09bf202bc6def43bf5bc29b0ca52",
+        "outputIndex": 2
+      },
+      "issuance": {
+        "txHash": "b4ccb3771f65c58b0619a780bea48489349f09bf202bc6def43bf5bc29b0ca52",
+        "outputIndex": 3
+      }
+    },
+    "references": {
+      "params": {
+        "txHash": "47050701db5ba9c8a7563d279b2489340b3b8573a815fac0046fc4bb139f2480",
+        "outputIndex": 0
+      },
+      "template": {
+        "txHash": "a93b051bc2b764ccab96280f69384b88977d2a3fcc28ed42ef91deedf7c9fd23",
+        "outputIndex": 0
+      },
+      "node": {
+        "txHash": "6cd01e178c7585df50e9f316b4c5a154dba00e636f4ceca5dd82d6c9489c0a9b",
+        "outputIndex": 1
+      }
+    },
+    "scripts": {
+      "primary": {
+        "txHash": "e764ac5b9368ad77a057eb16c7cfb2cd9158b8958fc1e2f5bf1c61b0888a133c",
+        "outputIndex": 0
+      },
+      "economics": {
+        "txHash": "613c7898ba2376f6a35b349103699a329a43e04e095fd764fbf8ee8e5ddb2612",
+        "outputIndex": 0
+      },
+      "refinance": {
+        "txHash": "3155cbc1fed88898618d6be4b60b0bf68f2a2c9995ca97541e246d69c5735752",
+        "outputIndex": 0
+      },
+      "base": {
+        "txHash": "92aaf03066879946b89431e8a27fe4b581a0f50e6e66df6aebdd2fe8fef8c7ea",
+        "outputIndex": 0
+      },
+      "global": {
+        "txHash": "a1d0a6024e5a40c0d63ea85f56883f7232a5b7e6d383329abe429440ab332178",
+        "outputIndex": 0
+      },
+      "transfer": {
+        "txHash": "d34041fe125ac48f01c6b6ec863f4a80f77bfd63b4e5e63ecb20dbada8f09ef6",
+        "outputIndex": 0
+      },
+      "module": {
+        "txHash": "479798be5fe08607443298cf89a5ef19e686e01a80a1d8a15662623ba5e92668",
+        "outputIndex": 0
+      }
+    },
+    "anchor": {
+      "txHash": "47050701db5ba9c8a7563d279b2489340b3b8573a815fac0046fc4bb139f2480",
+      "outputIndex": 0
+    },
+    "configCbor": "d8799fd8799f582047050701db5ba9c8a7563d279b2489340b3b8573a815fac0046fc4bb139f248000ffd87a80d8799f581ce51bef2058a35c415abd4db0425091ecf6acc5197ed16e97677832794d534849454c442d434950313133ffd87a80ff",
+    "principalUnit": "e51bef2058a35c415abd4db0425091ecf6acc5197ed16e9767783279534849454c442d434950313133",
+    "vaultAddress": "addr_test1xqeymh0sjprh596mx3579yjv0yx8hc4t2ft5nzyx2t3jxdzlf2mwqdxq02l8eku64js39erflgql3p0eusa4dkzw69ysr3tnpn",
+    "loanAuthPolicy": "5f4ab6e034c07abe7cdb9aaca112e469fa01f885f9e43b56d84ed149",
+    "scriptHashes": {
+      "primary": "5f4ab6e034c07abe7cdb9aaca112e469fa01f885f9e43b56d84ed149",
+      "economics": "1424395821daf4ee671a37f74fb631c5024403d8c469945bb5c6e78d",
+      "refinance": "5fcbed8d26f3153a51ebff0a7f123f45a44e09586782a83d98add13a",
+      "base": "324dddf090477a175b3469e2924c790c7be2ab525749888652e32334",
+      "global": "125d1a67bdf2c50b59e1ad0ce29fa8ff2a7fc90c3f69fbd7403c9075",
+      "transfer": "08147b17896fa03f14a267c2207b301e1d89d97d04a9f6f8fe436e41",
+      "module": "1d4e1bf8ca3924f61cd96ce14c593b213f19635b85c29ebdbfdd3858"
+    },
+    "coreHashes": {
+      "guard": "59a3f4d6aff6c58f8ceb8a50f1324758c78c1403d9492c54486fcddc",
+      "issuer": "c583817579dc8711ea17598e5a27798fb6c3d0da4263d33366fae950",
+      "denied": "539e10400ddd2bdbdef78b32c5e04aeae73c162a7ab09a66ae0c5eff",
+      "params": "7d2961282da80a1aefc7f1f83a96c57dc2e1454f43f9a0368e895375",
+      "template": "80487e95f3b609705ed4ac414a27034eeaa9a95ec82c8d4bf71c0116",
+      "registry": "b610b3a7c16971cc613e51bed9c5ba65fae3b62ebefc21b02f2b02d3",
+      "base": "324dddf090477a175b3469e2924c790c7be2ab525749888652e32334",
+      "transfer": "08147b17896fa03f14a267c2207b301e1d89d97d04a9f6f8fe436e41",
+      "issuanceLogic": "22a9ed576bf8a072e890a0a615aab5c29991fa4dc3384d3160e7bd8c",
+      "global": "125d1a67bdf2c50b59e1ad0ce29fa8ff2a7fc90c3f69fbd7403c9075",
+      "policy": "e51bef2058a35c415abd4db0425091ecf6acc5197ed16e9767783279",
+      "module": "1d4e1bf8ca3924f61cd96ce14c593b213f19635b85c29ebdbfdd3858"
+    }
+  }
+}

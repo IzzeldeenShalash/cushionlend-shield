@@ -1,0 +1,12 @@
+{
+  "source": "https://preprod.koios.rest/api/v1/epoch_params?limit=1",
+  "date": "2026-12-07",
+  "epoch_no": 330,
+  "max_tx_size": 16384,
+  "max_val_size": 5000,
+  "max_tx_ex_mem": 17500000,
+  "max_tx_ex_steps": 10000000000,
+  "coins_per_utxo_size": "4310",
+  "collateral_percent": 150,
+  "max_collateral_inputs": 3
+}

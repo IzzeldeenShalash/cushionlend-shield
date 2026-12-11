@@ -1,0 +1,41 @@
+{
+  "name": "@cushionlend/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./math": {
+      "types": "./dist/math/index.d.ts",
+      "default": "./dist/math/index.js"
+    },
+    "./network": {
+      "types": "./dist/network.d.ts",
+      "default": "./dist/network.js"
+    },
+    "./xray": {
+      "types": "./dist/xray/index.d.ts",
+      "default": "./dist/xray/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit -p tsconfig.tests.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@meshsdk/core-cst": "1.9.2",
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@scure/base": "2.4.0",
+    "decimal.js": "10.6.0"
+  },
+  "devDependencies": {
+    "@emurgo/cardano-message-signing-nodejs": "1.1.0",
+    "fast-check": "4.11.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,5 +1,10 @@
+import { settlementCommand } from "./cli/repay.js";
 import { getBundledValidators, hasBundledBlueprint } from "./contract.js";
-import { createGiftCardContractFromEnv, loadEnv, topupOnDevnet } from "./node.js";
+import {
+  createGiftCardContractFromEnv,
+  loadEnv,
+  topupOnDevnet,
+} from "./node.js";
 
 // Runnable entry point for `just dev` / `npm start` and the `create` / `redeem`
 // commands. It submits real transactions when the blueprint is bundled and the
@@ -33,7 +38,9 @@ function printStatus(): void {
     console.log("  npx tsx src/cli.ts create <tokenName> <lovelace>");
     console.log("  npx tsx src/cli.ts redeem <createTxHash>");
   } else {
-    console.log("To submit transactions, set the following (see .env.example):");
+    console.log(
+      "To submit transactions, set the following (see .env.example):",
+    );
     for (const key of env.missing) console.log(`  - ${key}`);
   }
 }
@@ -57,13 +64,16 @@ function requireEnv() {
 
 async function create(tokenName: string, lovelace: string): Promise<void> {
   const env = requireEnv();
-  const { contract, wallet, provider } = await createGiftCardContractFromEnv({ env });
+  const { contract, wallet, provider } = await createGiftCardContractFromEnv({
+    env,
+  });
 
   // On a local devnet, top the wallet up from the faucet so a fresh wallet has
   // funds + collateral. Amount is in ADA. No-op (and not needed) on Blockfrost.
   const address = await wallet.getChangeAddress();
   const topped = await topupOnDevnet(provider, address, "10000"); // 10,000 ADA
-  if (topped) console.log(`Funded ${address.slice(0, 20)}… from the devnet faucet.`);
+  if (topped)
+    console.log(`Funded ${address.slice(0, 20)}… from the devnet faucet.`);
 
   const unsignedTx = await contract.createGiftCard(tokenName, [
     { unit: "lovelace", quantity: lovelace },
@@ -95,7 +105,7 @@ async function redeem(createTxHash: string): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  const [command, ...args] = process.argv.slice(2);
+  const [command, first, second] = process.argv.slice(2);
 
   switch (command) {
     case undefined:
@@ -103,19 +113,25 @@ async function main(): Promise<void> {
       printStatus();
       break;
     case "create":
-      if (args.length < 2) {
+      if (first === undefined || second === undefined) {
         throw new Error("usage: create <tokenName> <lovelace>");
       }
-      await create(args[0]!, args[1]!);
+      await create(first, second);
       break;
     case "redeem":
-      if (args.length < 1) {
+      if (first === undefined) {
         throw new Error("usage: redeem <createTxHash>");
       }
-      await redeem(args[0]!);
+      await redeem(first);
+      break;
+    case "repay":
+    case "default":
+      await settlementCommand(command, first);
       break;
     default:
-      throw new Error(`Unknown command "${command}". Use: status | create | redeem`);
+      throw new Error(
+        `Unknown command "${command}". Use: status | create | redeem | repay | default`,
+      );
   }
 }
 

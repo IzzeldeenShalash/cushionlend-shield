@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["scripts/seed-devnet", "scripts/deploy-preprod.ts", "scripts/verify-deployment.ts", "scripts/preprod-gateway.ts", "scripts/adversarial", "tests/e2e/fixtures"]
+}

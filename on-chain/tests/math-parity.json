@@ -1,0 +1,178 @@
+{
+  "fixtureVersion": 1,
+  "cases": [
+    {
+      "name": "published-partial",
+      "cbor": "9f1a29b927001b000000018d5d42ab1ac6aea1551a05f5e1001a03f940aa1a02faf0801a01fca056ff",
+      "amounts": [
+        "700000000",
+        "6666666667",
+        "3333333333",
+        "100000000",
+        "66666666",
+        "50000000",
+        "33333334"
+      ]
+    },
+    {
+      "name": "published-split-partial",
+      "cbor": "9f1a29b927001b000000018d5d42ab1ac6aea1551a05f5e1001a03f940aa1a02faf0801a01fca056ff",
+      "amounts": [
+        "700000000",
+        "6666666667",
+        "3333333333",
+        "100000000",
+        "66666666",
+        "50000000",
+        "33333334"
+      ]
+    },
+    {
+      "name": "origination-totals-0",
+      "cbor": "9f1a3e95ba800000ff",
+      "amounts": [
+        "1050000000",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "partial-0-protectors",
+      "cbor": "9f1a29b927001b000000018d5d42ab1ac6aea155ff",
+      "amounts": [
+        "700000000",
+        "6666666667",
+        "3333333333"
+      ]
+    },
+    {
+      "name": "origination-totals-1",
+      "cbor": "9f1a3e95ba801a08f0d1801a00895440ff",
+      "amounts": [
+        "1050000000",
+        "150000000",
+        "9000000"
+      ]
+    },
+    {
+      "name": "partial-1-protectors",
+      "cbor": "9f1a29b927001b000000018d5d42ab1ac6aea1551a05f5e1001a02faf080ff",
+      "amounts": [
+        "700000000",
+        "6666666667",
+        "3333333333",
+        "100000000",
+        "50000000"
+      ]
+    },
+    {
+      "name": "origination-totals-3",
+      "cbor": "9f1a3e95ba801a13ab66801a01ab3f00ff",
+      "amounts": [
+        "1050000000",
+        "330000000",
+        "28000000"
+      ]
+    },
+    {
+      "name": "partial-3-protectors",
+      "cbor": "9f1a29b927001b000000018d5d42ab1ac6aea1551a05f5e1001a03f940aa1a032dcd551a02faf0801a01fca0561a0196e6abff",
+      "amounts": [
+        "700000000",
+        "6666666667",
+        "3333333333",
+        "100000000",
+        "66666666",
+        "53333333",
+        "50000000",
+        "33333334",
+        "26666667"
+      ]
+    },
+    {
+      "name": "edge-of-v1-quantity-envelope",
+      "cbor": "9f1b7ffffffffffffac61b009fdf42f6bfe0f9060001ff",
+      "amounts": [
+        "9223372036854774470",
+        "44999999997599993",
+        "6",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "one-lovelace-rounding",
+      "cbor": "9f0201000001ff",
+      "amounts": [
+        "2",
+        "1",
+        "0",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "name": "rejected-partial-0",
+      "cbor": "80",
+      "amounts": []
+    },
+    {
+      "name": "rejected-partial-1050000000",
+      "cbor": "80",
+      "amounts": []
+    },
+    {
+      "name": "rejected-partial-1050000001",
+      "cbor": "80",
+      "amounts": []
+    },
+    {
+      "name": "refinance-top-up",
+      "cbor": "9f1a29b927001a0bebc2001b0000000165a0bc001a1dcd650000ff",
+      "amounts": [
+        "700000000",
+        "200000000",
+        "6000000000",
+        "500000000",
+        "0"
+      ]
+    },
+    {
+      "name": "refinance-refund",
+      "cbor": "9f1a29b927001a0bebc2001b0000000147d35700001a1dcd6500ff",
+      "amounts": [
+        "700000000",
+        "200000000",
+        "5500000000",
+        "0",
+        "500000000"
+      ]
+    },
+    {
+      "name": "refinance-rejects-underfunding",
+      "cbor": "80",
+      "amounts": []
+    },
+    {
+      "name": "minimum-ada-0",
+      "cbor": "9f1a0017f4d0ff",
+      "amounts": [
+        "1570000"
+      ]
+    },
+    {
+      "name": "minimum-ada-1400000",
+      "cbor": "9f1a00029810ff",
+      "amounts": [
+        "170000"
+      ]
+    },
+    {
+      "name": "minimum-ada-1570001",
+      "cbor": "9f00ff",
+      "amounts": [
+        "0"
+      ]
+    }
+  ]
+}

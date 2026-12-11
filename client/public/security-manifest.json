@@ -1,0 +1,4076 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-10T12:38:17.606Z",
+  "tested": {
+    "commit": "6b79369094106b5282ee4d411934c828ec44e261",
+    "blueprintSha256": "b3ebbcadfdfabfcde9a1596fff163c481928aedb0b2d753d1a17f1102ffa0f2f",
+    "abiSha256": "7a004ebc2993ca91e469bd214e0913d82346360cbb13f5ad7536b1389887cc0c",
+    "mcpSha256": "66f1409fe8922b1931880cdecdb73f7bbf2f22fdd4ce0b1246f53ae8eb3031f3",
+    "runLogSha256": "5abedb513e3ddf70f7d7e99d03d0c347a2787d29ff8591df18010cbd49e7b10e",
+    "ledgerRunId": "333b0cb7-bee4-4118-9b53-d882d94ab901",
+    "followupLedgerRunId": "e24c3720-1084-4dda-9135-4a4db3aabe98"
+  },
+  "code": {
+    "headCommit": "6b79369094106b5282ee4d411934c828ec44e261",
+    "contractSourcesUnchangedSinceTested": true,
+    "blueprintMatchesTested": true,
+    "deploymentBlueprintMatchesTested": true,
+    "deploymentAbiMatchesTested": true
+  },
+  "deployment": {
+    "network": "preprod",
+    "vaultAddress": "addr_test1wqzq0utuxuwq3c9shyw8ca2d3cml9r6983l5netg4sxxp2sm3zrkc",
+    "loanAuthPolicy": "0407f17c371c08e0b0b91c7c754d8e37f28f453c7f49e568ac0c60aa",
+    "blueprintSha256": "b3ebbcadfdfabfcde9a1596fff163c481928aedb0b2d753d1a17f1102ffa0f2f"
+  },
+  "sources": {
+    "aikenTests": 65,
+    "nodeTests": 88,
+    "vitestFiles": 18,
+    "devnetSections": 14,
+    "preprodAttacks": 44,
+    "preprodControls": 44
+  },
+  "summary": {
+    "total": 50,
+    "pass": 50,
+    "fail": 0,
+    "incomplete": 0,
+    "missing": 0,
+    "contractCritical": 37,
+    "contractCriticalRejectionTests": 35,
+    "contractCriticalWithLedgerRejection": 35,
+    "contractCriticalAcceptanceTests": [
+      "T27",
+      "T50"
+    ],
+    "withoutLedgerRejection": [],
+    "unresolvedCriticalOrHigh": 0
+  },
+  "budgets": {
+    "fees": {
+      "measured": 47,
+      "maxLovelace": 1029474,
+      "maxTransaction": "refinance.topUp",
+      "medianLovelace": 450316,
+      "largest": [
+        {
+          "transaction": "refinance.topUp",
+          "lovelace": 1029474
+        },
+        {
+          "transaction": "multiparty.batch",
+          "lovelace": 840510
+        },
+        {
+          "transaction": "programmable lifecycle.publications.primary",
+          "lovelace": 755453
+        },
+        {
+          "transaction": "refinance.release",
+          "lovelace": 740702
+        },
+        {
+          "transaction": "programmable lifecycle.publications.refinance",
+          "lovelace": 700893
+        }
+      ]
+    },
+    "measured": 43,
+    "withinLimits": true,
+    "largest": {
+      "signedBytes": 4678,
+      "mem": 7119260,
+      "steps": 3195086773
+    },
+    "limits": {
+      "maxTxSize": 16384,
+      "maxMem": 16500000,
+      "maxSteps": 10000000000
+    },
+    "highestShare": 0.4315,
+    "transactions": [
+      {
+        "transaction": "multiparty.originations.0.budget",
+        "signedBytes": 2785,
+        "mem": 2365250,
+        "steps": 1174684961,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.17
+      },
+      {
+        "transaction": "multiparty.originations.1.budget",
+        "signedBytes": 3398,
+        "mem": 3121400,
+        "steps": 1542350421,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.2074
+      },
+      {
+        "transaction": "multiparty.originations.2.budget",
+        "signedBytes": 3398,
+        "mem": 3096236,
+        "steps": 1526597559,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.2074
+      },
+      {
+        "transaction": "multiparty.batch.budget",
+        "signedBytes": 3250,
+        "mem": 3479392,
+        "steps": 1373889983,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.2109
+      },
+      {
+        "transaction": "partial.split.0.budget",
+        "signedBytes": 2762,
+        "mem": 1621988,
+        "steps": 736499882,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1686
+      },
+      {
+        "transaction": "partial.split.1.budget",
+        "signedBytes": 2087,
+        "mem": 1054442,
+        "steps": 510096317,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1274
+      },
+      {
+        "transaction": "partial.split.2.budget",
+        "signedBytes": 2714,
+        "mem": 1577194,
+        "steps": 723926925,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1656
+      },
+      {
+        "transaction": "partial.single.budget",
+        "signedBytes": 2714,
+        "mem": 1577194,
+        "steps": 723926925,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1656
+      },
+      {
+        "transaction": "refinance.topUp.budget",
+        "signedBytes": 4678,
+        "mem": 4641114,
+        "steps": 2193595721,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.2855
+      },
+      {
+        "transaction": "refinance.release.budget",
+        "signedBytes": 2912,
+        "mem": 2365104,
+        "steps": 1087607213,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1777
+      },
+      {
+        "transaction": "assignment.lender.budget",
+        "signedBytes": 2430,
+        "mem": 942376,
+        "steps": 476841921,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1483
+      },
+      {
+        "transaction": "assignment.depositTransfer.budget",
+        "signedBytes": 2428,
+        "mem": 966245,
+        "steps": 486749815,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1482
+      },
+      {
+        "transaction": "assignment.protector.budget",
+        "signedBytes": 2427,
+        "mem": 930272,
+        "steps": 474291832,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1481
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 1 programmable lender offer.budget",
+        "signedBytes": 1300,
+        "mem": 347658,
+        "steps": 159599211,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0793
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 2 programmable protection.budget",
+        "signedBytes": 1353,
+        "mem": 349654,
+        "steps": 156851011,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0826
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.cancel programmable protection.budget",
+        "signedBytes": 1266,
+        "mem": 1033978,
+        "steps": 427139634,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0773
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.cancel programmable lender offer.budget",
+        "signedBytes": 1266,
+        "mem": 1037150,
+        "steps": 428164586,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0773
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 5 programmable lender offer.budget",
+        "signedBytes": 1353,
+        "mem": 455136,
+        "steps": 196324640,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0826
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.accept unprotected programmable loan.budget",
+        "signedBytes": 2141,
+        "mem": 2485035,
+        "steps": 1154447602,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1506
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.partially repay programmable loan.budget",
+        "signedBytes": 2219,
+        "mem": 2189076,
+        "steps": 954697210,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1354
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.repay unprotected programmable loan.budget",
+        "signedBytes": 1802,
+        "mem": 2539284,
+        "steps": 1007427109,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1539
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 9 programmable lender offer.budget",
+        "signedBytes": 1414,
+        "mem": 562614,
+        "steps": 233050069,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0863
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 10 programmable protection.budget",
+        "signedBytes": 1303,
+        "mem": 308229,
+        "steps": 142623781,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0795
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 11 programmable protection.budget",
+        "signedBytes": 1353,
+        "mem": 351926,
+        "steps": 157385616,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0826
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 12 programmable protection.budget",
+        "signedBytes": 1353,
+        "mem": 351926,
+        "steps": 157385616,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0826
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.accept three-protector programmable loan.budget",
+        "signedBytes": 4130,
+        "mem": 7119260,
+        "steps": 3195086773,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.4315
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.assign programmable lender position.budget",
+        "signedBytes": 2789,
+        "mem": 2369365,
+        "steps": 1076823896,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1702
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.assign programmable protector position.budget",
+        "signedBytes": 2790,
+        "mem": 2401703,
+        "steps": 1084882654,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1703
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.partially repay protected programmable loan.budget",
+        "signedBytes": 3215,
+        "mem": 3533817,
+        "steps": 1553898630,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.2142
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 17 programmable lender offer.budget",
+        "signedBytes": 1408,
+        "mem": 562614,
+        "steps": 233050069,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0859
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.refinance programmable loan.budget",
+        "signedBytes": 3476,
+        "mem": 5319219,
+        "steps": 2274109056,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.3224
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.repay refinanced programmable loan.budget",
+        "signedBytes": 1966,
+        "mem": 2980093,
+        "steps": 1186031300,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1806
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 20 programmable lender offer.budget",
+        "signedBytes": 1298,
+        "mem": 347658,
+        "steps": 159599211,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0792
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 21 programmable protection.budget",
+        "signedBytes": 1358,
+        "mem": 415707,
+        "steps": 179349210,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0829
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.accept protected programmable loan for repayment.budget",
+        "signedBytes": 2946,
+        "mem": 4255354,
+        "steps": 1904328744,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.2579
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.repay protected programmable loan with borrower only.budget",
+        "signedBytes": 2079,
+        "mem": 3140855,
+        "steps": 1242075197,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1904
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 24 programmable lender offer.budget",
+        "signedBytes": 1290,
+        "mem": 347658,
+        "steps": 159599211,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0787
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.accept unprotected programmable loan for default.budget",
+        "signedBytes": 2135,
+        "mem": 2476647,
+        "steps": 1149188292,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1501
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 26 programmable lender offer.budget",
+        "signedBytes": 1467,
+        "mem": 670092,
+        "steps": 269775498,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0895
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.post 27 programmable protection.budget",
+        "signedBytes": 1353,
+        "mem": 349654,
+        "steps": 156851011,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.0826
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.accept programmable loan for default.budget",
+        "signedBytes": 2950,
+        "mem": 4288906,
+        "steps": 1925332560,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.2599
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.claim matured protected programmable loan.budget",
+        "signedBytes": 1534,
+        "mem": 2052218,
+        "steps": 812864989,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1244
+      },
+      {
+        "transaction": "programmable lifecycle.transactions.claim matured unprotected programmable loan.budget",
+        "signedBytes": 1451,
+        "mem": 1866900,
+        "steps": 728446295,
+        "maxTxSize": 16384,
+        "maxMem": 16500000,
+        "maxSteps": 10000000000,
+        "share": 0.1131
+      }
+    ]
+  },
+  "preprodLedgerRun": {
+    "label": "Stage 37",
+    "runId": "333b0cb7-bee4-4118-9b53-d882d94ab901",
+    "startedAt": "2026-12-10T00:09:17.876Z",
+    "finishedAt": "2026-12-10T00:26:04.559Z",
+    "attacks": 19,
+    "rejectedInPhase2": 19,
+    "resumedAt": [
+      "2026-12-10T00:13:13.988Z",
+      "2026-12-10T00:23:40.464Z"
+    ],
+    "superseded": [
+      {
+        "id": "repay-lender-wrong-stake",
+        "bodyHash": "2c96c7c09534f49624c2cc916779da794b5fc1b16ba46ed3d274ab65b95bbdfe",
+        "evaluation": 3010,
+        "submit": 3125,
+        "supersededBy": "ef843cea3206e324a53ba434bc33a2dca937f1bb54e460296a116186a478980f",
+        "reason": "Refused in phase 1 (3125, an output below its minimum ADA): the harness lengthened the payout address without funding the larger minimum. The validator had already failed it in evaluation (3010). Re-run on a fresh agreement with the output funded."
+      }
+    ],
+    "phase1Contrast": {
+      "action": "accept (honest body, unsigned)",
+      "code": 3101,
+      "message": "Some signatures are missing. A signed transaction must carry signatures for all inputs locked by verification keys or a native script. Transaction may also need"
+    },
+    "controls": [
+      {
+        "step": "A: lender offer",
+        "txHash": "74a0b423316914c81afb770c900578b6cb285886c900e1baf0c20d9e1d6ac6d1",
+        "blockHeight": 5510722
+      },
+      {
+        "step": "A: protector commitment",
+        "txHash": "971b2b879b5082304796f4cfe50a71beeb44680334fe1592c1e7ab0f66ec9600",
+        "blockHeight": 5510723
+      },
+      {
+        "step": "A: borrower acceptance",
+        "txHash": "f699f632c49e4d732491c70d1d05a2eeecdda7992a7cd6bfa55026926692b870",
+        "blockHeight": 5510724
+      },
+      {
+        "step": "B: partial repayment 35",
+        "txHash": "ed49b2e9f572c7953d20a9c8bdf7623d75cd3cf3e9e5bc73d4321a443f289c25",
+        "blockHeight": 5510727
+      },
+      {
+        "step": "C: full repayment",
+        "txHash": "e84d580d48d0ae2f2586030286bd073939503b127bb7940249ac223a990d9cc6",
+        "blockHeight": 5510728
+      },
+      {
+        "step": "D: lender offer",
+        "txHash": "d5d31e0ad7ce34bb759f5cdf4d13949944397302a887bdfd075ed502f21d6d69",
+        "blockHeight": 5510730
+      },
+      {
+        "step": "D: protector commitment",
+        "txHash": "8abde716139343a26bfed950565b8a9b4278c73ef129ab10c4d630a91ac12278",
+        "blockHeight": 5510732
+      },
+      {
+        "step": "D: borrower acceptance",
+        "txHash": "e0083a471eaf1790fd2adf57693bf4cb12d8e1e87b97611474df83f1893d3633",
+        "blockHeight": 5510734
+      },
+      {
+        "step": "D: default claim",
+        "txHash": "c7ecbaa5daf439db99303013d66abd68d09b3e78a6b629e4d94de7707ed12464",
+        "blockHeight": 5510750
+      },
+      {
+        "step": "E: lender offer",
+        "txHash": "d8aedb141149963b783a39fd7e3fa62d089a170e4dcca92374cbb340db80da81",
+        "blockHeight": 5510753
+      },
+      {
+        "step": "E: protector commitment",
+        "txHash": "f77c0c6d8500fb1ff33b6461a71fc506173c244ec18f9258dbe897840888f557",
+        "blockHeight": 5510755
+      },
+      {
+        "step": "E: borrower acceptance",
+        "txHash": "730cd59b403ed938a2393ffe29ae7f3888d580f1f84156a1f9f0b2c63b9650a4",
+        "blockHeight": 5510757
+      },
+      {
+        "step": "E: full repayment",
+        "txHash": "4137d6f8118f51b1fbc749a089953a5df7358704c7931ac06bc854d01b38e183",
+        "blockHeight": 5510758
+      }
+    ]
+  },
+  "preprodLedgerRuns": [
+    {
+      "label": "Stage 37",
+      "runId": "333b0cb7-bee4-4118-9b53-d882d94ab901",
+      "startedAt": "2026-12-10T00:09:17.876Z",
+      "finishedAt": "2026-12-10T00:26:04.559Z",
+      "attacks": 19,
+      "rejectedInPhase2": 19,
+      "resumedAt": [
+        "2026-12-10T00:13:13.988Z",
+        "2026-12-10T00:23:40.464Z"
+      ],
+      "superseded": [
+        {
+          "id": "repay-lender-wrong-stake",
+          "bodyHash": "2c96c7c09534f49624c2cc916779da794b5fc1b16ba46ed3d274ab65b95bbdfe",
+          "evaluation": 3010,
+          "submit": 3125,
+          "supersededBy": "ef843cea3206e324a53ba434bc33a2dca937f1bb54e460296a116186a478980f",
+          "reason": "Refused in phase 1 (3125, an output below its minimum ADA): the harness lengthened the payout address without funding the larger minimum. The validator had already failed it in evaluation (3010). Re-run on a fresh agreement with the output funded."
+        }
+      ],
+      "phase1Contrast": {
+        "action": "accept (honest body, unsigned)",
+        "code": 3101,
+        "message": "Some signatures are missing. A signed transaction must carry signatures for all inputs locked by verification keys or a native script. Transaction may also need"
+      },
+      "controls": [
+        {
+          "step": "A: lender offer",
+          "txHash": "74a0b423316914c81afb770c900578b6cb285886c900e1baf0c20d9e1d6ac6d1",
+          "blockHeight": 5510722
+        },
+        {
+          "step": "A: protector commitment",
+          "txHash": "971b2b879b5082304796f4cfe50a71beeb44680334fe1592c1e7ab0f66ec9600",
+          "blockHeight": 5510723
+        },
+        {
+          "step": "A: borrower acceptance",
+          "txHash": "f699f632c49e4d732491c70d1d05a2eeecdda7992a7cd6bfa55026926692b870",
+          "blockHeight": 5510724
+        },
+        {
+          "step": "B: partial repayment 35",
+          "txHash": "ed49b2e9f572c7953d20a9c8bdf7623d75cd3cf3e9e5bc73d4321a443f289c25",
+          "blockHeight": 5510727
+        },
+        {
+          "step": "C: full repayment",
+          "txHash": "e84d580d48d0ae2f2586030286bd073939503b127bb7940249ac223a990d9cc6",
+          "blockHeight": 5510728
+        },
+        {
+          "step": "D: lender offer",
+          "txHash": "d5d31e0ad7ce34bb759f5cdf4d13949944397302a887bdfd075ed502f21d6d69",
+          "blockHeight": 5510730
+        },
+        {
+          "step": "D: protector commitment",
+          "txHash": "8abde716139343a26bfed950565b8a9b4278c73ef129ab10c4d630a91ac12278",
+          "blockHeight": 5510732
+        },
+        {
+          "step": "D: borrower acceptance",
+          "txHash": "e0083a471eaf1790fd2adf57693bf4cb12d8e1e87b97611474df83f1893d3633",
+          "blockHeight": 5510734
+        },
+        {
+          "step": "D: default claim",
+          "txHash": "c7ecbaa5daf439db99303013d66abd68d09b3e78a6b629e4d94de7707ed12464",
+          "blockHeight": 5510750
+        },
+        {
+          "step": "E: lender offer",
+          "txHash": "d8aedb141149963b783a39fd7e3fa62d089a170e4dcca92374cbb340db80da81",
+          "blockHeight": 5510753
+        },
+        {
+          "step": "E: protector commitment",
+          "txHash": "f77c0c6d8500fb1ff33b6461a71fc506173c244ec18f9258dbe897840888f557",
+          "blockHeight": 5510755
+        },
+        {
+          "step": "E: borrower acceptance",
+          "txHash": "730cd59b403ed938a2393ffe29ae7f3888d580f1f84156a1f9f0b2c63b9650a4",
+          "blockHeight": 5510757
+        },
+        {
+          "step": "E: full repayment",
+          "txHash": "4137d6f8118f51b1fbc749a089953a5df7358704c7931ac06bc854d01b38e183",
+          "blockHeight": 5510758
+        }
+      ]
+    },
+    {
+      "label": "Stage 38 follow-up: mint and token structure, refinance, input accounting and the maturity boundary",
+      "runId": "e24c3720-1084-4dda-9135-4a4db3aabe98",
+      "startedAt": "2026-12-10T06:00:23.022Z",
+      "finishedAt": "2026-12-10T07:14:09.308Z",
+      "attacks": 25,
+      "rejectedInPhase2": 25,
+      "resumedAt": [
+        "2026-12-10T06:08:05.391Z",
+        "2026-12-10T06:12:09.024Z",
+        "2026-12-10T06:15:05.736Z",
+        "2026-12-10T06:17:24.176Z",
+        "2026-12-10T06:29:34.099Z",
+        "2026-12-10T06:41:11.738Z",
+        "2026-12-10T06:59:14.796Z"
+      ],
+      "superseded": [
+        {
+          "id": "partial-spends-counterfeit-state",
+          "bodyHash": "528ba66fcf34445e134b4e412af43582b0abe5c7ad6b6201a3e32bbb53ddcf34",
+          "evaluation": 3010,
+          "submit": 3117,
+          "supersededBy": "0a491359146569847483ec00f0cab0f0f9554044396d1c52d84fff90bd6e2c64",
+          "reason": "the attack body spent a borrower output that the harness had just used to create the counterfeit state, so the submit failed on that input (3117) after phase 2 had already rejected the script; the retry builds the body after the counterfeit exists"
+        }
+      ],
+      "phase1Contrast": null,
+      "boundaryControl": {
+        "lowerSlot": 141202752,
+        "maturityMs": "1796885952000",
+        "accepted": true
+      },
+      "controls": [
+        {
+          "step": "cancel of an interrupted attempt's offer 2e886186ab73bbc66d7237e6156d8bb5dfc740d8314ea527edf380f22b3c867e#0",
+          "txHash": "d72f06f18fca374df3cb8581c6ef51618b4f9d908f5c2364c6a6442e177ecf10",
+          "blockHeight": 5511666
+        },
+        {
+          "step": "cancel of an interrupted attempt's protection f1d6c39ffdfc803b9ccac4d20be18f714957839545d8cbbd129fc006e724c7e6#0",
+          "txHash": "d9c63b3e96965f7282eba2eb7d72a548aa8bc13fcc442934608a74d0ad0516cf",
+          "blockHeight": 5511667
+        },
+        {
+          "step": "F: lender offer",
+          "txHash": "14b74e82d9c89589b9031f2b990985ee05e5dc1c796967dc84fcb452cbbb924f",
+          "blockHeight": 5511668
+        },
+        {
+          "step": "F: protector commitment",
+          "txHash": "2d56d2e380cf1b81f77e23952475203521f9f86f6e0dbd7665905e7d53e89872",
+          "blockHeight": 5511669
+        },
+        {
+          "step": "F: borrower acceptance",
+          "txHash": "c19171e0a66ebfac446643c3e0f4baaece53c5f48bae6ce70af7a5148c04b79c",
+          "blockHeight": 5511670
+        },
+        {
+          "step": "F refinance: lender offer",
+          "txHash": "bba4795467bdcb5301196f0d78fbe8ea4caa596e2b358a8563aa2146c4c76913",
+          "blockHeight": 5511672
+        },
+        {
+          "step": "F refinance: protector commitment",
+          "txHash": "ebd4a870d159607fe0172f3e7baeaceb942b184e068afd8e253d25847425b675",
+          "blockHeight": 5511673
+        },
+        {
+          "step": "cancel of an interrupted attempt's offer bba4795467bdcb5301196f0d78fbe8ea4caa596e2b358a8563aa2146c4c76913#0",
+          "txHash": "9fedb7a49b6cf32946c566e7fe670556dc1114fbe199fa63a0f4bc9b3e245a09",
+          "blockHeight": 5511681
+        },
+        {
+          "step": "cancel of an interrupted attempt's protection ebd4a870d159607fe0172f3e7baeaceb942b184e068afd8e253d25847425b675#0",
+          "txHash": "7f329a029f5798f2544078487e29e4e08f8bd0231808886e7165bf574f330bc5",
+          "blockHeight": 5511682
+        },
+        {
+          "step": "F refinance: lender offer",
+          "txHash": "1168075f37c6101f3b92033ec2f52052f89a1dce196795f3183c2e55198c7fba",
+          "blockHeight": 5511683
+        },
+        {
+          "step": "F refinance: protector commitment",
+          "txHash": "60574a5d6df9aa449c10334647f4803f34d4d76467a82f838a6a22d2ff8cf497",
+          "blockHeight": 5511685
+        },
+        {
+          "step": "F: refinance",
+          "txHash": "f6af788b8a9f95a7fadc082b2f9645158eae4c5a86fea7952739ed48c4408341",
+          "blockHeight": 5511686
+        },
+        {
+          "step": "T01: counterfeit state at the vault",
+          "txHash": "e44b85f9d5f9cec7caddf468cc26156f970359b47db60dd64727b9e6e27ac5ed",
+          "blockHeight": 5511687
+        },
+        {
+          "step": "T01: counterfeit state (no LoanAuth) at the vault",
+          "txHash": "b518847661fb3565b9feb5a736b2ec7a5d13c3c24f301eb802f1f7f7c503ef61",
+          "blockHeight": 5511692
+        },
+        {
+          "step": "F2: lender position assigned",
+          "txHash": "c8730f30914f282c38eabef1256dae75a566e1583fad9446c571e21b3e38108f",
+          "blockHeight": 5511701
+        },
+        {
+          "step": "X: lender offer",
+          "txHash": "bdb4b70b09bf6859500943ca861c2ceceb22b68897b30dccd92c47135559a301",
+          "blockHeight": 5511702
+        },
+        {
+          "step": "F2: matured claim by the new lender",
+          "txHash": "72239b6e30b2b9b8c5234684961523f1306135fc2c207a21085e7630f167e024",
+          "blockHeight": 5511788
+        },
+        {
+          "step": "G: lender offer",
+          "txHash": "e2c4c8e1405e32cce2eb00324286cd41c0a44babe5f4a78c6f69a4d92f92d5cf",
+          "blockHeight": 5511789
+        },
+        {
+          "step": "G: protector commitment",
+          "txHash": "9b30cf85291268d2bfe661a17628e5fb3440d6ce2a228afa57d1bb186e7024a8",
+          "blockHeight": 5511790
+        },
+        {
+          "step": "G: borrower acceptance",
+          "txHash": "8eb833d5bb93f3b685cd838b5b13e586f3ba3549167b87b1a4883b0a0763a7c7",
+          "blockHeight": 5511791
+        },
+        {
+          "step": "G: default claim",
+          "txHash": "30cb772f2714a94df68df3e9874e422b4cd93fc6c3b0595c8ce4c6fb36f7b08f",
+          "blockHeight": 5511802
+        },
+        {
+          "step": "H: lender offer",
+          "txHash": "30b9b0f7ab90734573f54f8fff585f23d3dd33a3e00167cafbc7256694f7010a",
+          "blockHeight": 5511803
+        },
+        {
+          "step": "H: protector commitment",
+          "txHash": "bb1bf23ed4766c455b33183050115f8a9d3ebebbc3d3c70724895ef4648d1fe0",
+          "blockHeight": 5511804
+        },
+        {
+          "step": "H: borrower acceptance",
+          "txHash": "5ee783191749b6f781ff4d52ef4dfc20e1f366b248448337e4309a472406bff1",
+          "blockHeight": 5511805
+        },
+        {
+          "step": "H: borrower payouts moved to a plain output",
+          "txHash": "57b54553b8da279b6ca9657969d985a2114eca58eeb4dbb5dcc65d63256ec552",
+          "blockHeight": 5511807
+        },
+        {
+          "step": "H: full repayment",
+          "txHash": "2fa7b1a91211ba65c566fc4417923f3771641b86d322f1c7ff03087eec429632",
+          "blockHeight": 5511808
+        },
+        {
+          "step": "X: lender offer cancel",
+          "txHash": "c1c42d2c54b4adcf00c86733c836cb9828e4d42f063e0943b10a95296d595e10",
+          "blockHeight": 5511809
+        },
+        {
+          "step": "I: lender offer",
+          "txHash": "140544149d82ac694cb3c681020400a4bb9564f688c3ed94388d5c9daf2faf0b",
+          "blockHeight": 5511810
+        },
+        {
+          "step": "I: protector commitment",
+          "txHash": "fb91e26f5c340131c2990efedbd30a62597a863a3358f896b09c03a482658461",
+          "blockHeight": 5511811
+        },
+        {
+          "step": "I: borrower acceptance",
+          "txHash": "884af0308d1ea6819027d21cdf9997db72cdbe1e30bd84af4ddc2528056d4c82",
+          "blockHeight": 5511813
+        },
+        {
+          "step": "I: default claim",
+          "txHash": "12e3ade46398915b1441523e535dd547bf951ba5851b89e71a6a6a2450640dd3",
+          "blockHeight": 5511832
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "tests": [
+    {
+      "id": "T01",
+      "attack": "Fake state datum at correct script without auth",
+      "expected": "Reject spend/read as real",
+      "invariants": [
+        "I01"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "devnet-observation",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t01_t02_fake_datum_and_wrong_policy_token_have_no_authority",
+          "result": "pass",
+          "detail": {
+            "mem": 6729725,
+            "cpu": 2370816438
+          }
+        },
+        {
+          "layer": "devnet-observation",
+          "ref": "origination.counterfeit.status",
+          "result": "pass",
+          "detail": {
+            "expected": "invalid-value",
+            "observed": "invalid-value"
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "partial-spends-counterfeit-state",
+          "result": "pass",
+          "detail": {
+            "mutation": "a counterfeit state at the vault (the agreement's datum, ADA and tokens, but no LoanAuth) spent in place of the real state with the partial-repayment redeemer",
+            "bodyHash": "0a491359146569847483ec00f0cab0f0f9554044396d1c52d84fff90bd6e2c64",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "attack": "Same asset name under wrong policy",
+      "expected": "Reject",
+      "invariants": [
+        "I01",
+        "I13"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t01_t02_fake_datum_and_wrong_policy_token_have_no_authority",
+          "result": "pass",
+          "detail": {
+            "mem": 6729725,
+            "cpu": 2370816438
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "whole_policy_mint_and_destination_checks",
+          "result": "pass",
+          "detail": {
+            "mem": 3998763,
+            "cpu": 1172090814
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-wrong-policy-auth",
+          "result": "pass",
+          "detail": {
+            "mutation": "agreement state carries a same-name token minted under a borrower-controlled native policy; the protocol LoanAuth goes to the borrower's change",
+            "bodyHash": "10a0eeb29de7b712355824adb0d628886d9c18142c0946ee871960b737a6f6e2",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "attack": "Same policy mint +2 or unrelated name",
+      "expected": "Reject",
+      "invariants": [
+        "I01",
+        "I15"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t03_whole_mint_map_and_action_set_are_exact",
+          "result": "pass",
+          "detail": {
+            "mem": 5351780,
+            "cpu": 1582072529
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "whole_policy_mint_and_destination_checks",
+          "result": "pass",
+          "detail": {
+            "mem": 3998763,
+            "cpu": 1172090814
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-auth-minted-twice",
+          "result": "pass",
+          "detail": {
+            "mutation": "LoanAuth minted with quantity 2; the second token goes to the borrower's change",
+            "bodyHash": "e452484b07017ce644742bd784fe492c9ce3cd2c98485237261d1a4e32a554f9",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              },
+              {
+                "index": 1,
+                "purpose": "spend"
+              },
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-unrelated-name-minted",
+          "result": "pass",
+          "detail": {
+            "mutation": "an unrelated token name minted under the protocol policy beside the LoanAuth; it goes to the borrower's change",
+            "bodyHash": "7c7c1c8c366d91fa28a033e0d88d952a853892b025a3aeb64b81e03600bc6145",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "attack": "Mint from unconsumed/arbitrary non-offer seed",
+      "expected": "Reject",
+      "invariants": [
+        "I01",
+        "I15"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t04_mint_requires_consumed_real_offer_and_reciprocal_spend",
+          "result": "pass",
+          "detail": {
+            "mem": 5869842,
+            "cpu": 1822583306
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-mint-unconsumed-seed",
+          "result": "pass",
+          "detail": {
+            "mutation": "the mint redeemer names an unconsumed borrower output as the origin seed (script data hash recomputed)",
+            "bodyHash": "18fca588e9658410824ae35288aafa5bf9ae11ca622261e07fabdfcfd625da90",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-mint-non-offer-seed",
+          "result": "pass",
+          "detail": {
+            "mutation": "LoanAuth name, state id, origin reference and mint redeemer all derived from a consumed borrower wallet output instead of the offer",
+            "bodyHash": "bd2b12ce5e21b757bda7f7a72b40058070ea39086ea8a8b39bdb8ecfcefc8997",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              },
+              {
+                "index": 1,
+                "purpose": "spend"
+              },
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "attack": "Auth token outside expected successor",
+      "expected": "Reject",
+      "invariants": [
+        "I02"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t05_t06_token_destination_and_initial_state_are_unique",
+          "result": "pass",
+          "detail": {
+            "mem": 8194724,
+            "cpu": 2944501434
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-state-outside-vault",
+          "result": "pass",
+          "detail": {
+            "mutation": "agreement state output (with LoanAuth) sent to the borrower's address",
+            "bodyHash": "b96552336c6dec1142f5cb5265964f7f24b5a159ea377f2c81c67ad511f78602",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "attack": "Continuing loan output missing/duplicated or wrong version",
+      "expected": "Reject",
+      "invariants": [
+        "I02",
+        "I10"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger",
+        "offchain-builder"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t05_t06_token_destination_and_initial_state_are_unique",
+          "result": "pass",
+          "detail": {
+            "mem": 8194724,
+            "cpu": 2944501434
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-state-outside-vault",
+          "result": "pass",
+          "detail": {
+            "mutation": "agreement state output (with LoanAuth) sent to the borrower's address",
+            "bodyHash": "b96552336c6dec1142f5cb5265964f7f24b5a159ea377f2c81c67ad511f78602",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "partial-version-not-incremented",
+          "result": "pass",
+          "detail": {
+            "mutation": "successor state_version left unchanged",
+            "bodyHash": "9cd0e43129cccb0401d5e40a170c2ee742a572bd323c387ac2bad95c8347ad55",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "partial.staleVersionRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "attack": "Wrong recipient/amount for principal",
+      "expected": "Reject",
+      "invariants": [
+        "I03"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t07_t08_exact_principal_asset_amount_and_payee_and_lender_refund",
+          "result": "pass",
+          "detail": {
+            "mem": 9244877,
+            "cpu": 3574087015
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-principal-to-attacker",
+          "result": "pass",
+          "detail": {
+            "mutation": "borrower principal output sent to the protector's address",
+            "bodyHash": "9c833774a542c95fc24cdbb2918173ce768fe2b471d5ae0e00488685426f45f8",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "attack": "Wrong principal policy/name, same ticker",
+      "expected": "Reject",
+      "invariants": [
+        "I03",
+        "I13"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t07_t08_exact_principal_asset_amount_and_payee_and_lender_refund",
+          "result": "pass",
+          "detail": {
+            "mem": 9244877,
+            "cpu": 3574087015
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "programmable lifecycle.rejected.wrongExactAsset",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-principal-wrong-policy",
+          "result": "pass",
+          "detail": {
+            "mutation": "the borrower's principal paid in a same-name token (tUSDM) under a borrower-controlled native policy; the real tUSDM goes to the borrower's change",
+            "bodyHash": "ad6c9a2756d5727b6d5dc98a8c0d872e100a36b17b00c83ebd2bdd74e5e85da7",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T09",
+      "attack": "Underfunded, excessive, incompatible, expired or wrong-offer protection",
+      "expected": "Reject",
+      "invariants": [
+        "I04",
+        "I06",
+        "I07"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t09_rejects_unfunded_incompatible_or_expired_commitments",
+          "result": "pass",
+          "detail": {
+            "mem": 10956400,
+            "cpu": 4018134116
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t09_commitment_admission_checks_exact_funding_binding_and_both_expiries",
+          "result": "pass",
+          "detail": {
+            "mem": 5844022,
+            "cpu": 2269452773
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t09_wrong_terms_hash_asset_or_role_and_excess_are_incompatible",
+          "result": "pass",
+          "detail": {
+            "mem": 6703354,
+            "cpu": 2660028275
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "protected.checks.wrongReserveRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-reserve-underfunded",
+          "result": "pass",
+          "detail": {
+            "mutation": "the protection reserve locked in the state lowered by 1 tUSDM, moved to the borrower's change",
+            "bodyHash": "e25962a56f175a246ba3257464ed4ae7a2e4e54708219b5e5ac1520dd792f49d",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "attack": "Duplicate protector/role key or >3 protectors",
+      "expected": "Reject",
+      "invariants": [
+        "I08",
+        "I13"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t10_distinct_roles_distinct_refs_and_three_provider_cap",
+          "result": "pass",
+          "detail": {
+            "mem": 17410627,
+            "cpu": 5573504904
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "multiparty.duplicateSelectionRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "multiparty.fourthSelectionRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-duplicate-protector",
+          "result": "pass",
+          "detail": {
+            "mutation": "the state lists the same protector share twice",
+            "bodyHash": "ec01c2281e2a2157b85dca86d2a62ece5e5140f395e91ad97c90913f1e0bf345",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "attack": "Premium below agreed amount / incorrect payee / unauthorized fees",
+      "expected": "Reject",
+      "invariants": [
+        "I09",
+        "I11"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger",
+        "offchain-builder"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t11_t12_protector_premium_and_refund_have_exact_unique_tags",
+          "result": "pass",
+          "detail": {
+            "mem": 13750088,
+            "cpu": 5510989355
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t11_premium_obligation_binds_amount_asset_and_protector_payee",
+          "result": "pass",
+          "detail": {
+            "mem": 3006781,
+            "cpu": 975046113
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-premium-to-borrower",
+          "result": "pass",
+          "detail": {
+            "mutation": "protector premium output sent to the borrower's address",
+            "bodyHash": "e3a595ac89ebe7c548781880300ddef2ab3f14763c78eb82feebfac2b240e7ee",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "protected.checks.wrongPremiumRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "attack": "Double-satisfaction: two loans share one payout",
+      "expected": "Reject",
+      "invariants": [
+        "I05",
+        "I14"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t12_t13_t14_terminal_groups_require_independent_payouts_and_input_accounting",
+          "result": "pass",
+          "detail": {
+            "mem": 7784531,
+            "cpu": 2627422351
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t44_two_inputs_cannot_share_one_refund",
+          "result": "pass",
+          "detail": {
+            "mem": 3258865,
+            "cpu": 992246856
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "multiparty.duplicateBatchRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-lender-payout-to-borrower",
+          "result": "pass",
+          "detail": {
+            "mutation": "lender repayment output sent to the borrower's address",
+            "bodyHash": "6f71ad96e738da43b9a4a6c151ab070fdd08584e4475c44e994f5affdbbe1264",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "attack": "Multi-loan legitimate unique tags + unrelated inputs and signers",
+      "expected": "Accept",
+      "invariants": [
+        "I05",
+        "I14"
+      ],
+      "contractCritical": false,
+      "acceptance": true,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "devnet-acceptance"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t13_t14_unrelated_inputs_signers_and_tags_compose_but_unassigned_vault_inputs_fail",
+          "result": "pass",
+          "detail": {
+            "mem": 9260510,
+            "cpu": 3117611794
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "tag_namespaces_preserve_cross_group_composition",
+          "result": "pass",
+          "detail": {
+            "mem": 6774564,
+            "cpu": 2071536335
+          }
+        },
+        {
+          "layer": "devnet-acceptance",
+          "ref": "multiparty.batch",
+          "result": "pass",
+          "detail": {
+            "expected": "present",
+            "observed": "present"
+          }
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "attack": "Missing unrelated protocol input accounting",
+      "expected": "Reject malicious, accept unrelated benign",
+      "invariants": [
+        "I06"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t12_t13_t14_terminal_groups_require_independent_payouts_and_input_accounting",
+          "result": "pass",
+          "detail": {
+            "mem": 7784531,
+            "cpu": 2627422351
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t13_t14_unrelated_inputs_signers_and_tags_compose_but_unassigned_vault_inputs_fail",
+          "result": "pass",
+          "detail": {
+            "mem": 9260510,
+            "cpu": 3117611794
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "required_input_groups_and_authentication_identity",
+          "result": "pass",
+          "detail": {
+            "mem": 3883045,
+            "cpu": 1222143849
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-unassigned-vault-input",
+          "result": "pass",
+          "detail": {
+            "mutation": "an open lender offer added as a second vault input under the agreement's repayment redeemer; its value goes to the borrower's change",
+            "bodyHash": "8cc0daa3c51fe3bb47c203625562841bb132b53c2dbcacfe8f085997591987c0",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 2,
+                "purpose": "spend"
+              },
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "attack": "Early default / late repay / range crosses maturity",
+      "expected": "Reject",
+      "invariants": [
+        "I07"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t15_t16_t17_repayment_range_includes_last_tick_before_maturity_only",
+          "result": "pass",
+          "detail": {
+            "mem": 5756915,
+            "cpu": 1919969599
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t15_t16_t17_exact_maturity_is_the_first_admissible_tick",
+          "result": "pass",
+          "detail": {
+            "mem": 6888517,
+            "cpu": 2298028986
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "default.checks.earlyRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "default.maturity.crossingRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "evidence/stages/29/ledger-rejection.jsonl {\"case\":\"early-claim\"} phase2Signed.error.code",
+          "result": "pass",
+          "detail": {
+            "stage": 29,
+            "sha256": "515fbdca19d84d1dee8d6085e6140b105bb72885159561d3bb02e6170f8663d2",
+            "expected": 3136,
+            "observed": 3136
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "evidence/stages/29/ledger-rejection.jsonl {\"case\":\"late-repay\"} phase2Signed.error.code",
+          "result": "pass",
+          "detail": {
+            "stage": 29,
+            "sha256": "515fbdca19d84d1dee8d6085e6140b105bb72885159561d3bb02e6170f8663d2",
+            "expected": 3136,
+            "observed": 3136
+          }
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "attack": "Exact boundary T, one tick before/after, ledger inclusivity",
+      "expected": "Correct branch only",
+      "invariants": [
+        "I07"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t15_t16_t17_repayment_range_includes_last_tick_before_maturity_only",
+          "result": "pass",
+          "detail": {
+            "mem": 5756915,
+            "cpu": 1919969599
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t15_t16_t17_exact_maturity_is_the_first_admissible_tick",
+          "result": "pass",
+          "detail": {
+            "mem": 6888517,
+            "cpu": 2298028986
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "prop_time_boundary_has_no_overlap",
+          "result": "pass",
+          "detail": {
+            "mem": null,
+            "cpu": null
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-one-tick-after-maturity",
+          "result": "pass",
+          "detail": {
+            "mutation": "validity interval moved to [maturity - 105 s, maturity + 1 slot]: a 106 s window whose upper bound is one slot after the maturity tick",
+            "bodyHash": "e412fd77cefbe252b76e6faaa47d9fff7ffeb81cb01be9af87613cb286a310db",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "claim-one-tick-before-maturity",
+          "result": "pass",
+          "detail": {
+            "mutation": "validity lower bound set to the slot before the maturity tick (window 110 s)",
+            "bodyHash": "3e44fc27454314d5504262204a204768943bd7181354783cade97303d36c5f11",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "attack": "Unbounded/inverted/wide validity interval",
+      "expected": "Reject",
+      "invariants": [
+        "I07",
+        "I13"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t15_t16_t17_repayment_range_includes_last_tick_before_maturity_only",
+          "result": "pass",
+          "detail": {
+            "mem": 5756915,
+            "cpu": 1919969599
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "finite_time_boundary_normalization",
+          "result": "pass",
+          "detail": {
+            "mem": 324216,
+            "cpu": 110191430
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-unbounded-upper",
+          "result": "pass",
+          "detail": {
+            "mutation": "validity upper bound removed (unbounded)",
+            "bodyHash": "77d8636028f8a6dce0a0a8c489461069b5295db6f082c4544d035d8a5358aca7",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-wide-window",
+          "result": "pass",
+          "detail": {
+            "mutation": "validity window widened to 600 s, still before maturity (the protocol allows 120 s)",
+            "bodyHash": "b41a700990fd1d869661f5a306900b3c203b81c637fb4472f49edefc5482e26f",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "claim-unbounded-lower",
+          "result": "pass",
+          "detail": {
+            "mutation": "validity lower bound removed (unbounded)",
+            "bodyHash": "cc8c240f32153933e54dae6d355ff2f9a8987f0e11f35d538b5f348a9a298b21",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "attack": "Unauthorized cancel, full repay, partial, assign, default",
+      "expected": "Reject",
+      "invariants": [
+        "I08"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t18_t19_signer_membership_allows_unrelated_wallet_inputs",
+          "result": "pass",
+          "detail": {
+            "mem": 4432544,
+            "cpu": 1421417243
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t18_requires_the_lender_key",
+          "result": "pass",
+          "detail": {
+            "mem": 5148818,
+            "cpu": 1603069063
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t18_wrong_owner_cannot_cancel",
+          "result": "pass",
+          "detail": {
+            "mem": 2604066,
+            "cpu": 760725054
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t18_t44_orphan_refund_authority_and_exact_own_assets",
+          "result": "pass",
+          "detail": {
+            "mem": 2386631,
+            "cpu": 810974424
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "rejects_missing_or_wrong_owner",
+          "result": "pass",
+          "detail": {
+            "mem": 20817,
+            "cpu": 5836492
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "default.checks.wrongSignerRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "evidence/stages/29/ledger-rejection.jsonl {\"case\":\"wrong-role-claim\"} phase2Signed.error.code",
+          "result": "pass",
+          "detail": {
+            "stage": 29,
+            "sha256": "515fbdca19d84d1dee8d6085e6140b105bb72885159561d3bb02e6170f8663d2",
+            "expected": 3136,
+            "observed": 3136
+          }
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "attack": "Extra signer and unrelated UTxO",
+      "expected": "Accept when all relevant obligations valid",
+      "invariants": [
+        "I08",
+        "I14"
+      ],
+      "contractCritical": false,
+      "acceptance": true,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "devnet-acceptance"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t18_t19_signer_membership_allows_unrelated_wallet_inputs",
+          "result": "pass",
+          "detail": {
+            "mem": 4432544,
+            "cpu": 1421417243
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "accepts_owner_among_the_required_signers",
+          "result": "pass",
+          "detail": {
+            "mem": 13188,
+            "cpu": 3640145
+          }
+        },
+        {
+          "layer": "devnet-acceptance",
+          "ref": "repayment.borrowerOnly",
+          "result": "pass",
+          "detail": {
+            "expected": "present",
+            "observed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "attack": "Collateral/reserve used to pay fee or diverted as change",
+      "expected": "Reject",
+      "invariants": [
+        "I09"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t20_t21_t22_t23_repayment_reserve_collateral_and_deposit_cannot_be_diverted",
+          "result": "pass",
+          "detail": {
+            "mem": 8206751,
+            "cpu": 2849139760
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t20_locked_reserve_and_collateral_cannot_be_reduced",
+          "result": "pass",
+          "detail": {
+            "mem": 7989882,
+            "cpu": 2834782041
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-collateral-to-fee",
+          "result": "pass",
+          "detail": {
+            "mutation": "1 ADA of the locked collateral moved from the state output into the fee",
+            "bodyHash": "b58dfaf6eac4ab134403641ef30a5a5c499a43dd75531eb9994787a7042082b7",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-collateral-to-fee",
+          "result": "pass",
+          "detail": {
+            "mutation": "1 ADA of the collateral return moved into the fee",
+            "bodyHash": "dd0c8e597aa70065b5d31937dc16afb0c102303640b2b29f9aee1b59f2af7fa3",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "claim-collateral-to-fee",
+          "result": "pass",
+          "detail": {
+            "mutation": "1 ADA of the lender proceeds moved into the fee",
+            "bodyHash": "4028f21ac1c0e5b67cd1ea185168948c97cfea5b7d655ba8cced986570bf902b",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "attack": "Modify loan deadline, debt, original terms or identities without permission",
+      "expected": "Reject",
+      "invariants": [
+        "I10"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t20_t21_t22_t23_repayment_reserve_collateral_and_deposit_cannot_be_diverted",
+          "result": "pass",
+          "detail": {
+            "mem": 8206751,
+            "cpu": 2849139760
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t28_t29_partial_rejects_changed_terms_extra_release_or_loss_of_deposit",
+          "result": "pass",
+          "detail": {
+            "mem": 12216699,
+            "cpu": 4838091581
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-maturity-extended",
+          "result": "pass",
+          "detail": {
+            "mutation": "initial state maturity_ms moved one day later",
+            "bodyHash": "b110c144ed6e3d6dd8d0f31520062f1e8720e798b21a8fe0fb9ca49bc9ad7caa",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-debt-lowered",
+          "result": "pass",
+          "detail": {
+            "mutation": "initial state remaining_debt lowered by 1",
+            "bodyHash": "2a9e724a1d00d48c77df0c2fe2e4cf91cac3311fe4f9ed70b575b5f2d7633498",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "partial-maturity-extended",
+          "result": "pass",
+          "detail": {
+            "mutation": "successor maturity_ms moved one day later",
+            "bodyHash": "19f3d808ca0fb6ad30fd699bdc7d1bc25e401ea55684c5ec68d548dee0ac0901",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "partial-debt-understated",
+          "result": "pass",
+          "detail": {
+            "mutation": "successor remaining_debt lowered by 10 more than paid",
+            "bodyHash": "61e6fc4c1282f65467bf4116cb0c33fe53d7c4fcdd08afbab3111657338ca0c0",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "attack": "Full repay missing lender output or one protector refund",
+      "expected": "Reject",
+      "invariants": [
+        "I11"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t20_t21_t22_t23_repayment_reserve_collateral_and_deposit_cannot_be_diverted",
+          "result": "pass",
+          "detail": {
+            "mem": 8206751,
+            "cpu": 2849139760
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-lender-payout-to-borrower",
+          "result": "pass",
+          "detail": {
+            "mutation": "lender repayment output sent to the borrower's address",
+            "bodyHash": "6f71ad96e738da43b9a4a6c151ab070fdd08584e4475c44e994f5affdbbe1264",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-protector-refund-to-borrower",
+          "result": "pass",
+          "detail": {
+            "mutation": "protector reserve refund sent to the borrower's address",
+            "bodyHash": "6fe415a71862d17d25d7b9bd3d4025811b87e73db2cf1f7e347d3ab566ed9939",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "attack": "Full repay with wrong collateral or deposit return",
+      "expected": "Reject",
+      "invariants": [
+        "I11"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t20_t21_t22_t23_repayment_reserve_collateral_and_deposit_cannot_be_diverted",
+          "result": "pass",
+          "detail": {
+            "mem": 8206751,
+            "cpu": 2849139760
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-collateral-to-lender",
+          "result": "pass",
+          "detail": {
+            "mutation": "borrower collateral return sent to the lender's address",
+            "bodyHash": "3c4b7461bc732b7715bcc201704cdf80dd348de74f46a92296be3eb1b2698a3d",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-collateral-to-fee",
+          "result": "pass",
+          "detail": {
+            "mutation": "1 ADA of the collateral return moved into the fee",
+            "bodyHash": "dd0c8e597aa70065b5d31937dc16afb0c102303640b2b29f9aee1b59f2af7fa3",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T24",
+      "attack": "Default missing reserve payout or early token burn",
+      "expected": "Reject",
+      "invariants": [
+        "I07",
+        "I11",
+        "I15"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t24_requires_combined_reserve_and_collateral_and_every_deposit",
+          "result": "pass",
+          "detail": {
+            "mem": 7880869,
+            "cpu": 2623385574
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t24_t25_rejects_fake_burn_spent_input_and_successor",
+          "result": "pass",
+          "detail": {
+            "mem": 5131029,
+            "cpu": 1561697157
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t24_t25_exact_burn_requires_repayment_and_consumed_authentic_input",
+          "result": "pass",
+          "detail": {
+            "mem": 4842150,
+            "cpu": 1505220038
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "claim-proceeds-to-protector",
+          "result": "pass",
+          "detail": {
+            "mutation": "lender proceeds (reserve and collateral) sent to the protector's address",
+            "bodyHash": "3b1743787ec4e0363854750c3c27590292ebcaaf17b4d72a3743f126f94b6c13",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "claim-deposit-to-lender",
+          "result": "pass",
+          "detail": {
+            "mutation": "borrower state deposit refund sent to the lender's address",
+            "bodyHash": "5166ae32fd6618a2f7599a8314b7f4d78b454f0e1b3837e0fafb7ff3f4e17d4b",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "claim-collateral-to-fee",
+          "result": "pass",
+          "detail": {
+            "mutation": "1 ADA of the lender proceeds moved into the fee",
+            "bodyHash": "4028f21ac1c0e5b67cd1ea185168948c97cfea5b7d655ba8cced986570bf902b",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T25",
+      "attack": "Double default/replay spent input",
+      "expected": "Reject at ledger or policy",
+      "invariants": [
+        "I01",
+        "I15"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "devnet-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t24_t25_rejects_fake_burn_spent_input_and_successor",
+          "result": "pass",
+          "detail": {
+            "mem": 5131029,
+            "cpu": 1561697157
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t24_t25_exact_burn_requires_repayment_and_consumed_authentic_input",
+          "result": "pass",
+          "detail": {
+            "mem": 4842150,
+            "cpu": 1505220038
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "repayment.replayRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "devnet-ledger",
+          "ref": "default.rejectedReplay.separateWalletInputLive",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T26",
+      "attack": "Partial payment zero, negative, equal debt or above debt",
+      "expected": "Reject wrong branch",
+      "invariants": [
+        "I04"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger",
+        "offchain-builder"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t26_partial_is_strictly_positive_and_below_remaining_debt",
+          "result": "pass",
+          "detail": {
+            "mem": 6294718,
+            "cpu": 2201908662
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "partial-debt-understated",
+          "result": "pass",
+          "detail": {
+            "mutation": "successor remaining_debt lowered by 10 more than paid",
+            "bodyHash": "61e6fc4c1282f65467bf4116cb0c33fe53d7c4fcdd08afbab3111657338ca0c0",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "partial.invalidPaymentsRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T27",
+      "attack": "Many small partials vs equivalent cumulative amount",
+      "expected": "Same final state; no rounding extraction",
+      "invariants": [
+        "I04",
+        "I11"
+      ],
+      "contractCritical": true,
+      "acceptance": true,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "devnet-observation"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t27_t43_cumulative_release_uses_exact_original_terms_and_omits_zero_deltas",
+          "result": "pass",
+          "detail": {
+            "mem": 6235076,
+            "cpu": 2017195460
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "prop_cumulative_partial_conserves_rounding",
+          "result": "pass",
+          "detail": {
+            "mem": null,
+            "cpu": null
+          }
+        },
+        {
+          "layer": "devnet-observation",
+          "ref": "partial.equivalentAmounts",
+          "result": "pass",
+          "detail": {
+            "expected": "present",
+            "observed": "present"
+          }
+        }
+      ]
+    },
+    {
+      "id": "T28",
+      "attack": "Partial state carries excessive reserve/collateral release",
+      "expected": "Reject",
+      "invariants": [
+        "I04",
+        "I11"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger",
+        "offchain-builder"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t28_t29_partial_rejects_changed_terms_extra_release_or_loss_of_deposit",
+          "result": "pass",
+          "detail": {
+            "mem": 12216699,
+            "cpu": 4838091581
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "partial-collateral-release",
+          "result": "pass",
+          "detail": {
+            "mutation": "1 ADA moved from the successor state to the borrower's change",
+            "bodyHash": "9bc7f24a15c09ea2c70ae7f14522fe28a58b5f9795373c07ebf53c21044babbc",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "partial-reserve-released",
+          "result": "pass",
+          "detail": {
+            "mutation": "successor protector remaining_reserve lowered by 5",
+            "bodyHash": "8c7830fa6b097d91dfa35ba829fb8032ce31f213edad58d86f5b0fb4f606e8df",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "partial.payoutCapRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T29",
+      "attack": "Loan deposit consumed as fee; min ADA shortage",
+      "expected": "Reject or require explicit top-up",
+      "invariants": [
+        "I09",
+        "I17"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger",
+        "offchain-builder"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t28_t29_partial_rejects_changed_terms_extra_release_or_loss_of_deposit",
+          "result": "pass",
+          "detail": {
+            "mem": 12216699,
+            "cpu": 4838091581
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-collateral-to-fee",
+          "result": "pass",
+          "detail": {
+            "mutation": "1 ADA of the locked collateral moved from the state output into the fee",
+            "bodyHash": "b58dfaf6eac4ab134403641ef30a5a5c499a43dd75531eb9994787a7042082b7",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "partial.stateShortfallRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T30",
+      "attack": "Refinance uses old collateral twice or skips old debt",
+      "expected": "Reject",
+      "invariants": [
+        "I03",
+        "I04",
+        "I05"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t30_t31_t32_refinance_binds_two_spends_and_exact_output_accounting",
+          "result": "pass",
+          "detail": {
+            "mem": 12931103,
+            "cpu": 5020581685
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "prop_refinance_allocates_old_collateral_once",
+          "result": "pass",
+          "detail": {
+            "mem": null,
+            "cpu": null
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "refinance.underfundedRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "refinance-successor-collateral-taken",
+          "result": "pass",
+          "detail": {
+            "mutation": "1 ADA of the collateral carried into the successor moved to the borrower's change",
+            "bodyHash": "773426197796da0ef1972228ce52a8a1ab0c16283265c420012beedc52397beb",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 2,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "refinance-old-debt-short",
+          "result": "pass",
+          "detail": {
+            "mutation": "the old lender's repayment lowered by 1 tUSDM, moved to the borrower's change",
+            "bodyHash": "b1f4596a0f47e157eb83b8ea9943ce2f6e3565646750a204694c9a229cff1984",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 2,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T31",
+      "attack": "Refinance old auth not burned or new token invalid",
+      "expected": "Reject",
+      "invariants": [
+        "I15"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t30_t31_t32_refinance_binds_two_spends_and_exact_output_accounting",
+          "result": "pass",
+          "detail": {
+            "mem": 12931103,
+            "cpu": 5020581685
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "refinance-old-auth-kept",
+          "result": "pass",
+          "detail": {
+            "mutation": "the old LoanAuth is not burned; it goes to the borrower's change",
+            "bodyHash": "68a3daf7a061f27fec50720f0817e939e7fe7a194b8620a22f0c85408cbd1430",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 2,
+                "purpose": "spend"
+              },
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "refinance-new-auth-renamed",
+          "result": "pass",
+          "detail": {
+            "mutation": "the successor's new LoanAuth minted and locked under another name than the id derived from the new offer",
+            "bodyHash": "ec69340a653de0d36dc7aa0b8ffdc76d52d8a7460de863451a904a20ebafe316",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              },
+              {
+                "index": 1,
+                "purpose": "spend"
+              },
+              {
+                "index": 2,
+                "purpose": "spend"
+              },
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T32",
+      "attack": "Multiple new agreements claim same old loan / cyclic refinancing",
+      "expected": "Reject",
+      "invariants": [
+        "I05",
+        "I14"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t30_t31_t32_refinance_binds_two_spends_and_exact_output_accounting",
+          "result": "pass",
+          "detail": {
+            "mem": 12931103,
+            "cpu": 5020581685
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "refinance.staleVersionRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "refinance-claims-other-loan",
+          "result": "pass",
+          "detail": {
+            "mutation": "the successor's refinance_from names another agreement id than the retired loan",
+            "bodyHash": "fd264f8bae9874294dc5f0fecfbd17282a0adbd30fd9683014492fd29779174d",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 2,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T33",
+      "attack": "Position sale missing borrower/new owner/old owner consent",
+      "expected": "Reject",
+      "invariants": [
+        "I08",
+        "I10"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t33_t34_t35_assignment_requires_three_parties_and_preserves_exact_state",
+          "result": "pass",
+          "detail": {
+            "mem": 10724218,
+            "cpu": 4099406436
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "distinct_roles_and_all_assignment_consents",
+          "result": "pass",
+          "detail": {
+            "mem": 5691305,
+            "cpu": 1668348312
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "assignment.rejected.missingWitness",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "assign-borrower-consent-missing",
+          "result": "pass",
+          "detail": {
+            "mutation": "the borrower's key removed from the required signers and its signature left off; buyer and seller sign",
+            "bodyHash": "a0bb6033589302063ce77049ef3a6307536954af5788d0d956c76fe48b20c4d9",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "evidence/stages/31/real-chain.json sale.missingSigner.code",
+          "result": "pass",
+          "detail": {
+            "stage": 31,
+            "sha256": "b86e08458d4129f5d6b56cadc671289f2e52995522446328819dca665eb8ec60",
+            "expected": 3101,
+            "observed": 3101
+          }
+        }
+      ]
+    },
+    {
+      "id": "T34",
+      "attack": "Assignment changes unrelated protector or amount, deadline, deposit rights",
+      "expected": "Reject",
+      "invariants": [
+        "I10",
+        "I11"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t33_t34_t35_assignment_requires_three_parties_and_preserves_exact_state",
+          "result": "pass",
+          "detail": {
+            "mem": 10724218,
+            "cpu": 4099406436
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "assignment_changes_one_role_and_explicit_deposit_rights",
+          "result": "pass",
+          "detail": {
+            "mem": 13533979,
+            "cpu": 4528706059
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "assignment.rejected.sellerDepositRestriction",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "assign-unrelated-reserve-changed",
+          "result": "pass",
+          "detail": {
+            "mutation": "the successor lowers the protector's remaining reserve by 1, a term the lender sale must not touch (all three parties sign)",
+            "bodyHash": "5b604e0e103ef7c09b222da5199e84a8abfbc51ab2e214821e42a80de12f168d",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 2,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "assign-maturity-extended",
+          "result": "pass",
+          "detail": {
+            "mutation": "the successor moves maturity one day later during the lender sale (all three parties sign)",
+            "bodyHash": "a49fda31275a5445a4f51c60d2b287b426fa8cba8b52c3c6a80733bfb92d2954",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 2,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T35",
+      "attack": "Sale payment reused/altered; old version listing replay",
+      "expected": "Reject",
+      "invariants": [
+        "I05",
+        "I10"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-builder",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t33_t34_t35_assignment_requires_three_parties_and_preserves_exact_state",
+          "result": "pass",
+          "detail": {
+            "mem": 10724218,
+            "cpu": 4099406436
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "assignment.rejected.staleState",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "assignment.rejected.repeatedWitness",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "assign-seller-paid-less",
+          "result": "pass",
+          "detail": {
+            "mutation": "the seller's sale payment lowered by 1 tUSDM, kept in the buyer's change (all three parties sign)",
+            "bodyHash": "b05ffebcbf6c9287423c3677a3eabf33bb49e410db5fd71de4f656a0be05a283",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 2,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T36",
+      "attack": "Extra arbitrary tokens or unbounded datum/list",
+      "expected": "Reject acceptance/successor; authorized recover valid offers",
+      "invariants": [
+        "I13",
+        "I17"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "devnet-observation",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t36_expired_malformed_terms_and_extra_assets_are_refunded",
+          "result": "pass",
+          "detail": {
+            "mem": 2610128,
+            "cpu": 783983489
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "bounded_ordered_auth_groups_and_datums",
+          "result": "pass",
+          "detail": {
+            "mem": 15358742,
+            "cpu": 4523244214
+          }
+        },
+        {
+          "layer": "devnet-observation",
+          "ref": "offer.rejected.malformedRef",
+          "result": "pass",
+          "detail": {
+            "expected": "present",
+            "observed": "present"
+          }
+        },
+        {
+          "layer": "devnet-observation",
+          "ref": "offer.rejected.wrongAssetRef",
+          "result": "pass",
+          "detail": {
+            "expected": "present",
+            "observed": "present"
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-state-extra-token",
+          "result": "pass",
+          "detail": {
+            "mutation": "an arbitrary extra token, minted under a borrower-controlled native policy, locked in the agreement state",
+            "bodyHash": "60fa0162b23b05f4fc28aece1fcc96c28fcdebe25094b727dbf9f44fca0f4e4b",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T37",
+      "attack": "Wrong staking/payment credential in otherwise matching payout",
+      "expected": "Reject",
+      "invariants": [
+        "I13"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "owner_address_and_stake_are_bound",
+          "result": "pass",
+          "detail": {
+            "mem": 142003,
+            "cpu": 55526534
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "rejects_script_credentials_in_key_only_role",
+          "result": "pass",
+          "detail": {
+            "mem": 4567,
+            "cpu": 1075014
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-lender-wrong-stake",
+          "result": "pass",
+          "detail": {
+            "mutation": "lender repayment sent to the lender's payment key with the borrower's stake key (output minimum ADA funded)",
+            "bodyHash": "ef843cea3206e324a53ba434bc33a2dca937f1bb54e460296a116186a478980f",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T38",
+      "attack": "Deleted settings/admin/key/server/DB",
+      "expected": "Existing active exits succeed",
+      "invariants": [
+        "I12"
+      ],
+      "contractCritical": false,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "devnet-acceptance",
+        "verified-evidence"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "devnet-acceptance",
+          "ref": "repayment.appServerRequired",
+          "result": "pass",
+          "detail": {
+            "expected": false,
+            "observed": false
+          }
+        },
+        {
+          "layer": "devnet-acceptance",
+          "ref": "repayment.databaseRequired",
+          "result": "pass",
+          "detail": {
+            "expected": false,
+            "observed": false
+          }
+        },
+        {
+          "layer": "devnet-acceptance",
+          "ref": "repayment.administrativeEndpointRequired",
+          "result": "pass",
+          "detail": {
+            "expected": false,
+            "observed": false
+          }
+        },
+        {
+          "layer": "verified-evidence",
+          "ref": "evidence/stages/29/direct-exit.jsonl {\"action\":\"repay\"} submitted",
+          "result": "pass",
+          "detail": {
+            "stage": 29,
+            "sha256": "ae6c004cc7826fcfec803425308bec56fec246194f02585fed70189892a8435d",
+            "expected": "present",
+            "observed": "present"
+          }
+        }
+      ]
+    },
+    {
+      "id": "T39",
+      "attack": "Provider stale/spent UTxO or competing accepts",
+      "expected": "At most one ledger success; refresh",
+      "invariants": [
+        "I01"
+      ],
+      "contractCritical": false,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "devnet-ledger",
+        "offchain-test"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "devnet-ledger",
+          "ref": "origination.race.rejectedStatus",
+          "result": "pass",
+          "detail": {
+            "expected": "present",
+            "observed": 400
+          }
+        },
+        {
+          "layer": "devnet-ledger",
+          "ref": "protection.race.rejectedStatus",
+          "result": "pass",
+          "detail": {
+            "expected": "present",
+            "observed": 400
+          }
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "of two concurrent uses of one challenge, exactly one wins",
+          "result": "pass",
+          "detail": null
+        }
+      ]
+    },
+    {
+      "id": "T40",
+      "attack": "Wrong network / unsupported asset / programmable token transfer blocked",
+      "expected": "Reject before locking, ledger test too",
+      "invariants": [
+        "I13",
+        "I16"
+      ],
+      "contractCritical": false,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "offchain-identity",
+        "offchain-builder",
+        "offchain-test"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "offchain-identity",
+          "ref": "provider.wrongNetworkRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "programmable lifecycle.rejected.preprodConfig",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "server rejects wrong network, provider, endpoints, origins, port and manifest path",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "client rejects mainnet and cross-origin or ambiguous API paths",
+          "result": "pass",
+          "detail": null
+        }
+      ]
+    },
+    {
+      "id": "T41",
+      "attack": "CIP-113 authorization bypass / privileged issuer freezes exit",
+      "expected": "Reject unsupported lane; document actual limitation",
+      "invariants": [
+        "I16"
+      ],
+      "contractCritical": false,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "devnet-evaluation",
+        "devnet-observation"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "devnet-evaluation",
+          "ref": "programmable core.checks.registryFreezeRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "devnet-evaluation",
+          "ref": "programmable core.checks.outsideCustodyRejected",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "devnet-observation",
+          "ref": "programmable lifecycle.rejected.nativeReadsProgrammableOffer",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "devnet-evaluation",
+          "ref": "programmable lifecycle.rejected.payoutOutsideCustody",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T42",
+      "attack": "Wrong wallet signs or altered unsigned/signed body",
+      "expected": "Reject client/ledger",
+      "invariants": [
+        "I08"
+      ],
+      "contractCritical": false,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "offchain-builder",
+        "offchain-test"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "offchain-builder",
+          "ref": "assignment.rejected.alteredBody",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "offchain-builder",
+          "ref": "assignment.rejected.wrongBodySignature",
+          "result": "pass",
+          "detail": {
+            "expected": true,
+            "observed": true
+          }
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "tests/xray-witness.test.ts",
+          "result": "pass",
+          "detail": {
+            "tests": 4
+          }
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "tests/xray/parity.test.ts",
+          "result": "pass",
+          "detail": {
+            "tests": 53
+          }
+        }
+      ]
+    },
+    {
+      "id": "T43",
+      "attack": "Float conversion / overflow / negative quantities",
+      "expected": "Reject or exact arithmetic",
+      "invariants": [
+        "I04",
+        "I18"
+      ],
+      "contractCritical": false,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "offchain-test",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t27_t43_cumulative_release_uses_exact_original_terms_and_omits_zero_deltas",
+          "result": "pass",
+          "detail": {
+            "mem": 6235076,
+            "cpu": 2017195460
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "boundary_amounts_and_refinance",
+          "result": "pass",
+          "detail": {
+            "mem": 697299,
+            "cpu": 211567622
+          }
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "tests/economics.test.ts",
+          "result": "pass",
+          "detail": {
+            "tests": 25
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "accept-debt-lowered",
+          "result": "pass",
+          "detail": {
+            "mutation": "initial state remaining_debt lowered by 1",
+            "bodyHash": "2a9e724a1d00d48c77df0c2fe2e4cf91cac3311fe4f9ed70b575b5f2d7633498",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "mint"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T44",
+      "attack": "Unauthorized claim of offer/protection deposit",
+      "expected": "Reject",
+      "invariants": [
+        "I09",
+        "I11"
+      ],
+      "contractCritical": true,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "aiken-context",
+        "preprod-ledger"
+      ],
+      "ledgerRejection": true,
+      "checks": [
+        {
+          "layer": "aiken-context",
+          "ref": "t44_full_refund_and_correct_unique_destination_are_required",
+          "result": "pass",
+          "detail": {
+            "mem": 5679951,
+            "cpu": 1793022247
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t44_two_inputs_cannot_share_one_refund",
+          "result": "pass",
+          "detail": {
+            "mem": 3258865,
+            "cpu": 992246856
+          }
+        },
+        {
+          "layer": "aiken-context",
+          "ref": "t18_t44_orphan_refund_authority_and_exact_own_assets",
+          "result": "pass",
+          "detail": {
+            "mem": 2386631,
+            "cpu": 810974424
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "claim-deposit-to-lender",
+          "result": "pass",
+          "detail": {
+            "mutation": "borrower state deposit refund sent to the lender's address",
+            "bodyHash": "5166ae32fd6618a2f7599a8314b7f4d78b454f0e1b3837e0fafb7ff3f4e17d4b",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 1,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T45",
+      "attack": "Replayed challenge/listing signature / malformed CBOR",
+      "expected": "Reject API, no financial state change",
+      "invariants": [
+        "API"
+      ],
+      "contractCritical": false,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "offchain-test"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "offchain-test",
+          "ref": "a replayed challenge and proof are refused (T45)",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "a proof for another domain, network or terms is refused",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "malformed, unbounded or hostile build inputs never reach the builder",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "tests/xray-listing.test.ts",
+          "result": "pass",
+          "detail": {
+            "tests": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "T46",
+      "attack": "NoSQL injection, XSS, open proxy, rate exhaustion",
+      "expected": "Sanitize/reject/bound; no secrets",
+      "invariants": [
+        "API/UI"
+      ],
+      "contractCritical": false,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "offchain-test"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "offchain-test",
+          "ref": "NoSQL operators, unknown keys and prototype keys are rejected before any query",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "script payloads are refused and never echoed",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "the API is not an open proxy: no caller-chosen hosts or methods reach the provider",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "oversized queries and bodies are refused, and per-client rate limits hold",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "provider secrets never reach responses, the spec or logs",
+          "result": "pass",
+          "detail": null
+        }
+      ]
+    },
+    {
+      "id": "T47",
+      "attack": "Chain rollback / duplicate index event / outage",
+      "expected": "Reconcile or show stale, no invented confirmation",
+      "invariants": [
+        "Indexer"
+      ],
+      "contractCritical": false,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "offchain-test",
+        "verified-evidence"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "offchain-test",
+          "ref": "rollback removes orphaned events and rebuilds snapshots to the fork's state",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "duplicate and reordered delivery, and replayed events, change nothing",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "an unavailable or missing index is STALE_INDEX, never empty success",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "SSE tells a reconnecting client about a rollback and where the index rejoined",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "verified-evidence",
+          "ref": "evidence/stages/36/pwa-audit.json dedupeAndRollback.rolledBackFlagged",
+          "result": "pass",
+          "detail": {
+            "stage": 36,
+            "sha256": "c1f7230aeccff6bdc798f78ce081486df3fb51b6a860cfe9351128f3fad7db89",
+            "expected": true,
+            "observed": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "T48",
+      "attack": "AI invents quote or requests key / signing",
+      "expected": "Rule-based facts, no action or secret processing",
+      "invariants": [
+        "AI"
+      ],
+      "contractCritical": false,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "offchain-test",
+        "verified-evidence"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "offchain-test",
+          "ref": "secrets, actions, advice, forecasts and injection are refused before the model",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "invented numbers, malformed or unsafe output fall back to the rule-based guide",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "verified-evidence",
+          "ref": "evidence/stages/35/inference.json model",
+          "result": "pass",
+          "detail": {
+            "stage": 35,
+            "sha256": "7c534669c8f4cc21899815034cc8fe56aae61bed0d12b14a17eae94634d9c46f",
+            "expected": "present",
+            "observed": "present"
+          }
+        }
+      ]
+    },
+    {
+      "id": "T49",
+      "attack": "Stolen database/listing or browser storage",
+      "expected": "No asset authority; no secret exposure",
+      "invariants": [
+        "I12"
+      ],
+      "contractCritical": false,
+      "acceptance": false,
+      "result": "pass",
+      "layers": [
+        "offchain-test",
+        "verified-evidence"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "offchain-test",
+          "ref": "provider secrets never reach responses, the spec or logs",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "the production bundle carries no server secrets or private settings",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "offchain-test",
+          "ref": "a verified listing is created, listed and holds no funds",
+          "result": "pass",
+          "detail": null
+        },
+        {
+          "layer": "verified-evidence",
+          "ref": "evidence/stages/36/cache-inspection.json apiEntriesCached",
+          "result": "pass",
+          "detail": {
+            "stage": 36,
+            "sha256": "6f4be9d3d8f58404e3bb971ac07b9a4a222068f036884116cbfc486bc0b729ae",
+            "expected": 0,
+            "observed": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "T50",
+      "attack": "Max 3-provider partial/refinance/assignment tx near budgets",
+      "expected": "Valid within actual size/ex-unit limits or reject configuration",
+      "invariants": [
+        "I13",
+        "I17"
+      ],
+      "contractCritical": true,
+      "acceptance": true,
+      "result": "pass",
+      "layers": [
+        "devnet-budget"
+      ],
+      "ledgerRejection": false,
+      "checks": [
+        {
+          "layer": "devnet-budget",
+          "ref": "execution budgets of every measured transaction",
+          "result": "pass",
+          "detail": {
+            "measured": 43,
+            "highestShare": 0.4315
+          }
+        }
+      ]
+    }
+  ]
+}

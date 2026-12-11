@@ -1,0 +1,9 @@
+{
+  "name": "shield-fixture-v1",
+  "networkMagic": 42,
+  "slotLength": 1,
+  "blockTime": 1,
+  "epochLength": 600,
+  "indexerPort": 8080,
+  "adminPort": 10000
+}

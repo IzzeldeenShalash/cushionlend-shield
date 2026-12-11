@@ -9,8 +9,7 @@
 #
 #   just test   SELF-CONTAINED: starts a throwaway devnet, runs the integration
 #               test against it, then tears it down — all in one command, no
-#               `just dev` needed first. If yaci-devkit isn't installed it skips
-#               and passes, so CI without it stays green.
+#               `just dev` needed first. Missing Yaci fails the test.
 #   just dev    start a PERSISTENT devnet (for iterating with off-chain
 #               create/redeem) and write its connection details into ../.env
 #               (INDEXER_URL / INDEXER_PORT / YACI_ADMIN_URL). Off-chain
@@ -25,15 +24,16 @@ build:
 # the assertions live in integration.test.mjs (standalone, Node built-in fetch,
 # reads ../blueprint/plutus.json if present).
 test:
-    @sh scripts/devnet-test.sh
+    @CARDANO_INIT_REQUIRE_DEVNET=1 sh scripts/devnet-test.sh
+
+test-provider:
+    @CARDANO_INIT_REQUIRE_DEVNET=1 sh scripts/devnet-test.sh --provider-only
 
 # Start a PERSISTENT local devnet and publish its connection details to ../.env
 # so off-chain consumers can find it (use this when iterating on transactions,
 # not for `just test`). Long-running: Ctrl-C to stop.
 #
-# Uses the npm-distributed CLI (`npm install -g @bloxbean/yaci-devkit`). If you
-# use the Docker distribution instead, replace the last line with the devkit
-# directory's `./bin/devkit.sh start`. See ./README.md.
+# Uses the standalone npm-distributed CLI. See ./README.md.
 dev:
     node scripts/set-env.mjs
     @echo "Starting Yaci DevKit devnet (Ctrl-C to stop) ..."

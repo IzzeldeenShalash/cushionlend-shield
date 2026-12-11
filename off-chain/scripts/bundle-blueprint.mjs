@@ -5,12 +5,13 @@
 // Runs automatically before build/test/start (npm "pre" hooks). Reads
 // ../blueprint/plutus.json if present; otherwise emits a null placeholder so
 // the sources still type-check before the on-chain component has been built.
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const blueprintPath = resolve(here, "..", "..", "blueprint", "plutus.json");
+const cip113Path = resolve(here, "..", "..", "blueprint", "cip113-core.json");
 const outPath = resolve(here, "..", "src", "blueprint.generated.ts");
 
 const header =
@@ -26,11 +27,15 @@ if (existsSync(blueprintPath)) {
     null,
     2,
   )};\n`;
-  console.log(`Bundled ${blueprint.validators?.length ?? 0} validators from blueprint.`);
+  console.log(
+    `Bundled ${blueprint.validators?.length ?? 0} validators from blueprint.`,
+  );
 } else {
   body = "export const bundledBlueprint: Blueprint | null = null;\n";
   console.log("No blueprint found; emitted a null placeholder.");
 }
 
 mkdirSync(dirname(outPath), { recursive: true });
+const cip113 = JSON.parse(readFileSync(cip113Path, "utf-8"));
+body += `\nexport const pinnedCip113 = ${JSON.stringify(cip113, null, 2)} as const;\n`;
 writeFileSync(outPath, header + body);

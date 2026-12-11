@@ -17,7 +17,9 @@
 set -eu
 
 API_URL="http://localhost:8080/api/v1/"
+ADMIN_URL="http://localhost:10000"
 LOG=".yaci-devnet.log"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 # Written by the npm `yaci-devkit` wrapper; a later `yaci-devkit` run kills the
 # PID it names.
 YACI_PIDFILE="$HOME/.yaci-cli/yaci-cli.pid"
@@ -35,6 +37,9 @@ if ! command -v yaci-devkit >/dev/null 2>&1; then
 fi
 
 DEVNET_PID=""
+RUN_ROOT=""
+FIXTURE_LOCK="$HOME/.yaci-cli/shield-fixture.lock"
+LOCK_HELD=""
 
 # Is any of these PIDs (or `-PGID` process groups) still alive?
 any_alive() {
@@ -102,11 +107,46 @@ teardown() {
   fi
   echo "Tearing down the ephemeral devnet ..."
   stop_devnet
+  case "$RUN_ROOT" in
+    "$HOME"/shield-devnet.*) rm -rf -- "$RUN_ROOT" ;;
+  esac
+  if [ -n "$LOCK_HELD" ]; then rmdir "$FIXTURE_LOCK"; fi
   exit "$status"
 }
 trap teardown EXIT
 trap 'teardown 130' INT
 trap 'teardown 143' TERM
+
+mkdir -p "$HOME/.yaci-cli"
+if ! mkdir "$FIXTURE_LOCK"; then
+  echo "Another Shield fixture owns the local Yaci ports." >&2
+  exit 1
+fi
+LOCK_HELD=1
+# The upstream npm launcher terminates any live PID in its file. Refuse to
+# start while another process owns that PID or the fixture's service ports.
+if [ -s "$YACI_PIDFILE" ] && kill -0 "$(cat "$YACI_PIDFILE")" 2>/dev/null; then
+  echo "A Yaci instance is already running. Leave it intact." >&2
+  exit 1
+fi
+node --input-type=module -e '
+  import { createServer } from "node:net";
+  const ports = [8080, 10000, 3001, 8090, 1337];
+  for (const port of ports) {
+    await new Promise((resolve, reject) => {
+      const socket = createServer();
+      socket.once("error", () => reject(new Error("Fixture port " + port + " is already in use.")));
+      socket.listen(port, "::", () => socket.close(resolve));
+    });
+  }
+' || exit 1
+
+RUN_ROOT="$(mktemp -d "$HOME/shield-devnet.XXXXXX")"
+export LOCAL_CLUSTER_HOME="$RUN_ROOT/clusters"
+export SHIELD_DEVNET_GENESIS="$LOCAL_CLUSTER_HOME/default/node/genesis/shelley-genesis.json"
+export SHIELD_FIXTURE_LAUNCHER="$SCRIPT_DIR/launch-fixture.mjs"
+export SHIELD_FIXTURE_SANITIZER="$SCRIPT_DIR/sanitize-yaci-log.mjs"
+export SHIELD_FIXTURE_WORK="$RUN_ROOT"
 
 echo "Starting ephemeral Yaci devnet (logs: $LOG) ..."
 # Start the devnet in its own process group (its PGID is its PID), so
@@ -114,10 +154,10 @@ echo "Starting ephemeral Yaci devnet (logs: $LOG) ..."
 # control does it elsewhere (macOS), but dash turns job control off when
 # there is no terminal, as in CI.
 if command -v setsid >/dev/null 2>&1; then
-  nohup setsid yaci-devkit up --enable-yaci-store >"$LOG" 2>&1 &
+  nohup setsid sh -c 'cd "$SHIELD_FIXTURE_WORK" && node "$SHIELD_FIXTURE_LAUNCHER" 2>&1 | node "$SHIELD_FIXTURE_SANITIZER"' >"$LOG" 2>&1 &
 else
   set -m 2>/dev/null
-  nohup yaci-devkit up --enable-yaci-store >"$LOG" 2>&1 &
+  nohup sh -c 'cd "$SHIELD_FIXTURE_WORK" && node "$SHIELD_FIXTURE_LAUNCHER" 2>&1 | node "$SHIELD_FIXTURE_SANITIZER"' >"$LOG" 2>&1 &
   set +m
 fi
 DEVNET_PID=$!
@@ -126,6 +166,7 @@ echo "Waiting for the devnet node, indexer and faucet (up to 150s) ..."
 node -e "
 const url = '${API_URL}blocks/latest';
 const adminUrl = 'http://localhost:10000/local-cluster/api/admin/devnet/tip';
+const genesisUrl = '${API_URL}genesis';
 const faucetUrl = 'http://localhost:10000/local-cluster/api/addresses/topup';
 // An enterprise address with an all-zero key hash. Nobody can spend from it,
 // so the probe's ADA never shows up in a test wallet.
@@ -137,11 +178,17 @@ let lastFaucet = 'no response';
 const probe = async () => {
   try {
     if (!chainReady) {
-      const [res, admin] = await Promise.all([
+      const [res, admin, genesis] = await Promise.all([
         fetch(url, { signal: AbortSignal.timeout(5000) }),
         fetch(adminUrl, { signal: AbortSignal.timeout(5000) }),
+        fetch(genesisUrl, { signal: AbortSignal.timeout(5000) }),
       ]);
-      if (res.ok && admin.ok) {
+      if (res.ok && admin.ok && genesis.ok) {
+        const profile = await genesis.json();
+        if (profile.network_magic !== 42 || profile.slot_length !== 1 || profile.epoch_length !== 600) {
+          console.error('The readiness probe reached a different devnet profile.');
+          process.exit(1);
+        }
         const block = await res.json();
         const { tips } = await admin.json();
         const tip = tips?.find((value) => value.nodeName === 'node-1');
@@ -165,7 +212,7 @@ const probe = async () => {
         signal: AbortSignal.timeout(20000),
       });
       if (res.ok) process.exit(0);
-      lastFaucet = 'HTTP ' + res.status + ' ' + (await res.text());
+      lastFaucet = 'HTTP ' + res.status;
     }
   } catch (err) {
     if (chainReady) lastFaucet = String(err);
@@ -184,6 +231,11 @@ probe();
 # Devnet is up. Point the test at it explicitly (overrides ../.env) and run the
 # standalone smoke test.
 INDEXER_URL="$API_URL" node integration.test.mjs
+
+INDEXER_URL="$API_URL" YACI_ADMIN_URL="$ADMIN_URL" \
+  node --import tsx ../scripts/seed-devnet/index.ts
+
+if [ "${1:-}" = "--provider-only" ]; then exit 0; fi
 
 # Run any off-chain or fullstack component's suite against this devnet too. Its
 # integration tests pick up INDEXER_URL and self-skip when no devnet is set.

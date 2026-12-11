@@ -1,0 +1,43 @@
+{
+  "unit": { "settlementDecimals": 6, "adaDecimals": 6 },
+  "performing": {
+    "principal": "1000000000",
+    "interest": "50000000",
+    "collateral": "10000000000",
+    "reserves": ["150000000", "100000000"],
+    "premiums": ["9000000", "6000000"],
+    "debt": "1050000000",
+    "totalReserve": "250000000",
+    "totalPremium": "15000000"
+  },
+  "partial": {
+    "payment": "350000000",
+    "split": ["1", "166666665", "183333334"],
+    "debt": "700000000",
+    "collateral": "6666666667",
+    "reserves": ["100000000", "66666666"],
+    "releasedCollateral": "3333333333",
+    "releasedReserves": ["50000000", "33333334"]
+  },
+  "refinance": {
+    "oldInitialCollateral": "9000000000",
+    "oldDebt": "700000000",
+    "oldCollateral": "6000000000",
+    "newPrincipal": "900000000",
+    "newCollateral": "6500000000",
+    "borrowerSurplus": "200000000",
+    "borrowerTopUp": "500000000",
+    "insufficientPrincipal": "699000000",
+    "lowerCollateral": "5500000000",
+    "borrowerCollateralRefund": "500000000"
+  },
+  "protectorCases": [
+    { "reserves": [], "premiums": [], "defaultReserve": "0", "totalPremium": "0" },
+    { "reserves": ["150000000"], "premiums": ["9000000"], "defaultReserve": "150000000", "totalPremium": "9000000" },
+    { "reserves": ["150000000", "100000000", "80000000"], "premiums": ["9000000", "6000000", "13000000"], "defaultReserve": "330000000", "totalPremium": "28000000" }
+  ],
+  "risk": [
+    { "adaPrice": "0.07", "unprotectedRecovery": "700", "protectedRecovery": "950", "protectedShortfall": "100", "protectedOverRecovery": "0" },
+    { "adaPrice": "0.15", "unprotectedRecovery": "1500", "protectedRecovery": "1750", "protectedShortfall": "0", "protectedOverRecovery": "700" }
+  ]
+}

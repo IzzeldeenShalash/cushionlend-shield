@@ -1,0 +1,3169 @@
+{
+ "places": 12,
+ "scenarios": [
+  {
+   "name": "baseline",
+   "input": {
+    "principal": "100",
+    "debt": "105",
+    "assetDecimals": 0,
+    "collateralLovelace": "10000000",
+    "adaPrice": "1",
+    "tokenPrice": "0.1",
+    "haircut": "0.05",
+    "defaultProbability": "0.05",
+    "protectors": [
+     {
+      "remainingReserve": "40",
+      "premium": "2",
+      "costs": "0"
+     }
+    ]
+   },
+   "point": {
+    "debtValue": "10.500000000000",
+    "unprotected": {
+     "recovered": "9.500000000000",
+     "shortfall": "1.000000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0.904761904762"
+    },
+    "protected": {
+     "recovered": "13.500000000000",
+     "shortfall": "0E-12",
+     "overRecovery": "3.000000000000",
+     "coverage": "1.285714285714"
+    },
+    "protectors": [
+     {
+      "performing": "0.200000000000",
+      "onDefault": "-3.800000000000",
+      "expected": "0E-12",
+      "breakEvenDefaultProbability": "0.050000000000"
+     }
+    ],
+    "lender": {
+     "performing": "0.500000000000",
+     "onDefaultUnprotected": "-0.500000000000",
+     "onDefaultProtected": "3.500000000000",
+     "expectedUnprotected": "0.450000000000",
+     "expectedProtected": "0.650000000000"
+    },
+    "strategicDefaultPrice": "1.050000000000",
+    "overRecoveryPrice": "0.684210526316"
+   },
+   "recovery": [
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.100000000000",
+     "unprotectedCoverage": "0.090476190476",
+     "protectedCoverage": "0.471428571429"
+    },
+    {
+     "adaPrice": "0.200000000000",
+     "unprotectedCoverage": "0.180952380952",
+     "protectedCoverage": "0.561904761905"
+    },
+    {
+     "adaPrice": "0.300000000000",
+     "unprotectedCoverage": "0.271428571429",
+     "protectedCoverage": "0.652380952381"
+    },
+    {
+     "adaPrice": "0.400000000000",
+     "unprotectedCoverage": "0.361904761905",
+     "protectedCoverage": "0.742857142857"
+    },
+    {
+     "adaPrice": "0.500000000000",
+     "unprotectedCoverage": "0.452380952381",
+     "protectedCoverage": "0.833333333333"
+    },
+    {
+     "adaPrice": "0.600000000000",
+     "unprotectedCoverage": "0.542857142857",
+     "protectedCoverage": "0.923809523810"
+    },
+    {
+     "adaPrice": "0.700000000000",
+     "unprotectedCoverage": "0.633333333333",
+     "protectedCoverage": "1.014285714286"
+    },
+    {
+     "adaPrice": "0.800000000000",
+     "unprotectedCoverage": "0.723809523810",
+     "protectedCoverage": "1.104761904762"
+    },
+    {
+     "adaPrice": "0.900000000000",
+     "unprotectedCoverage": "0.814285714286",
+     "protectedCoverage": "1.195238095238"
+    },
+    {
+     "adaPrice": "1.000000000000",
+     "unprotectedCoverage": "0.904761904762",
+     "protectedCoverage": "1.285714285714"
+    },
+    {
+     "adaPrice": "1.100000000000",
+     "unprotectedCoverage": "0.995238095238",
+     "protectedCoverage": "1.376190476190"
+    },
+    {
+     "adaPrice": "1.200000000000",
+     "unprotectedCoverage": "1.085714285714",
+     "protectedCoverage": "1.466666666667"
+    },
+    {
+     "adaPrice": "1.300000000000",
+     "unprotectedCoverage": "1.176190476190",
+     "protectedCoverage": "1.557142857143"
+    },
+    {
+     "adaPrice": "1.400000000000",
+     "unprotectedCoverage": "1.266666666667",
+     "protectedCoverage": "1.647619047619"
+    },
+    {
+     "adaPrice": "1.500000000000",
+     "unprotectedCoverage": "1.357142857143",
+     "protectedCoverage": "1.738095238095"
+    },
+    {
+     "adaPrice": "1.600000000000",
+     "unprotectedCoverage": "1.447619047619",
+     "protectedCoverage": "1.828571428571"
+    },
+    {
+     "adaPrice": "1.700000000000",
+     "unprotectedCoverage": "1.538095238095",
+     "protectedCoverage": "1.919047619048"
+    },
+    {
+     "adaPrice": "1.800000000000",
+     "unprotectedCoverage": "1.628571428571",
+     "protectedCoverage": "2.009523809524"
+    },
+    {
+     "adaPrice": "1.900000000000",
+     "unprotectedCoverage": "1.719047619048",
+     "protectedCoverage": "2.100000000000"
+    },
+    {
+     "adaPrice": "2.000000000000",
+     "unprotectedCoverage": "1.809523809524",
+     "protectedCoverage": "2.190476190476"
+    }
+   ],
+   "payoff": [
+    {
+     "defaultProbability": "0E-12",
+     "lenderUnprotected": "0.500000000000",
+     "lenderProtected": "0.500000000000",
+     "protectors": "0.200000000000"
+    },
+    {
+     "defaultProbability": "0.050000000000",
+     "lenderUnprotected": "0.450000000000",
+     "lenderProtected": "0.650000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.100000000000",
+     "lenderUnprotected": "0.400000000000",
+     "lenderProtected": "0.800000000000",
+     "protectors": "-0.200000000000"
+    },
+    {
+     "defaultProbability": "0.150000000000",
+     "lenderUnprotected": "0.350000000000",
+     "lenderProtected": "0.950000000000",
+     "protectors": "-0.400000000000"
+    },
+    {
+     "defaultProbability": "0.200000000000",
+     "lenderUnprotected": "0.300000000000",
+     "lenderProtected": "1.100000000000",
+     "protectors": "-0.600000000000"
+    },
+    {
+     "defaultProbability": "0.250000000000",
+     "lenderUnprotected": "0.250000000000",
+     "lenderProtected": "1.250000000000",
+     "protectors": "-0.800000000000"
+    },
+    {
+     "defaultProbability": "0.300000000000",
+     "lenderUnprotected": "0.200000000000",
+     "lenderProtected": "1.400000000000",
+     "protectors": "-1.000000000000"
+    },
+    {
+     "defaultProbability": "0.350000000000",
+     "lenderUnprotected": "0.150000000000",
+     "lenderProtected": "1.550000000000",
+     "protectors": "-1.200000000000"
+    },
+    {
+     "defaultProbability": "0.400000000000",
+     "lenderUnprotected": "0.100000000000",
+     "lenderProtected": "1.700000000000",
+     "protectors": "-1.400000000000"
+    },
+    {
+     "defaultProbability": "0.450000000000",
+     "lenderUnprotected": "0.050000000000",
+     "lenderProtected": "1.850000000000",
+     "protectors": "-1.600000000000"
+    },
+    {
+     "defaultProbability": "0.500000000000",
+     "lenderUnprotected": "0E-12",
+     "lenderProtected": "2.000000000000",
+     "protectors": "-1.800000000000"
+    },
+    {
+     "defaultProbability": "0.550000000000",
+     "lenderUnprotected": "-0.050000000000",
+     "lenderProtected": "2.150000000000",
+     "protectors": "-2.000000000000"
+    },
+    {
+     "defaultProbability": "0.600000000000",
+     "lenderUnprotected": "-0.100000000000",
+     "lenderProtected": "2.300000000000",
+     "protectors": "-2.200000000000"
+    },
+    {
+     "defaultProbability": "0.650000000000",
+     "lenderUnprotected": "-0.150000000000",
+     "lenderProtected": "2.450000000000",
+     "protectors": "-2.400000000000"
+    },
+    {
+     "defaultProbability": "0.700000000000",
+     "lenderUnprotected": "-0.200000000000",
+     "lenderProtected": "2.600000000000",
+     "protectors": "-2.600000000000"
+    },
+    {
+     "defaultProbability": "0.750000000000",
+     "lenderUnprotected": "-0.250000000000",
+     "lenderProtected": "2.750000000000",
+     "protectors": "-2.800000000000"
+    },
+    {
+     "defaultProbability": "0.800000000000",
+     "lenderUnprotected": "-0.300000000000",
+     "lenderProtected": "2.900000000000",
+     "protectors": "-3.000000000000"
+    },
+    {
+     "defaultProbability": "0.850000000000",
+     "lenderUnprotected": "-0.350000000000",
+     "lenderProtected": "3.050000000000",
+     "protectors": "-3.200000000000"
+    },
+    {
+     "defaultProbability": "0.900000000000",
+     "lenderUnprotected": "-0.400000000000",
+     "lenderProtected": "3.200000000000",
+     "protectors": "-3.400000000000"
+    },
+    {
+     "defaultProbability": "0.950000000000",
+     "lenderUnprotected": "-0.450000000000",
+     "lenderProtected": "3.350000000000",
+     "protectors": "-3.600000000000"
+    },
+    {
+     "defaultProbability": "1.000000000000",
+     "lenderUnprotected": "-0.500000000000",
+     "lenderProtected": "3.500000000000",
+     "protectors": "-3.800000000000"
+    }
+   ]
+  },
+  {
+   "name": "no-providers",
+   "input": {
+    "principal": "100",
+    "debt": "105",
+    "assetDecimals": 0,
+    "collateralLovelace": "10000000",
+    "adaPrice": "1",
+    "tokenPrice": "0.1",
+    "haircut": "0.05",
+    "defaultProbability": "0.05",
+    "protectors": []
+   },
+   "point": {
+    "debtValue": "10.500000000000",
+    "unprotected": {
+     "recovered": "9.500000000000",
+     "shortfall": "1.000000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0.904761904762"
+    },
+    "protected": {
+     "recovered": "9.500000000000",
+     "shortfall": "1.000000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0.904761904762"
+    },
+    "protectors": [],
+    "lender": {
+     "performing": "0.500000000000",
+     "onDefaultUnprotected": "-0.500000000000",
+     "onDefaultProtected": "-0.500000000000",
+     "expectedUnprotected": "0.450000000000",
+     "expectedProtected": "0.450000000000"
+    },
+    "strategicDefaultPrice": "1.050000000000",
+    "overRecoveryPrice": "1.105263157895"
+   },
+   "recovery": [
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0E-12"
+    },
+    {
+     "adaPrice": "0.100000000000",
+     "unprotectedCoverage": "0.090476190476",
+     "protectedCoverage": "0.090476190476"
+    },
+    {
+     "adaPrice": "0.200000000000",
+     "unprotectedCoverage": "0.180952380952",
+     "protectedCoverage": "0.180952380952"
+    },
+    {
+     "adaPrice": "0.300000000000",
+     "unprotectedCoverage": "0.271428571429",
+     "protectedCoverage": "0.271428571429"
+    },
+    {
+     "adaPrice": "0.400000000000",
+     "unprotectedCoverage": "0.361904761905",
+     "protectedCoverage": "0.361904761905"
+    },
+    {
+     "adaPrice": "0.500000000000",
+     "unprotectedCoverage": "0.452380952381",
+     "protectedCoverage": "0.452380952381"
+    },
+    {
+     "adaPrice": "0.600000000000",
+     "unprotectedCoverage": "0.542857142857",
+     "protectedCoverage": "0.542857142857"
+    },
+    {
+     "adaPrice": "0.700000000000",
+     "unprotectedCoverage": "0.633333333333",
+     "protectedCoverage": "0.633333333333"
+    },
+    {
+     "adaPrice": "0.800000000000",
+     "unprotectedCoverage": "0.723809523810",
+     "protectedCoverage": "0.723809523810"
+    },
+    {
+     "adaPrice": "0.900000000000",
+     "unprotectedCoverage": "0.814285714286",
+     "protectedCoverage": "0.814285714286"
+    },
+    {
+     "adaPrice": "1.000000000000",
+     "unprotectedCoverage": "0.904761904762",
+     "protectedCoverage": "0.904761904762"
+    },
+    {
+     "adaPrice": "1.100000000000",
+     "unprotectedCoverage": "0.995238095238",
+     "protectedCoverage": "0.995238095238"
+    },
+    {
+     "adaPrice": "1.200000000000",
+     "unprotectedCoverage": "1.085714285714",
+     "protectedCoverage": "1.085714285714"
+    },
+    {
+     "adaPrice": "1.300000000000",
+     "unprotectedCoverage": "1.176190476190",
+     "protectedCoverage": "1.176190476190"
+    },
+    {
+     "adaPrice": "1.400000000000",
+     "unprotectedCoverage": "1.266666666667",
+     "protectedCoverage": "1.266666666667"
+    },
+    {
+     "adaPrice": "1.500000000000",
+     "unprotectedCoverage": "1.357142857143",
+     "protectedCoverage": "1.357142857143"
+    },
+    {
+     "adaPrice": "1.600000000000",
+     "unprotectedCoverage": "1.447619047619",
+     "protectedCoverage": "1.447619047619"
+    },
+    {
+     "adaPrice": "1.700000000000",
+     "unprotectedCoverage": "1.538095238095",
+     "protectedCoverage": "1.538095238095"
+    },
+    {
+     "adaPrice": "1.800000000000",
+     "unprotectedCoverage": "1.628571428571",
+     "protectedCoverage": "1.628571428571"
+    },
+    {
+     "adaPrice": "1.900000000000",
+     "unprotectedCoverage": "1.719047619048",
+     "protectedCoverage": "1.719047619048"
+    },
+    {
+     "adaPrice": "2.000000000000",
+     "unprotectedCoverage": "1.809523809524",
+     "protectedCoverage": "1.809523809524"
+    }
+   ],
+   "payoff": [
+    {
+     "defaultProbability": "0E-12",
+     "lenderUnprotected": "0.500000000000",
+     "lenderProtected": "0.500000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.050000000000",
+     "lenderUnprotected": "0.450000000000",
+     "lenderProtected": "0.450000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.100000000000",
+     "lenderUnprotected": "0.400000000000",
+     "lenderProtected": "0.400000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.150000000000",
+     "lenderUnprotected": "0.350000000000",
+     "lenderProtected": "0.350000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.200000000000",
+     "lenderUnprotected": "0.300000000000",
+     "lenderProtected": "0.300000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.250000000000",
+     "lenderUnprotected": "0.250000000000",
+     "lenderProtected": "0.250000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.300000000000",
+     "lenderUnprotected": "0.200000000000",
+     "lenderProtected": "0.200000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.350000000000",
+     "lenderUnprotected": "0.150000000000",
+     "lenderProtected": "0.150000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.400000000000",
+     "lenderUnprotected": "0.100000000000",
+     "lenderProtected": "0.100000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.450000000000",
+     "lenderUnprotected": "0.050000000000",
+     "lenderProtected": "0.050000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.500000000000",
+     "lenderUnprotected": "0E-12",
+     "lenderProtected": "0E-12",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.550000000000",
+     "lenderUnprotected": "-0.050000000000",
+     "lenderProtected": "-0.050000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.600000000000",
+     "lenderUnprotected": "-0.100000000000",
+     "lenderProtected": "-0.100000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.650000000000",
+     "lenderUnprotected": "-0.150000000000",
+     "lenderProtected": "-0.150000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.700000000000",
+     "lenderUnprotected": "-0.200000000000",
+     "lenderProtected": "-0.200000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.750000000000",
+     "lenderUnprotected": "-0.250000000000",
+     "lenderProtected": "-0.250000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.800000000000",
+     "lenderUnprotected": "-0.300000000000",
+     "lenderProtected": "-0.300000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.850000000000",
+     "lenderUnprotected": "-0.350000000000",
+     "lenderProtected": "-0.350000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.900000000000",
+     "lenderUnprotected": "-0.400000000000",
+     "lenderProtected": "-0.400000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.950000000000",
+     "lenderUnprotected": "-0.450000000000",
+     "lenderProtected": "-0.450000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "1.000000000000",
+     "lenderUnprotected": "-0.500000000000",
+     "lenderProtected": "-0.500000000000",
+     "protectors": "0E-12"
+    }
+   ]
+  },
+  {
+   "name": "three-providers-at-debt-limit",
+   "input": {
+    "principal": "100",
+    "debt": "105",
+    "assetDecimals": 0,
+    "collateralLovelace": "10000000",
+    "adaPrice": "1",
+    "tokenPrice": "0.1",
+    "haircut": "0.05",
+    "defaultProbability": "0.05",
+    "protectors": [
+     {
+      "remainingReserve": "35",
+      "premium": "2",
+      "costs": "0"
+     },
+     {
+      "remainingReserve": "35",
+      "premium": "1",
+      "costs": "0.01"
+     },
+     {
+      "remainingReserve": "35",
+      "premium": "3",
+      "costs": "0"
+     }
+    ]
+   },
+   "point": {
+    "debtValue": "10.500000000000",
+    "unprotected": {
+     "recovered": "9.500000000000",
+     "shortfall": "1.000000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0.904761904762"
+    },
+    "protected": {
+     "recovered": "20.000000000000",
+     "shortfall": "0E-12",
+     "overRecovery": "9.500000000000",
+     "coverage": "1.904761904762"
+    },
+    "protectors": [
+     {
+      "performing": "0.200000000000",
+      "onDefault": "-3.300000000000",
+      "expected": "0.025000000000",
+      "breakEvenDefaultProbability": "0.057142857143"
+     },
+     {
+      "performing": "0.090000000000",
+      "onDefault": "-3.410000000000",
+      "expected": "-0.085000000000",
+      "breakEvenDefaultProbability": "0.028571428571"
+     },
+     {
+      "performing": "0.300000000000",
+      "onDefault": "-3.200000000000",
+      "expected": "0.125000000000",
+      "breakEvenDefaultProbability": "0.085714285714"
+     }
+    ],
+    "lender": {
+     "performing": "0.500000000000",
+     "onDefaultUnprotected": "-0.500000000000",
+     "onDefaultProtected": "10.000000000000",
+     "expectedUnprotected": "0.450000000000",
+     "expectedProtected": "0.975000000000"
+    },
+    "strategicDefaultPrice": "1.050000000000",
+    "overRecoveryPrice": "0E-12"
+   },
+   "recovery": [
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "1.000000000000"
+    },
+    {
+     "adaPrice": "0.100000000000",
+     "unprotectedCoverage": "0.090476190476",
+     "protectedCoverage": "1.090476190476"
+    },
+    {
+     "adaPrice": "0.200000000000",
+     "unprotectedCoverage": "0.180952380952",
+     "protectedCoverage": "1.180952380952"
+    },
+    {
+     "adaPrice": "0.300000000000",
+     "unprotectedCoverage": "0.271428571429",
+     "protectedCoverage": "1.271428571429"
+    },
+    {
+     "adaPrice": "0.400000000000",
+     "unprotectedCoverage": "0.361904761905",
+     "protectedCoverage": "1.361904761905"
+    },
+    {
+     "adaPrice": "0.500000000000",
+     "unprotectedCoverage": "0.452380952381",
+     "protectedCoverage": "1.452380952381"
+    },
+    {
+     "adaPrice": "0.600000000000",
+     "unprotectedCoverage": "0.542857142857",
+     "protectedCoverage": "1.542857142857"
+    },
+    {
+     "adaPrice": "0.700000000000",
+     "unprotectedCoverage": "0.633333333333",
+     "protectedCoverage": "1.633333333333"
+    },
+    {
+     "adaPrice": "0.800000000000",
+     "unprotectedCoverage": "0.723809523810",
+     "protectedCoverage": "1.723809523810"
+    },
+    {
+     "adaPrice": "0.900000000000",
+     "unprotectedCoverage": "0.814285714286",
+     "protectedCoverage": "1.814285714286"
+    },
+    {
+     "adaPrice": "1.000000000000",
+     "unprotectedCoverage": "0.904761904762",
+     "protectedCoverage": "1.904761904762"
+    },
+    {
+     "adaPrice": "1.100000000000",
+     "unprotectedCoverage": "0.995238095238",
+     "protectedCoverage": "1.995238095238"
+    },
+    {
+     "adaPrice": "1.200000000000",
+     "unprotectedCoverage": "1.085714285714",
+     "protectedCoverage": "2.085714285714"
+    },
+    {
+     "adaPrice": "1.300000000000",
+     "unprotectedCoverage": "1.176190476190",
+     "protectedCoverage": "2.176190476190"
+    },
+    {
+     "adaPrice": "1.400000000000",
+     "unprotectedCoverage": "1.266666666667",
+     "protectedCoverage": "2.266666666667"
+    },
+    {
+     "adaPrice": "1.500000000000",
+     "unprotectedCoverage": "1.357142857143",
+     "protectedCoverage": "2.357142857143"
+    },
+    {
+     "adaPrice": "1.600000000000",
+     "unprotectedCoverage": "1.447619047619",
+     "protectedCoverage": "2.447619047619"
+    },
+    {
+     "adaPrice": "1.700000000000",
+     "unprotectedCoverage": "1.538095238095",
+     "protectedCoverage": "2.538095238095"
+    },
+    {
+     "adaPrice": "1.800000000000",
+     "unprotectedCoverage": "1.628571428571",
+     "protectedCoverage": "2.628571428571"
+    },
+    {
+     "adaPrice": "1.900000000000",
+     "unprotectedCoverage": "1.719047619048",
+     "protectedCoverage": "2.719047619048"
+    },
+    {
+     "adaPrice": "2.000000000000",
+     "unprotectedCoverage": "1.809523809524",
+     "protectedCoverage": "2.809523809524"
+    }
+   ],
+   "payoff": [
+    {
+     "defaultProbability": "0E-12",
+     "lenderUnprotected": "0.500000000000",
+     "lenderProtected": "0.500000000000",
+     "protectors": "0.590000000000"
+    },
+    {
+     "defaultProbability": "0.050000000000",
+     "lenderUnprotected": "0.450000000000",
+     "lenderProtected": "0.975000000000",
+     "protectors": "0.065000000000"
+    },
+    {
+     "defaultProbability": "0.100000000000",
+     "lenderUnprotected": "0.400000000000",
+     "lenderProtected": "1.450000000000",
+     "protectors": "-0.460000000000"
+    },
+    {
+     "defaultProbability": "0.150000000000",
+     "lenderUnprotected": "0.350000000000",
+     "lenderProtected": "1.925000000000",
+     "protectors": "-0.985000000000"
+    },
+    {
+     "defaultProbability": "0.200000000000",
+     "lenderUnprotected": "0.300000000000",
+     "lenderProtected": "2.400000000000",
+     "protectors": "-1.510000000000"
+    },
+    {
+     "defaultProbability": "0.250000000000",
+     "lenderUnprotected": "0.250000000000",
+     "lenderProtected": "2.875000000000",
+     "protectors": "-2.035000000000"
+    },
+    {
+     "defaultProbability": "0.300000000000",
+     "lenderUnprotected": "0.200000000000",
+     "lenderProtected": "3.350000000000",
+     "protectors": "-2.560000000000"
+    },
+    {
+     "defaultProbability": "0.350000000000",
+     "lenderUnprotected": "0.150000000000",
+     "lenderProtected": "3.825000000000",
+     "protectors": "-3.085000000000"
+    },
+    {
+     "defaultProbability": "0.400000000000",
+     "lenderUnprotected": "0.100000000000",
+     "lenderProtected": "4.300000000000",
+     "protectors": "-3.610000000000"
+    },
+    {
+     "defaultProbability": "0.450000000000",
+     "lenderUnprotected": "0.050000000000",
+     "lenderProtected": "4.775000000000",
+     "protectors": "-4.135000000000"
+    },
+    {
+     "defaultProbability": "0.500000000000",
+     "lenderUnprotected": "0E-12",
+     "lenderProtected": "5.250000000000",
+     "protectors": "-4.660000000000"
+    },
+    {
+     "defaultProbability": "0.550000000000",
+     "lenderUnprotected": "-0.050000000000",
+     "lenderProtected": "5.725000000000",
+     "protectors": "-5.185000000000"
+    },
+    {
+     "defaultProbability": "0.600000000000",
+     "lenderUnprotected": "-0.100000000000",
+     "lenderProtected": "6.200000000000",
+     "protectors": "-5.710000000000"
+    },
+    {
+     "defaultProbability": "0.650000000000",
+     "lenderUnprotected": "-0.150000000000",
+     "lenderProtected": "6.675000000000",
+     "protectors": "-6.235000000000"
+    },
+    {
+     "defaultProbability": "0.700000000000",
+     "lenderUnprotected": "-0.200000000000",
+     "lenderProtected": "7.150000000000",
+     "protectors": "-6.760000000000"
+    },
+    {
+     "defaultProbability": "0.750000000000",
+     "lenderUnprotected": "-0.250000000000",
+     "lenderProtected": "7.625000000000",
+     "protectors": "-7.285000000000"
+    },
+    {
+     "defaultProbability": "0.800000000000",
+     "lenderUnprotected": "-0.300000000000",
+     "lenderProtected": "8.100000000000",
+     "protectors": "-7.810000000000"
+    },
+    {
+     "defaultProbability": "0.850000000000",
+     "lenderUnprotected": "-0.350000000000",
+     "lenderProtected": "8.575000000000",
+     "protectors": "-8.335000000000"
+    },
+    {
+     "defaultProbability": "0.900000000000",
+     "lenderUnprotected": "-0.400000000000",
+     "lenderProtected": "9.050000000000",
+     "protectors": "-8.860000000000"
+    },
+    {
+     "defaultProbability": "0.950000000000",
+     "lenderUnprotected": "-0.450000000000",
+     "lenderProtected": "9.525000000000",
+     "protectors": "-9.385000000000"
+    },
+    {
+     "defaultProbability": "1.000000000000",
+     "lenderUnprotected": "-0.500000000000",
+     "lenderProtected": "10.000000000000",
+     "protectors": "-9.910000000000"
+    }
+   ]
+  },
+  {
+   "name": "zero-debt",
+   "input": {
+    "principal": "0",
+    "debt": "0",
+    "assetDecimals": 0,
+    "collateralLovelace": "10000000",
+    "adaPrice": "1",
+    "tokenPrice": "0.1",
+    "haircut": "0.05",
+    "defaultProbability": "0.05",
+    "protectors": []
+   },
+   "point": {
+    "debtValue": "0E-12",
+    "unprotected": {
+     "recovered": "9.500000000000",
+     "shortfall": "0E-12",
+     "overRecovery": "9.500000000000",
+     "coverage": null
+    },
+    "protected": {
+     "recovered": "9.500000000000",
+     "shortfall": "0E-12",
+     "overRecovery": "9.500000000000",
+     "coverage": null
+    },
+    "protectors": [],
+    "lender": {
+     "performing": "0E-12",
+     "onDefaultUnprotected": "9.500000000000",
+     "onDefaultProtected": "9.500000000000",
+     "expectedUnprotected": "0.475000000000",
+     "expectedProtected": "0.475000000000"
+    },
+    "strategicDefaultPrice": "0E-12",
+    "overRecoveryPrice": "0E-12"
+   },
+   "recovery": [
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "0.100000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "0.200000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "0.300000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "0.400000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "0.500000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "0.600000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "0.700000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "0.800000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "0.900000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "1.000000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "1.100000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "1.200000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "1.300000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "1.400000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "1.500000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "1.600000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "1.700000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "1.800000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "1.900000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    },
+    {
+     "adaPrice": "2.000000000000",
+     "unprotectedCoverage": null,
+     "protectedCoverage": null
+    }
+   ],
+   "payoff": [
+    {
+     "defaultProbability": "0E-12",
+     "lenderUnprotected": "0E-12",
+     "lenderProtected": "0E-12",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.050000000000",
+     "lenderUnprotected": "0.475000000000",
+     "lenderProtected": "0.475000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.100000000000",
+     "lenderUnprotected": "0.950000000000",
+     "lenderProtected": "0.950000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.150000000000",
+     "lenderUnprotected": "1.425000000000",
+     "lenderProtected": "1.425000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.200000000000",
+     "lenderUnprotected": "1.900000000000",
+     "lenderProtected": "1.900000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.250000000000",
+     "lenderUnprotected": "2.375000000000",
+     "lenderProtected": "2.375000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.300000000000",
+     "lenderUnprotected": "2.850000000000",
+     "lenderProtected": "2.850000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.350000000000",
+     "lenderUnprotected": "3.325000000000",
+     "lenderProtected": "3.325000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.400000000000",
+     "lenderUnprotected": "3.800000000000",
+     "lenderProtected": "3.800000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.450000000000",
+     "lenderUnprotected": "4.275000000000",
+     "lenderProtected": "4.275000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.500000000000",
+     "lenderUnprotected": "4.750000000000",
+     "lenderProtected": "4.750000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.550000000000",
+     "lenderUnprotected": "5.225000000000",
+     "lenderProtected": "5.225000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.600000000000",
+     "lenderUnprotected": "5.700000000000",
+     "lenderProtected": "5.700000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.650000000000",
+     "lenderUnprotected": "6.175000000000",
+     "lenderProtected": "6.175000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.700000000000",
+     "lenderUnprotected": "6.650000000000",
+     "lenderProtected": "6.650000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.750000000000",
+     "lenderUnprotected": "7.125000000000",
+     "lenderProtected": "7.125000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.800000000000",
+     "lenderUnprotected": "7.600000000000",
+     "lenderProtected": "7.600000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.850000000000",
+     "lenderUnprotected": "8.075000000000",
+     "lenderProtected": "8.075000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.900000000000",
+     "lenderUnprotected": "8.550000000000",
+     "lenderProtected": "8.550000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.950000000000",
+     "lenderUnprotected": "9.025000000000",
+     "lenderProtected": "9.025000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "1.000000000000",
+     "lenderUnprotected": "9.500000000000",
+     "lenderProtected": "9.500000000000",
+     "protectors": "0E-12"
+    }
+   ]
+  },
+  {
+   "name": "zero-ada-price",
+   "input": {
+    "principal": "100",
+    "debt": "105",
+    "assetDecimals": 0,
+    "collateralLovelace": "10000000",
+    "adaPrice": "0",
+    "tokenPrice": "0.1",
+    "haircut": "0.05",
+    "defaultProbability": "0.05",
+    "protectors": [
+     {
+      "remainingReserve": "40",
+      "premium": "2",
+      "costs": "0"
+     }
+    ]
+   },
+   "point": {
+    "debtValue": "10.500000000000",
+    "unprotected": {
+     "recovered": "0E-12",
+     "shortfall": "10.500000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0E-12"
+    },
+    "protected": {
+     "recovered": "4.000000000000",
+     "shortfall": "6.500000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0.380952380952"
+    },
+    "protectors": [
+     {
+      "performing": "0.200000000000",
+      "onDefault": "-3.800000000000",
+      "expected": "0E-12",
+      "breakEvenDefaultProbability": "0.050000000000"
+     }
+    ],
+    "lender": {
+     "performing": "0.500000000000",
+     "onDefaultUnprotected": "-10.000000000000",
+     "onDefaultProtected": "-6.000000000000",
+     "expectedUnprotected": "-0.025000000000",
+     "expectedProtected": "0.175000000000"
+    },
+    "strategicDefaultPrice": "1.050000000000",
+    "overRecoveryPrice": "0.684210526316"
+   },
+   "recovery": [
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    }
+   ],
+   "payoff": [
+    {
+     "defaultProbability": "0E-12",
+     "lenderUnprotected": "0.500000000000",
+     "lenderProtected": "0.500000000000",
+     "protectors": "0.200000000000"
+    },
+    {
+     "defaultProbability": "0.050000000000",
+     "lenderUnprotected": "-0.025000000000",
+     "lenderProtected": "0.175000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.100000000000",
+     "lenderUnprotected": "-0.550000000000",
+     "lenderProtected": "-0.150000000000",
+     "protectors": "-0.200000000000"
+    },
+    {
+     "defaultProbability": "0.150000000000",
+     "lenderUnprotected": "-1.075000000000",
+     "lenderProtected": "-0.475000000000",
+     "protectors": "-0.400000000000"
+    },
+    {
+     "defaultProbability": "0.200000000000",
+     "lenderUnprotected": "-1.600000000000",
+     "lenderProtected": "-0.800000000000",
+     "protectors": "-0.600000000000"
+    },
+    {
+     "defaultProbability": "0.250000000000",
+     "lenderUnprotected": "-2.125000000000",
+     "lenderProtected": "-1.125000000000",
+     "protectors": "-0.800000000000"
+    },
+    {
+     "defaultProbability": "0.300000000000",
+     "lenderUnprotected": "-2.650000000000",
+     "lenderProtected": "-1.450000000000",
+     "protectors": "-1.000000000000"
+    },
+    {
+     "defaultProbability": "0.350000000000",
+     "lenderUnprotected": "-3.175000000000",
+     "lenderProtected": "-1.775000000000",
+     "protectors": "-1.200000000000"
+    },
+    {
+     "defaultProbability": "0.400000000000",
+     "lenderUnprotected": "-3.700000000000",
+     "lenderProtected": "-2.100000000000",
+     "protectors": "-1.400000000000"
+    },
+    {
+     "defaultProbability": "0.450000000000",
+     "lenderUnprotected": "-4.225000000000",
+     "lenderProtected": "-2.425000000000",
+     "protectors": "-1.600000000000"
+    },
+    {
+     "defaultProbability": "0.500000000000",
+     "lenderUnprotected": "-4.750000000000",
+     "lenderProtected": "-2.750000000000",
+     "protectors": "-1.800000000000"
+    },
+    {
+     "defaultProbability": "0.550000000000",
+     "lenderUnprotected": "-5.275000000000",
+     "lenderProtected": "-3.075000000000",
+     "protectors": "-2.000000000000"
+    },
+    {
+     "defaultProbability": "0.600000000000",
+     "lenderUnprotected": "-5.800000000000",
+     "lenderProtected": "-3.400000000000",
+     "protectors": "-2.200000000000"
+    },
+    {
+     "defaultProbability": "0.650000000000",
+     "lenderUnprotected": "-6.325000000000",
+     "lenderProtected": "-3.725000000000",
+     "protectors": "-2.400000000000"
+    },
+    {
+     "defaultProbability": "0.700000000000",
+     "lenderUnprotected": "-6.850000000000",
+     "lenderProtected": "-4.050000000000",
+     "protectors": "-2.600000000000"
+    },
+    {
+     "defaultProbability": "0.750000000000",
+     "lenderUnprotected": "-7.375000000000",
+     "lenderProtected": "-4.375000000000",
+     "protectors": "-2.800000000000"
+    },
+    {
+     "defaultProbability": "0.800000000000",
+     "lenderUnprotected": "-7.900000000000",
+     "lenderProtected": "-4.700000000000",
+     "protectors": "-3.000000000000"
+    },
+    {
+     "defaultProbability": "0.850000000000",
+     "lenderUnprotected": "-8.425000000000",
+     "lenderProtected": "-5.025000000000",
+     "protectors": "-3.200000000000"
+    },
+    {
+     "defaultProbability": "0.900000000000",
+     "lenderUnprotected": "-8.950000000000",
+     "lenderProtected": "-5.350000000000",
+     "protectors": "-3.400000000000"
+    },
+    {
+     "defaultProbability": "0.950000000000",
+     "lenderUnprotected": "-9.475000000000",
+     "lenderProtected": "-5.675000000000",
+     "protectors": "-3.600000000000"
+    },
+    {
+     "defaultProbability": "1.000000000000",
+     "lenderUnprotected": "-10.000000000000",
+     "lenderProtected": "-6.000000000000",
+     "protectors": "-3.800000000000"
+    }
+   ]
+  },
+  {
+   "name": "high-ada-price",
+   "input": {
+    "principal": "100",
+    "debt": "105",
+    "assetDecimals": 0,
+    "collateralLovelace": "10000000",
+    "adaPrice": "1000",
+    "tokenPrice": "0.1",
+    "haircut": "0.05",
+    "defaultProbability": "0.05",
+    "protectors": [
+     {
+      "remainingReserve": "40",
+      "premium": "2",
+      "costs": "0"
+     }
+    ]
+   },
+   "point": {
+    "debtValue": "10.500000000000",
+    "unprotected": {
+     "recovered": "9500.000000000000",
+     "shortfall": "0E-12",
+     "overRecovery": "9489.500000000000",
+     "coverage": "904.761904761905"
+    },
+    "protected": {
+     "recovered": "9504.000000000000",
+     "shortfall": "0E-12",
+     "overRecovery": "9493.500000000000",
+     "coverage": "905.142857142857"
+    },
+    "protectors": [
+     {
+      "performing": "0.200000000000",
+      "onDefault": "-3.800000000000",
+      "expected": "0E-12",
+      "breakEvenDefaultProbability": "0.050000000000"
+     }
+    ],
+    "lender": {
+     "performing": "0.500000000000",
+     "onDefaultUnprotected": "9490.000000000000",
+     "onDefaultProtected": "9494.000000000000",
+     "expectedUnprotected": "474.975000000000",
+     "expectedProtected": "475.175000000000"
+    },
+    "strategicDefaultPrice": "1.050000000000",
+    "overRecoveryPrice": "0.684210526316"
+   },
+   "recovery": [
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "100.000000000000",
+     "unprotectedCoverage": "90.476190476190",
+     "protectedCoverage": "90.857142857143"
+    },
+    {
+     "adaPrice": "200.000000000000",
+     "unprotectedCoverage": "180.952380952381",
+     "protectedCoverage": "181.333333333333"
+    },
+    {
+     "adaPrice": "300.000000000000",
+     "unprotectedCoverage": "271.428571428571",
+     "protectedCoverage": "271.809523809524"
+    },
+    {
+     "adaPrice": "400.000000000000",
+     "unprotectedCoverage": "361.904761904762",
+     "protectedCoverage": "362.285714285714"
+    },
+    {
+     "adaPrice": "500.000000000000",
+     "unprotectedCoverage": "452.380952380952",
+     "protectedCoverage": "452.761904761905"
+    },
+    {
+     "adaPrice": "600.000000000000",
+     "unprotectedCoverage": "542.857142857143",
+     "protectedCoverage": "543.238095238095"
+    },
+    {
+     "adaPrice": "700.000000000000",
+     "unprotectedCoverage": "633.333333333333",
+     "protectedCoverage": "633.714285714286"
+    },
+    {
+     "adaPrice": "800.000000000000",
+     "unprotectedCoverage": "723.809523809524",
+     "protectedCoverage": "724.190476190476"
+    },
+    {
+     "adaPrice": "900.000000000000",
+     "unprotectedCoverage": "814.285714285714",
+     "protectedCoverage": "814.666666666667"
+    },
+    {
+     "adaPrice": "1000.000000000000",
+     "unprotectedCoverage": "904.761904761905",
+     "protectedCoverage": "905.142857142857"
+    },
+    {
+     "adaPrice": "1100.000000000000",
+     "unprotectedCoverage": "995.238095238095",
+     "protectedCoverage": "995.619047619048"
+    },
+    {
+     "adaPrice": "1200.000000000000",
+     "unprotectedCoverage": "1085.714285714286",
+     "protectedCoverage": "1086.095238095238"
+    },
+    {
+     "adaPrice": "1300.000000000000",
+     "unprotectedCoverage": "1176.190476190476",
+     "protectedCoverage": "1176.571428571429"
+    },
+    {
+     "adaPrice": "1400.000000000000",
+     "unprotectedCoverage": "1266.666666666667",
+     "protectedCoverage": "1267.047619047619"
+    },
+    {
+     "adaPrice": "1500.000000000000",
+     "unprotectedCoverage": "1357.142857142857",
+     "protectedCoverage": "1357.523809523810"
+    },
+    {
+     "adaPrice": "1600.000000000000",
+     "unprotectedCoverage": "1447.619047619048",
+     "protectedCoverage": "1448.000000000000"
+    },
+    {
+     "adaPrice": "1700.000000000000",
+     "unprotectedCoverage": "1538.095238095238",
+     "protectedCoverage": "1538.476190476190"
+    },
+    {
+     "adaPrice": "1800.000000000000",
+     "unprotectedCoverage": "1628.571428571429",
+     "protectedCoverage": "1628.952380952381"
+    },
+    {
+     "adaPrice": "1900.000000000000",
+     "unprotectedCoverage": "1719.047619047619",
+     "protectedCoverage": "1719.428571428571"
+    },
+    {
+     "adaPrice": "2000.000000000000",
+     "unprotectedCoverage": "1809.523809523810",
+     "protectedCoverage": "1809.904761904762"
+    }
+   ],
+   "payoff": [
+    {
+     "defaultProbability": "0E-12",
+     "lenderUnprotected": "0.500000000000",
+     "lenderProtected": "0.500000000000",
+     "protectors": "0.200000000000"
+    },
+    {
+     "defaultProbability": "0.050000000000",
+     "lenderUnprotected": "474.975000000000",
+     "lenderProtected": "475.175000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.100000000000",
+     "lenderUnprotected": "949.450000000000",
+     "lenderProtected": "949.850000000000",
+     "protectors": "-0.200000000000"
+    },
+    {
+     "defaultProbability": "0.150000000000",
+     "lenderUnprotected": "1423.925000000000",
+     "lenderProtected": "1424.525000000000",
+     "protectors": "-0.400000000000"
+    },
+    {
+     "defaultProbability": "0.200000000000",
+     "lenderUnprotected": "1898.400000000000",
+     "lenderProtected": "1899.200000000000",
+     "protectors": "-0.600000000000"
+    },
+    {
+     "defaultProbability": "0.250000000000",
+     "lenderUnprotected": "2372.875000000000",
+     "lenderProtected": "2373.875000000000",
+     "protectors": "-0.800000000000"
+    },
+    {
+     "defaultProbability": "0.300000000000",
+     "lenderUnprotected": "2847.350000000000",
+     "lenderProtected": "2848.550000000000",
+     "protectors": "-1.000000000000"
+    },
+    {
+     "defaultProbability": "0.350000000000",
+     "lenderUnprotected": "3321.825000000000",
+     "lenderProtected": "3323.225000000000",
+     "protectors": "-1.200000000000"
+    },
+    {
+     "defaultProbability": "0.400000000000",
+     "lenderUnprotected": "3796.300000000000",
+     "lenderProtected": "3797.900000000000",
+     "protectors": "-1.400000000000"
+    },
+    {
+     "defaultProbability": "0.450000000000",
+     "lenderUnprotected": "4270.775000000000",
+     "lenderProtected": "4272.575000000000",
+     "protectors": "-1.600000000000"
+    },
+    {
+     "defaultProbability": "0.500000000000",
+     "lenderUnprotected": "4745.250000000000",
+     "lenderProtected": "4747.250000000000",
+     "protectors": "-1.800000000000"
+    },
+    {
+     "defaultProbability": "0.550000000000",
+     "lenderUnprotected": "5219.725000000000",
+     "lenderProtected": "5221.925000000000",
+     "protectors": "-2.000000000000"
+    },
+    {
+     "defaultProbability": "0.600000000000",
+     "lenderUnprotected": "5694.200000000000",
+     "lenderProtected": "5696.600000000000",
+     "protectors": "-2.200000000000"
+    },
+    {
+     "defaultProbability": "0.650000000000",
+     "lenderUnprotected": "6168.675000000000",
+     "lenderProtected": "6171.275000000000",
+     "protectors": "-2.400000000000"
+    },
+    {
+     "defaultProbability": "0.700000000000",
+     "lenderUnprotected": "6643.150000000000",
+     "lenderProtected": "6645.950000000000",
+     "protectors": "-2.600000000000"
+    },
+    {
+     "defaultProbability": "0.750000000000",
+     "lenderUnprotected": "7117.625000000000",
+     "lenderProtected": "7120.625000000000",
+     "protectors": "-2.800000000000"
+    },
+    {
+     "defaultProbability": "0.800000000000",
+     "lenderUnprotected": "7592.100000000000",
+     "lenderProtected": "7595.300000000000",
+     "protectors": "-3.000000000000"
+    },
+    {
+     "defaultProbability": "0.850000000000",
+     "lenderUnprotected": "8066.575000000000",
+     "lenderProtected": "8069.975000000000",
+     "protectors": "-3.200000000000"
+    },
+    {
+     "defaultProbability": "0.900000000000",
+     "lenderUnprotected": "8541.050000000000",
+     "lenderProtected": "8544.650000000000",
+     "protectors": "-3.400000000000"
+    },
+    {
+     "defaultProbability": "0.950000000000",
+     "lenderUnprotected": "9015.525000000000",
+     "lenderProtected": "9019.325000000000",
+     "protectors": "-3.600000000000"
+    },
+    {
+     "defaultProbability": "1.000000000000",
+     "lenderUnprotected": "9490.000000000000",
+     "lenderProtected": "9494.000000000000",
+     "protectors": "-3.800000000000"
+    }
+   ]
+  },
+  {
+   "name": "full-haircut",
+   "input": {
+    "principal": "100",
+    "debt": "105",
+    "assetDecimals": 0,
+    "collateralLovelace": "10000000",
+    "adaPrice": "1",
+    "tokenPrice": "0.1",
+    "haircut": "1",
+    "defaultProbability": "0.05",
+    "protectors": [
+     {
+      "remainingReserve": "40",
+      "premium": "2",
+      "costs": "0"
+     }
+    ]
+   },
+   "point": {
+    "debtValue": "10.500000000000",
+    "unprotected": {
+     "recovered": "0E-12",
+     "shortfall": "10.500000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0E-12"
+    },
+    "protected": {
+     "recovered": "4.000000000000",
+     "shortfall": "6.500000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0.380952380952"
+    },
+    "protectors": [
+     {
+      "performing": "0.200000000000",
+      "onDefault": "-3.800000000000",
+      "expected": "0E-12",
+      "breakEvenDefaultProbability": "0.050000000000"
+     }
+    ],
+    "lender": {
+     "performing": "0.500000000000",
+     "onDefaultUnprotected": "-10.000000000000",
+     "onDefaultProtected": "-6.000000000000",
+     "expectedUnprotected": "-0.025000000000",
+     "expectedProtected": "0.175000000000"
+    },
+    "strategicDefaultPrice": "1.050000000000",
+    "overRecoveryPrice": null
+   },
+   "recovery": [
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.100000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.200000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.300000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.400000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.500000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.600000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.700000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.800000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.900000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.000000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.100000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.200000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.300000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.400000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.500000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.600000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.700000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.800000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.900000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "2.000000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    }
+   ],
+   "payoff": [
+    {
+     "defaultProbability": "0E-12",
+     "lenderUnprotected": "0.500000000000",
+     "lenderProtected": "0.500000000000",
+     "protectors": "0.200000000000"
+    },
+    {
+     "defaultProbability": "0.050000000000",
+     "lenderUnprotected": "-0.025000000000",
+     "lenderProtected": "0.175000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.100000000000",
+     "lenderUnprotected": "-0.550000000000",
+     "lenderProtected": "-0.150000000000",
+     "protectors": "-0.200000000000"
+    },
+    {
+     "defaultProbability": "0.150000000000",
+     "lenderUnprotected": "-1.075000000000",
+     "lenderProtected": "-0.475000000000",
+     "protectors": "-0.400000000000"
+    },
+    {
+     "defaultProbability": "0.200000000000",
+     "lenderUnprotected": "-1.600000000000",
+     "lenderProtected": "-0.800000000000",
+     "protectors": "-0.600000000000"
+    },
+    {
+     "defaultProbability": "0.250000000000",
+     "lenderUnprotected": "-2.125000000000",
+     "lenderProtected": "-1.125000000000",
+     "protectors": "-0.800000000000"
+    },
+    {
+     "defaultProbability": "0.300000000000",
+     "lenderUnprotected": "-2.650000000000",
+     "lenderProtected": "-1.450000000000",
+     "protectors": "-1.000000000000"
+    },
+    {
+     "defaultProbability": "0.350000000000",
+     "lenderUnprotected": "-3.175000000000",
+     "lenderProtected": "-1.775000000000",
+     "protectors": "-1.200000000000"
+    },
+    {
+     "defaultProbability": "0.400000000000",
+     "lenderUnprotected": "-3.700000000000",
+     "lenderProtected": "-2.100000000000",
+     "protectors": "-1.400000000000"
+    },
+    {
+     "defaultProbability": "0.450000000000",
+     "lenderUnprotected": "-4.225000000000",
+     "lenderProtected": "-2.425000000000",
+     "protectors": "-1.600000000000"
+    },
+    {
+     "defaultProbability": "0.500000000000",
+     "lenderUnprotected": "-4.750000000000",
+     "lenderProtected": "-2.750000000000",
+     "protectors": "-1.800000000000"
+    },
+    {
+     "defaultProbability": "0.550000000000",
+     "lenderUnprotected": "-5.275000000000",
+     "lenderProtected": "-3.075000000000",
+     "protectors": "-2.000000000000"
+    },
+    {
+     "defaultProbability": "0.600000000000",
+     "lenderUnprotected": "-5.800000000000",
+     "lenderProtected": "-3.400000000000",
+     "protectors": "-2.200000000000"
+    },
+    {
+     "defaultProbability": "0.650000000000",
+     "lenderUnprotected": "-6.325000000000",
+     "lenderProtected": "-3.725000000000",
+     "protectors": "-2.400000000000"
+    },
+    {
+     "defaultProbability": "0.700000000000",
+     "lenderUnprotected": "-6.850000000000",
+     "lenderProtected": "-4.050000000000",
+     "protectors": "-2.600000000000"
+    },
+    {
+     "defaultProbability": "0.750000000000",
+     "lenderUnprotected": "-7.375000000000",
+     "lenderProtected": "-4.375000000000",
+     "protectors": "-2.800000000000"
+    },
+    {
+     "defaultProbability": "0.800000000000",
+     "lenderUnprotected": "-7.900000000000",
+     "lenderProtected": "-4.700000000000",
+     "protectors": "-3.000000000000"
+    },
+    {
+     "defaultProbability": "0.850000000000",
+     "lenderUnprotected": "-8.425000000000",
+     "lenderProtected": "-5.025000000000",
+     "protectors": "-3.200000000000"
+    },
+    {
+     "defaultProbability": "0.900000000000",
+     "lenderUnprotected": "-8.950000000000",
+     "lenderProtected": "-5.350000000000",
+     "protectors": "-3.400000000000"
+    },
+    {
+     "defaultProbability": "0.950000000000",
+     "lenderUnprotected": "-9.475000000000",
+     "lenderProtected": "-5.675000000000",
+     "protectors": "-3.600000000000"
+    },
+    {
+     "defaultProbability": "1.000000000000",
+     "lenderUnprotected": "-10.000000000000",
+     "lenderProtected": "-6.000000000000",
+     "protectors": "-3.800000000000"
+    }
+   ]
+  },
+  {
+   "name": "no-collateral",
+   "input": {
+    "principal": "100",
+    "debt": "105",
+    "assetDecimals": 0,
+    "collateralLovelace": "0",
+    "adaPrice": "1",
+    "tokenPrice": "0.1",
+    "haircut": "0.05",
+    "defaultProbability": "0.05",
+    "protectors": [
+     {
+      "remainingReserve": "40",
+      "premium": "2",
+      "costs": "0"
+     }
+    ]
+   },
+   "point": {
+    "debtValue": "10.500000000000",
+    "unprotected": {
+     "recovered": "0E-12",
+     "shortfall": "10.500000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0E-12"
+    },
+    "protected": {
+     "recovered": "4.000000000000",
+     "shortfall": "6.500000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0.380952380952"
+    },
+    "protectors": [
+     {
+      "performing": "0.200000000000",
+      "onDefault": "-3.800000000000",
+      "expected": "0E-12",
+      "breakEvenDefaultProbability": "0.050000000000"
+     }
+    ],
+    "lender": {
+     "performing": "0.500000000000",
+     "onDefaultUnprotected": "-10.000000000000",
+     "onDefaultProtected": "-6.000000000000",
+     "expectedUnprotected": "-0.025000000000",
+     "expectedProtected": "0.175000000000"
+    },
+    "strategicDefaultPrice": null,
+    "overRecoveryPrice": null
+   },
+   "recovery": [
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.100000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.200000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.300000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.400000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.500000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.600000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.700000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.800000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.900000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.000000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.100000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.200000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.300000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.400000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.500000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.600000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.700000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.800000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "1.900000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "2.000000000000",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    }
+   ],
+   "payoff": [
+    {
+     "defaultProbability": "0E-12",
+     "lenderUnprotected": "0.500000000000",
+     "lenderProtected": "0.500000000000",
+     "protectors": "0.200000000000"
+    },
+    {
+     "defaultProbability": "0.050000000000",
+     "lenderUnprotected": "-0.025000000000",
+     "lenderProtected": "0.175000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.100000000000",
+     "lenderUnprotected": "-0.550000000000",
+     "lenderProtected": "-0.150000000000",
+     "protectors": "-0.200000000000"
+    },
+    {
+     "defaultProbability": "0.150000000000",
+     "lenderUnprotected": "-1.075000000000",
+     "lenderProtected": "-0.475000000000",
+     "protectors": "-0.400000000000"
+    },
+    {
+     "defaultProbability": "0.200000000000",
+     "lenderUnprotected": "-1.600000000000",
+     "lenderProtected": "-0.800000000000",
+     "protectors": "-0.600000000000"
+    },
+    {
+     "defaultProbability": "0.250000000000",
+     "lenderUnprotected": "-2.125000000000",
+     "lenderProtected": "-1.125000000000",
+     "protectors": "-0.800000000000"
+    },
+    {
+     "defaultProbability": "0.300000000000",
+     "lenderUnprotected": "-2.650000000000",
+     "lenderProtected": "-1.450000000000",
+     "protectors": "-1.000000000000"
+    },
+    {
+     "defaultProbability": "0.350000000000",
+     "lenderUnprotected": "-3.175000000000",
+     "lenderProtected": "-1.775000000000",
+     "protectors": "-1.200000000000"
+    },
+    {
+     "defaultProbability": "0.400000000000",
+     "lenderUnprotected": "-3.700000000000",
+     "lenderProtected": "-2.100000000000",
+     "protectors": "-1.400000000000"
+    },
+    {
+     "defaultProbability": "0.450000000000",
+     "lenderUnprotected": "-4.225000000000",
+     "lenderProtected": "-2.425000000000",
+     "protectors": "-1.600000000000"
+    },
+    {
+     "defaultProbability": "0.500000000000",
+     "lenderUnprotected": "-4.750000000000",
+     "lenderProtected": "-2.750000000000",
+     "protectors": "-1.800000000000"
+    },
+    {
+     "defaultProbability": "0.550000000000",
+     "lenderUnprotected": "-5.275000000000",
+     "lenderProtected": "-3.075000000000",
+     "protectors": "-2.000000000000"
+    },
+    {
+     "defaultProbability": "0.600000000000",
+     "lenderUnprotected": "-5.800000000000",
+     "lenderProtected": "-3.400000000000",
+     "protectors": "-2.200000000000"
+    },
+    {
+     "defaultProbability": "0.650000000000",
+     "lenderUnprotected": "-6.325000000000",
+     "lenderProtected": "-3.725000000000",
+     "protectors": "-2.400000000000"
+    },
+    {
+     "defaultProbability": "0.700000000000",
+     "lenderUnprotected": "-6.850000000000",
+     "lenderProtected": "-4.050000000000",
+     "protectors": "-2.600000000000"
+    },
+    {
+     "defaultProbability": "0.750000000000",
+     "lenderUnprotected": "-7.375000000000",
+     "lenderProtected": "-4.375000000000",
+     "protectors": "-2.800000000000"
+    },
+    {
+     "defaultProbability": "0.800000000000",
+     "lenderUnprotected": "-7.900000000000",
+     "lenderProtected": "-4.700000000000",
+     "protectors": "-3.000000000000"
+    },
+    {
+     "defaultProbability": "0.850000000000",
+     "lenderUnprotected": "-8.425000000000",
+     "lenderProtected": "-5.025000000000",
+     "protectors": "-3.200000000000"
+    },
+    {
+     "defaultProbability": "0.900000000000",
+     "lenderUnprotected": "-8.950000000000",
+     "lenderProtected": "-5.350000000000",
+     "protectors": "-3.400000000000"
+    },
+    {
+     "defaultProbability": "0.950000000000",
+     "lenderUnprotected": "-9.475000000000",
+     "lenderProtected": "-5.675000000000",
+     "protectors": "-3.600000000000"
+    },
+    {
+     "defaultProbability": "1.000000000000",
+     "lenderUnprotected": "-10.000000000000",
+     "lenderProtected": "-6.000000000000",
+     "protectors": "-3.800000000000"
+    }
+   ]
+  },
+  {
+   "name": "certain-default",
+   "input": {
+    "principal": "100",
+    "debt": "105",
+    "assetDecimals": 0,
+    "collateralLovelace": "10000000",
+    "adaPrice": "1",
+    "tokenPrice": "0.1",
+    "haircut": "0.05",
+    "defaultProbability": "1",
+    "protectors": [
+     {
+      "remainingReserve": "40",
+      "premium": "2",
+      "costs": "0"
+     }
+    ]
+   },
+   "point": {
+    "debtValue": "10.500000000000",
+    "unprotected": {
+     "recovered": "9.500000000000",
+     "shortfall": "1.000000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0.904761904762"
+    },
+    "protected": {
+     "recovered": "13.500000000000",
+     "shortfall": "0E-12",
+     "overRecovery": "3.000000000000",
+     "coverage": "1.285714285714"
+    },
+    "protectors": [
+     {
+      "performing": "0.200000000000",
+      "onDefault": "-3.800000000000",
+      "expected": "-3.800000000000",
+      "breakEvenDefaultProbability": "0.050000000000"
+     }
+    ],
+    "lender": {
+     "performing": "0.500000000000",
+     "onDefaultUnprotected": "-0.500000000000",
+     "onDefaultProtected": "3.500000000000",
+     "expectedUnprotected": "-0.500000000000",
+     "expectedProtected": "3.500000000000"
+    },
+    "strategicDefaultPrice": "1.050000000000",
+    "overRecoveryPrice": "0.684210526316"
+   },
+   "recovery": [
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.100000000000",
+     "unprotectedCoverage": "0.090476190476",
+     "protectedCoverage": "0.471428571429"
+    },
+    {
+     "adaPrice": "0.200000000000",
+     "unprotectedCoverage": "0.180952380952",
+     "protectedCoverage": "0.561904761905"
+    },
+    {
+     "adaPrice": "0.300000000000",
+     "unprotectedCoverage": "0.271428571429",
+     "protectedCoverage": "0.652380952381"
+    },
+    {
+     "adaPrice": "0.400000000000",
+     "unprotectedCoverage": "0.361904761905",
+     "protectedCoverage": "0.742857142857"
+    },
+    {
+     "adaPrice": "0.500000000000",
+     "unprotectedCoverage": "0.452380952381",
+     "protectedCoverage": "0.833333333333"
+    },
+    {
+     "adaPrice": "0.600000000000",
+     "unprotectedCoverage": "0.542857142857",
+     "protectedCoverage": "0.923809523810"
+    },
+    {
+     "adaPrice": "0.700000000000",
+     "unprotectedCoverage": "0.633333333333",
+     "protectedCoverage": "1.014285714286"
+    },
+    {
+     "adaPrice": "0.800000000000",
+     "unprotectedCoverage": "0.723809523810",
+     "protectedCoverage": "1.104761904762"
+    },
+    {
+     "adaPrice": "0.900000000000",
+     "unprotectedCoverage": "0.814285714286",
+     "protectedCoverage": "1.195238095238"
+    },
+    {
+     "adaPrice": "1.000000000000",
+     "unprotectedCoverage": "0.904761904762",
+     "protectedCoverage": "1.285714285714"
+    },
+    {
+     "adaPrice": "1.100000000000",
+     "unprotectedCoverage": "0.995238095238",
+     "protectedCoverage": "1.376190476190"
+    },
+    {
+     "adaPrice": "1.200000000000",
+     "unprotectedCoverage": "1.085714285714",
+     "protectedCoverage": "1.466666666667"
+    },
+    {
+     "adaPrice": "1.300000000000",
+     "unprotectedCoverage": "1.176190476190",
+     "protectedCoverage": "1.557142857143"
+    },
+    {
+     "adaPrice": "1.400000000000",
+     "unprotectedCoverage": "1.266666666667",
+     "protectedCoverage": "1.647619047619"
+    },
+    {
+     "adaPrice": "1.500000000000",
+     "unprotectedCoverage": "1.357142857143",
+     "protectedCoverage": "1.738095238095"
+    },
+    {
+     "adaPrice": "1.600000000000",
+     "unprotectedCoverage": "1.447619047619",
+     "protectedCoverage": "1.828571428571"
+    },
+    {
+     "adaPrice": "1.700000000000",
+     "unprotectedCoverage": "1.538095238095",
+     "protectedCoverage": "1.919047619048"
+    },
+    {
+     "adaPrice": "1.800000000000",
+     "unprotectedCoverage": "1.628571428571",
+     "protectedCoverage": "2.009523809524"
+    },
+    {
+     "adaPrice": "1.900000000000",
+     "unprotectedCoverage": "1.719047619048",
+     "protectedCoverage": "2.100000000000"
+    },
+    {
+     "adaPrice": "2.000000000000",
+     "unprotectedCoverage": "1.809523809524",
+     "protectedCoverage": "2.190476190476"
+    }
+   ],
+   "payoff": [
+    {
+     "defaultProbability": "0E-12",
+     "lenderUnprotected": "0.500000000000",
+     "lenderProtected": "0.500000000000",
+     "protectors": "0.200000000000"
+    },
+    {
+     "defaultProbability": "0.050000000000",
+     "lenderUnprotected": "0.450000000000",
+     "lenderProtected": "0.650000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.100000000000",
+     "lenderUnprotected": "0.400000000000",
+     "lenderProtected": "0.800000000000",
+     "protectors": "-0.200000000000"
+    },
+    {
+     "defaultProbability": "0.150000000000",
+     "lenderUnprotected": "0.350000000000",
+     "lenderProtected": "0.950000000000",
+     "protectors": "-0.400000000000"
+    },
+    {
+     "defaultProbability": "0.200000000000",
+     "lenderUnprotected": "0.300000000000",
+     "lenderProtected": "1.100000000000",
+     "protectors": "-0.600000000000"
+    },
+    {
+     "defaultProbability": "0.250000000000",
+     "lenderUnprotected": "0.250000000000",
+     "lenderProtected": "1.250000000000",
+     "protectors": "-0.800000000000"
+    },
+    {
+     "defaultProbability": "0.300000000000",
+     "lenderUnprotected": "0.200000000000",
+     "lenderProtected": "1.400000000000",
+     "protectors": "-1.000000000000"
+    },
+    {
+     "defaultProbability": "0.350000000000",
+     "lenderUnprotected": "0.150000000000",
+     "lenderProtected": "1.550000000000",
+     "protectors": "-1.200000000000"
+    },
+    {
+     "defaultProbability": "0.400000000000",
+     "lenderUnprotected": "0.100000000000",
+     "lenderProtected": "1.700000000000",
+     "protectors": "-1.400000000000"
+    },
+    {
+     "defaultProbability": "0.450000000000",
+     "lenderUnprotected": "0.050000000000",
+     "lenderProtected": "1.850000000000",
+     "protectors": "-1.600000000000"
+    },
+    {
+     "defaultProbability": "0.500000000000",
+     "lenderUnprotected": "0E-12",
+     "lenderProtected": "2.000000000000",
+     "protectors": "-1.800000000000"
+    },
+    {
+     "defaultProbability": "0.550000000000",
+     "lenderUnprotected": "-0.050000000000",
+     "lenderProtected": "2.150000000000",
+     "protectors": "-2.000000000000"
+    },
+    {
+     "defaultProbability": "0.600000000000",
+     "lenderUnprotected": "-0.100000000000",
+     "lenderProtected": "2.300000000000",
+     "protectors": "-2.200000000000"
+    },
+    {
+     "defaultProbability": "0.650000000000",
+     "lenderUnprotected": "-0.150000000000",
+     "lenderProtected": "2.450000000000",
+     "protectors": "-2.400000000000"
+    },
+    {
+     "defaultProbability": "0.700000000000",
+     "lenderUnprotected": "-0.200000000000",
+     "lenderProtected": "2.600000000000",
+     "protectors": "-2.600000000000"
+    },
+    {
+     "defaultProbability": "0.750000000000",
+     "lenderUnprotected": "-0.250000000000",
+     "lenderProtected": "2.750000000000",
+     "protectors": "-2.800000000000"
+    },
+    {
+     "defaultProbability": "0.800000000000",
+     "lenderUnprotected": "-0.300000000000",
+     "lenderProtected": "2.900000000000",
+     "protectors": "-3.000000000000"
+    },
+    {
+     "defaultProbability": "0.850000000000",
+     "lenderUnprotected": "-0.350000000000",
+     "lenderProtected": "3.050000000000",
+     "protectors": "-3.200000000000"
+    },
+    {
+     "defaultProbability": "0.900000000000",
+     "lenderUnprotected": "-0.400000000000",
+     "lenderProtected": "3.200000000000",
+     "protectors": "-3.400000000000"
+    },
+    {
+     "defaultProbability": "0.950000000000",
+     "lenderUnprotected": "-0.450000000000",
+     "lenderProtected": "3.350000000000",
+     "protectors": "-3.600000000000"
+    },
+    {
+     "defaultProbability": "1.000000000000",
+     "lenderUnprotected": "-0.500000000000",
+     "lenderProtected": "3.500000000000",
+     "protectors": "-3.800000000000"
+    }
+   ]
+  },
+  {
+   "name": "never-default",
+   "input": {
+    "principal": "100",
+    "debt": "105",
+    "assetDecimals": 0,
+    "collateralLovelace": "10000000",
+    "adaPrice": "1",
+    "tokenPrice": "0.1",
+    "haircut": "0.05",
+    "defaultProbability": "0",
+    "protectors": [
+     {
+      "remainingReserve": "40",
+      "premium": "2",
+      "costs": "0"
+     }
+    ]
+   },
+   "point": {
+    "debtValue": "10.500000000000",
+    "unprotected": {
+     "recovered": "9.500000000000",
+     "shortfall": "1.000000000000",
+     "overRecovery": "0E-12",
+     "coverage": "0.904761904762"
+    },
+    "protected": {
+     "recovered": "13.500000000000",
+     "shortfall": "0E-12",
+     "overRecovery": "3.000000000000",
+     "coverage": "1.285714285714"
+    },
+    "protectors": [
+     {
+      "performing": "0.200000000000",
+      "onDefault": "-3.800000000000",
+      "expected": "0.200000000000",
+      "breakEvenDefaultProbability": "0.050000000000"
+     }
+    ],
+    "lender": {
+     "performing": "0.500000000000",
+     "onDefaultUnprotected": "-0.500000000000",
+     "onDefaultProtected": "3.500000000000",
+     "expectedUnprotected": "0.500000000000",
+     "expectedProtected": "0.500000000000"
+    },
+    "strategicDefaultPrice": "1.050000000000",
+    "overRecoveryPrice": "0.684210526316"
+   },
+   "recovery": [
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.380952380952"
+    },
+    {
+     "adaPrice": "0.100000000000",
+     "unprotectedCoverage": "0.090476190476",
+     "protectedCoverage": "0.471428571429"
+    },
+    {
+     "adaPrice": "0.200000000000",
+     "unprotectedCoverage": "0.180952380952",
+     "protectedCoverage": "0.561904761905"
+    },
+    {
+     "adaPrice": "0.300000000000",
+     "unprotectedCoverage": "0.271428571429",
+     "protectedCoverage": "0.652380952381"
+    },
+    {
+     "adaPrice": "0.400000000000",
+     "unprotectedCoverage": "0.361904761905",
+     "protectedCoverage": "0.742857142857"
+    },
+    {
+     "adaPrice": "0.500000000000",
+     "unprotectedCoverage": "0.452380952381",
+     "protectedCoverage": "0.833333333333"
+    },
+    {
+     "adaPrice": "0.600000000000",
+     "unprotectedCoverage": "0.542857142857",
+     "protectedCoverage": "0.923809523810"
+    },
+    {
+     "adaPrice": "0.700000000000",
+     "unprotectedCoverage": "0.633333333333",
+     "protectedCoverage": "1.014285714286"
+    },
+    {
+     "adaPrice": "0.800000000000",
+     "unprotectedCoverage": "0.723809523810",
+     "protectedCoverage": "1.104761904762"
+    },
+    {
+     "adaPrice": "0.900000000000",
+     "unprotectedCoverage": "0.814285714286",
+     "protectedCoverage": "1.195238095238"
+    },
+    {
+     "adaPrice": "1.000000000000",
+     "unprotectedCoverage": "0.904761904762",
+     "protectedCoverage": "1.285714285714"
+    },
+    {
+     "adaPrice": "1.100000000000",
+     "unprotectedCoverage": "0.995238095238",
+     "protectedCoverage": "1.376190476190"
+    },
+    {
+     "adaPrice": "1.200000000000",
+     "unprotectedCoverage": "1.085714285714",
+     "protectedCoverage": "1.466666666667"
+    },
+    {
+     "adaPrice": "1.300000000000",
+     "unprotectedCoverage": "1.176190476190",
+     "protectedCoverage": "1.557142857143"
+    },
+    {
+     "adaPrice": "1.400000000000",
+     "unprotectedCoverage": "1.266666666667",
+     "protectedCoverage": "1.647619047619"
+    },
+    {
+     "adaPrice": "1.500000000000",
+     "unprotectedCoverage": "1.357142857143",
+     "protectedCoverage": "1.738095238095"
+    },
+    {
+     "adaPrice": "1.600000000000",
+     "unprotectedCoverage": "1.447619047619",
+     "protectedCoverage": "1.828571428571"
+    },
+    {
+     "adaPrice": "1.700000000000",
+     "unprotectedCoverage": "1.538095238095",
+     "protectedCoverage": "1.919047619048"
+    },
+    {
+     "adaPrice": "1.800000000000",
+     "unprotectedCoverage": "1.628571428571",
+     "protectedCoverage": "2.009523809524"
+    },
+    {
+     "adaPrice": "1.900000000000",
+     "unprotectedCoverage": "1.719047619048",
+     "protectedCoverage": "2.100000000000"
+    },
+    {
+     "adaPrice": "2.000000000000",
+     "unprotectedCoverage": "1.809523809524",
+     "protectedCoverage": "2.190476190476"
+    }
+   ],
+   "payoff": [
+    {
+     "defaultProbability": "0E-12",
+     "lenderUnprotected": "0.500000000000",
+     "lenderProtected": "0.500000000000",
+     "protectors": "0.200000000000"
+    },
+    {
+     "defaultProbability": "0.050000000000",
+     "lenderUnprotected": "0.450000000000",
+     "lenderProtected": "0.650000000000",
+     "protectors": "0E-12"
+    },
+    {
+     "defaultProbability": "0.100000000000",
+     "lenderUnprotected": "0.400000000000",
+     "lenderProtected": "0.800000000000",
+     "protectors": "-0.200000000000"
+    },
+    {
+     "defaultProbability": "0.150000000000",
+     "lenderUnprotected": "0.350000000000",
+     "lenderProtected": "0.950000000000",
+     "protectors": "-0.400000000000"
+    },
+    {
+     "defaultProbability": "0.200000000000",
+     "lenderUnprotected": "0.300000000000",
+     "lenderProtected": "1.100000000000",
+     "protectors": "-0.600000000000"
+    },
+    {
+     "defaultProbability": "0.250000000000",
+     "lenderUnprotected": "0.250000000000",
+     "lenderProtected": "1.250000000000",
+     "protectors": "-0.800000000000"
+    },
+    {
+     "defaultProbability": "0.300000000000",
+     "lenderUnprotected": "0.200000000000",
+     "lenderProtected": "1.400000000000",
+     "protectors": "-1.000000000000"
+    },
+    {
+     "defaultProbability": "0.350000000000",
+     "lenderUnprotected": "0.150000000000",
+     "lenderProtected": "1.550000000000",
+     "protectors": "-1.200000000000"
+    },
+    {
+     "defaultProbability": "0.400000000000",
+     "lenderUnprotected": "0.100000000000",
+     "lenderProtected": "1.700000000000",
+     "protectors": "-1.400000000000"
+    },
+    {
+     "defaultProbability": "0.450000000000",
+     "lenderUnprotected": "0.050000000000",
+     "lenderProtected": "1.850000000000",
+     "protectors": "-1.600000000000"
+    },
+    {
+     "defaultProbability": "0.500000000000",
+     "lenderUnprotected": "0E-12",
+     "lenderProtected": "2.000000000000",
+     "protectors": "-1.800000000000"
+    },
+    {
+     "defaultProbability": "0.550000000000",
+     "lenderUnprotected": "-0.050000000000",
+     "lenderProtected": "2.150000000000",
+     "protectors": "-2.000000000000"
+    },
+    {
+     "defaultProbability": "0.600000000000",
+     "lenderUnprotected": "-0.100000000000",
+     "lenderProtected": "2.300000000000",
+     "protectors": "-2.200000000000"
+    },
+    {
+     "defaultProbability": "0.650000000000",
+     "lenderUnprotected": "-0.150000000000",
+     "lenderProtected": "2.450000000000",
+     "protectors": "-2.400000000000"
+    },
+    {
+     "defaultProbability": "0.700000000000",
+     "lenderUnprotected": "-0.200000000000",
+     "lenderProtected": "2.600000000000",
+     "protectors": "-2.600000000000"
+    },
+    {
+     "defaultProbability": "0.750000000000",
+     "lenderUnprotected": "-0.250000000000",
+     "lenderProtected": "2.750000000000",
+     "protectors": "-2.800000000000"
+    },
+    {
+     "defaultProbability": "0.800000000000",
+     "lenderUnprotected": "-0.300000000000",
+     "lenderProtected": "2.900000000000",
+     "protectors": "-3.000000000000"
+    },
+    {
+     "defaultProbability": "0.850000000000",
+     "lenderUnprotected": "-0.350000000000",
+     "lenderProtected": "3.050000000000",
+     "protectors": "-3.200000000000"
+    },
+    {
+     "defaultProbability": "0.900000000000",
+     "lenderUnprotected": "-0.400000000000",
+     "lenderProtected": "3.200000000000",
+     "protectors": "-3.400000000000"
+    },
+    {
+     "defaultProbability": "0.950000000000",
+     "lenderUnprotected": "-0.450000000000",
+     "lenderProtected": "3.350000000000",
+     "protectors": "-3.600000000000"
+    },
+    {
+     "defaultProbability": "1.000000000000",
+     "lenderUnprotected": "-0.500000000000",
+     "lenderProtected": "3.500000000000",
+     "protectors": "-3.800000000000"
+    }
+   ]
+  },
+  {
+   "name": "precision",
+   "input": {
+    "principal": "123456789",
+    "debt": "130000001",
+    "assetDecimals": 6,
+    "collateralLovelace": "333333333",
+    "adaPrice": "0.333333",
+    "tokenPrice": "1.000001",
+    "haircut": "0.123456789",
+    "defaultProbability": "0.0001",
+    "protectors": [
+     {
+      "remainingReserve": "1",
+      "premium": "1",
+      "costs": "0.000001"
+     },
+     {
+      "remainingReserve": "29999999",
+      "premium": "777777",
+      "costs": "0.5"
+     }
+    ]
+   },
+   "point": {
+    "debtValue": "130.000131000001",
+    "unprotected": {
+     "recovered": "97.393592620027",
+     "shortfall": "32.606538379974",
+     "overRecovery": "0E-12",
+     "coverage": "0.749180726749"
+    },
+    "protected": {
+     "recovered": "127.393622620027",
+     "shortfall": "2.606508379974",
+     "overRecovery": "0E-12",
+     "coverage": "0.979949955743"
+    },
+    "protectors": [
+     {
+      "performing": "1E-12",
+      "onDefault": "-0.000001000000",
+      "expected": "-9.9E-11",
+      "breakEvenDefaultProbability": "1.000000000000"
+     },
+     {
+      "performing": "0.277777777777",
+      "onDefault": "-29.722251222222",
+      "expected": "0.274777774877",
+      "breakEvenDefaultProbability": "0.025925900864"
+     }
+    ],
+    "lender": {
+     "performing": "6.543218543212",
+     "onDefaultUnprotected": "-26.063319836762",
+     "onDefaultProtected": "3.936710163238",
+     "expectedUnprotected": "6.539957889374",
+     "expectedProtected": "6.542957892374"
+    },
+    "strategicDefaultPrice": "0.390000393390",
+    "overRecoveryPrice": "0.342253866706"
+   },
+   "recovery": [
+    {
+     "adaPrice": "0E-12",
+     "unprotectedCoverage": "0E-12",
+     "protectedCoverage": "0.230769228994"
+    },
+    {
+     "adaPrice": "0.033333300000",
+     "unprotectedCoverage": "0.074918072675",
+     "protectedCoverage": "0.305687301669"
+    },
+    {
+     "adaPrice": "0.066666600000",
+     "unprotectedCoverage": "0.149836145350",
+     "protectedCoverage": "0.380605374344"
+    },
+    {
+     "adaPrice": "0.099999900000",
+     "unprotectedCoverage": "0.224754218025",
+     "protectedCoverage": "0.455523447019"
+    },
+    {
+     "adaPrice": "0.133333200000",
+     "unprotectedCoverage": "0.299672290700",
+     "protectedCoverage": "0.530441519694"
+    },
+    {
+     "adaPrice": "0.166666500000",
+     "unprotectedCoverage": "0.374590363374",
+     "protectedCoverage": "0.605359592369"
+    },
+    {
+     "adaPrice": "0.199999800000",
+     "unprotectedCoverage": "0.449508436049",
+     "protectedCoverage": "0.680277665043"
+    },
+    {
+     "adaPrice": "0.233333100000",
+     "unprotectedCoverage": "0.524426508724",
+     "protectedCoverage": "0.755195737718"
+    },
+    {
+     "adaPrice": "0.266666400000",
+     "unprotectedCoverage": "0.599344581399",
+     "protectedCoverage": "0.830113810393"
+    },
+    {
+     "adaPrice": "0.299999700000",
+     "unprotectedCoverage": "0.674262654074",
+     "protectedCoverage": "0.905031883068"
+    },
+    {
+     "adaPrice": "0.333333000000",
+     "unprotectedCoverage": "0.749180726749",
+     "protectedCoverage": "0.979949955743"
+    },
+    {
+     "adaPrice": "0.366666300000",
+     "unprotectedCoverage": "0.824098799424",
+     "protectedCoverage": "1.054868028418"
+    },
+    {
+     "adaPrice": "0.399999600000",
+     "unprotectedCoverage": "0.899016872099",
+     "protectedCoverage": "1.129786101093"
+    },
+    {
+     "adaPrice": "0.433332900000",
+     "unprotectedCoverage": "0.973934944774",
+     "protectedCoverage": "1.204704173768"
+    },
+    {
+     "adaPrice": "0.466666200000",
+     "unprotectedCoverage": "1.048853017448",
+     "protectedCoverage": "1.279622246442"
+    },
+    {
+     "adaPrice": "0.499999500000",
+     "unprotectedCoverage": "1.123771090123",
+     "protectedCoverage": "1.354540319117"
+    },
+    {
+     "adaPrice": "0.533332800000",
+     "unprotectedCoverage": "1.198689162798",
+     "protectedCoverage": "1.429458391792"
+    },
+    {
+     "adaPrice": "0.566666100000",
+     "unprotectedCoverage": "1.273607235473",
+     "protectedCoverage": "1.504376464467"
+    },
+    {
+     "adaPrice": "0.599999400000",
+     "unprotectedCoverage": "1.348525308148",
+     "protectedCoverage": "1.579294537142"
+    },
+    {
+     "adaPrice": "0.633332700000",
+     "unprotectedCoverage": "1.423443380823",
+     "protectedCoverage": "1.654212609817"
+    },
+    {
+     "adaPrice": "0.666666000000",
+     "unprotectedCoverage": "1.498361453498",
+     "protectedCoverage": "1.729130682492"
+    }
+   ],
+   "payoff": [
+    {
+     "defaultProbability": "0E-12",
+     "lenderUnprotected": "6.543218543212",
+     "lenderProtected": "6.543218543212",
+     "protectors": "0.277777777778"
+    },
+    {
+     "defaultProbability": "0.050000000000",
+     "lenderUnprotected": "4.912891624213",
+     "lenderProtected": "6.412893124213",
+     "protectors": "-1.222223722222"
+    },
+    {
+     "defaultProbability": "0.100000000000",
+     "lenderUnprotected": "3.282564705215",
+     "lenderProtected": "6.282567705215",
+     "protectors": "-2.722225222222"
+    },
+    {
+     "defaultProbability": "0.150000000000",
+     "lenderUnprotected": "1.652237786216",
+     "lenderProtected": "6.152242286216",
+     "protectors": "-4.222226722222"
+    },
+    {
+     "defaultProbability": "0.200000000000",
+     "lenderUnprotected": "0.021910867217",
+     "lenderProtected": "6.021916867217",
+     "protectors": "-5.722228222222"
+    },
+    {
+     "defaultProbability": "0.250000000000",
+     "lenderUnprotected": "-1.608416051781",
+     "lenderProtected": "5.891591448219",
+     "protectors": "-7.222229722222"
+    },
+    {
+     "defaultProbability": "0.300000000000",
+     "lenderUnprotected": "-3.238742970780",
+     "lenderProtected": "5.761266029220",
+     "protectors": "-8.722231222222"
+    },
+    {
+     "defaultProbability": "0.350000000000",
+     "lenderUnprotected": "-4.869069889779",
+     "lenderProtected": "5.630940610221",
+     "protectors": "-10.222232722222"
+    },
+    {
+     "defaultProbability": "0.400000000000",
+     "lenderUnprotected": "-6.499396808777",
+     "lenderProtected": "5.500615191223",
+     "protectors": "-11.722234222222"
+    },
+    {
+     "defaultProbability": "0.450000000000",
+     "lenderUnprotected": "-8.129723727776",
+     "lenderProtected": "5.370289772224",
+     "protectors": "-13.222235722222"
+    },
+    {
+     "defaultProbability": "0.500000000000",
+     "lenderUnprotected": "-9.760050646775",
+     "lenderProtected": "5.239964353225",
+     "protectors": "-14.722237222222"
+    },
+    {
+     "defaultProbability": "0.550000000000",
+     "lenderUnprotected": "-11.390377565773",
+     "lenderProtected": "5.109638934227",
+     "protectors": "-16.222238722222"
+    },
+    {
+     "defaultProbability": "0.600000000000",
+     "lenderUnprotected": "-13.020704484772",
+     "lenderProtected": "4.979313515228",
+     "protectors": "-17.722240222222"
+    },
+    {
+     "defaultProbability": "0.650000000000",
+     "lenderUnprotected": "-14.651031403771",
+     "lenderProtected": "4.848988096229",
+     "protectors": "-19.222241722222"
+    },
+    {
+     "defaultProbability": "0.700000000000",
+     "lenderUnprotected": "-16.281358322770",
+     "lenderProtected": "4.718662677230",
+     "protectors": "-20.722243222222"
+    },
+    {
+     "defaultProbability": "0.750000000000",
+     "lenderUnprotected": "-17.911685241768",
+     "lenderProtected": "4.588337258232",
+     "protectors": "-22.222244722222"
+    },
+    {
+     "defaultProbability": "0.800000000000",
+     "lenderUnprotected": "-19.542012160767",
+     "lenderProtected": "4.458011839233",
+     "protectors": "-23.722246222222"
+    },
+    {
+     "defaultProbability": "0.850000000000",
+     "lenderUnprotected": "-21.172339079766",
+     "lenderProtected": "4.327686420234",
+     "protectors": "-25.222247722222"
+    },
+    {
+     "defaultProbability": "0.900000000000",
+     "lenderUnprotected": "-22.802665998764",
+     "lenderProtected": "4.197361001236",
+     "protectors": "-26.722249222222"
+    },
+    {
+     "defaultProbability": "0.950000000000",
+     "lenderUnprotected": "-24.432992917763",
+     "lenderProtected": "4.067035582237",
+     "protectors": "-28.222250722222"
+    },
+    {
+     "defaultProbability": "1.000000000000",
+     "lenderUnprotected": "-26.063319836762",
+     "lenderProtected": "3.936710163238",
+     "protectors": "-29.722252222222"
+    }
+   ]
+  }
+ ]
+}

@@ -1,15 +1,24 @@
 # Build artifacts
 /target/
 build/
+# The client build plugins (docs and contracts indexes) are source.
+!client/build/
 dist/
 # Generated code (e.g. blueprint bundled into the off-chain library)
 *.generated.ts
+/blueprint/plutus.json
+/on-chain/plutus.json
+/.yaci-devnet.log
+/devnet/.yaci-devnet.log
+/devnet/logs/
 
 # Dependencies
 node_modules/
 
 # Environment
-.env.local
+.env
+.env.*
+!.env.example
 
 # IDE
 .idea/
@@ -21,8 +30,13 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Environment files and framework output
-.env
-.env.*
-!.env.example
-.next/
+# Preprod gateway address book (public addresses, local cache)
+scripts/.preprod-gateway-addresses.json
+# Playwright run artifacts
+evidence/stages/*/playwright-output/
+design/playwright-output/
+design/screenshots/
+# TypeScript incremental state
+*.tsbuildinfo
+# Local test and deployment output (not published)
+evidence/

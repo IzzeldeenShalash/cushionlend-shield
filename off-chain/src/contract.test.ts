@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  getBundledValidators,
   GiftCardContract,
+  getBundledValidators,
   hasBundledBlueprint,
 } from "./contract.js";
 
@@ -45,7 +45,7 @@ describe("GiftCard off-chain", () => {
       // Preview/preprod script addresses are bech32 with the `addr_test` HRP.
       expect(scripts.redeemAddress.startsWith("addr_test")).toBe(true);
       // The asset unit is policy id + hex token name ("hello world").
-      expect(scripts.unit).toBe(scripts.policyId + "68656c6c6f20776f726c64");
+      expect(scripts.unit).toBe(`${scripts.policyId}68656c6c6f20776f726c64`);
     },
   );
 });

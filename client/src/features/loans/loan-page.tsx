@@ -1,0 +1,393 @@
+import {
+  CalendarClock,
+  Coins,
+  FileText,
+  GitBranch,
+  History,
+  Layers,
+  LockKeyhole,
+  ShieldCheck,
+  Zap,
+} from "lucide-react";
+import { Link, useParams } from "react-router";
+import art from "../../assets/dashboard/borrow-hero.webp";
+import {
+  accentAction,
+  adaShort,
+  Facts,
+  Figure,
+  GlassPanel,
+  PanelHead,
+  ScreenHeader,
+  ScreenTop,
+  StatusPill,
+} from "../../components/screen";
+import { RetryPanel } from "../../components/status";
+import { Skeleton } from "../../components/ui/primitives";
+import { cn } from "../../lib/cn";
+import { ada } from "../../lib/format";
+import { MaturityStatus } from "../default/maturity";
+import { FreshnessNote } from "../market/market-page";
+import { duration, ownerOf, units, when } from "../market/model";
+import { useWallet } from "../wallet/wallet-context";
+import {
+  type LoanView,
+  roleOf,
+  short,
+  type Transition,
+  useChainNow,
+  useLoan,
+} from "./model";
+
+export type Action = {
+  id: "repay" | "partial" | "claim" | "refinance";
+  label: string;
+  to: string;
+  allowed: boolean;
+  reason: string | null;
+};
+
+/**
+ * What the connected key may do now, judged by role and ledger time. The
+ * validator enforces the same rules; this only keeps impossible actions shut.
+ */
+export function availableActions(
+  loan: LoanView,
+  role: ReturnType<typeof roleOf>,
+  nowMs: bigint | null,
+): Action[] {
+  const base = `/app/loans/${loan.loanId}`;
+  const closed = loan.status !== "active";
+  const matured = nowMs !== null && nowMs >= BigInt(loan.maturityMs);
+  const unknown = nowMs === null;
+  const borrowerReason = closed
+    ? "This agreement is closed."
+    : role !== "borrower"
+      ? "Only the borrower can do this."
+      : unknown
+        ? "Waiting for ledger time."
+        : matured
+          ? "The agreement has matured; only the lender's claim remains."
+          : null;
+  const claimReason = closed
+    ? "This agreement is closed."
+    : role !== "lender"
+      ? "Only the lender can claim."
+      : unknown
+        ? "Waiting for ledger time."
+        : !matured
+          ? `Claims open at maturity, ${when(loan.maturityMs)}.`
+          : null;
+  return [
+    {
+      id: "repay",
+      label: "Repay in full",
+      to: `${base}/repay`,
+      allowed: !borrowerReason,
+      reason: borrowerReason,
+    },
+    {
+      id: "partial",
+      label: "Repay part",
+      to: `${base}/repay?mode=partial`,
+      allowed: !borrowerReason,
+      reason: borrowerReason,
+    },
+    {
+      id: "refinance",
+      label: "Refinance",
+      to: `${base}/refinance`,
+      allowed: !borrowerReason,
+      reason: borrowerReason,
+    },
+    {
+      id: "claim",
+      label: "Claim at maturity",
+      to: `${base}/repay?mode=claim`,
+      allowed: !claimReason,
+      reason: claimReason,
+    },
+  ];
+}
+
+export default function LoanPage() {
+  const { id } = useParams();
+  const detail = useLoan(id);
+  const now = useChainNow();
+  const { state: wallet } = useWallet();
+  if (detail.isPending)
+    return (
+      <div className="flex flex-col gap-3" aria-busy>
+        <Skeleton className="h-10 w-72" />
+        <Skeleton className="h-64" />
+      </div>
+    );
+  if (detail.isError)
+    return (
+      <RetryPanel
+        title="This agreement could not be loaded"
+        message={detail.error.message}
+        onRetry={() => void detail.refetch()}
+      />
+    );
+  const { loan, transitions, successor } = detail.data;
+  const me = wallet.status === "connected" ? ownerOf(wallet.snapshot) : null;
+  const role = roleOf(loan, me);
+  const actions = availableActions(loan, role, now.data ?? null);
+  const reserve = loan.protectors.reduce(
+    (n, p) => n + BigInt(p.remainingReserve),
+    0n,
+  );
+  const term = duration(
+    (BigInt(loan.maturityMs) - BigInt(loan.startedAtMs)).toString(),
+  );
+  return (
+    <div className="flex flex-col" data-testid="loan-page">
+      <ScreenTop art={art}>
+        <ScreenHeader
+          title={`Agreement ${short(loan.loanId)}`}
+          icon={FileText}
+          badge={
+            <StatusPill
+              tone={loan.status === "active" ? "green" : "grey"}
+              data-testid="loan-status"
+            >
+              {loan.status}
+            </StatusPill>
+          }
+          subtitle={
+            role
+              ? `You are the ${role}.`
+              : "You hold no role in this agreement."
+          }
+        >
+          <div className="mt-[8px] flex flex-col gap-2">
+            <FreshnessNote freshness={detail.data.freshness} />
+            <MaturityStatus loan={loan} nowMs={now.data ?? null} />
+          </div>
+        </ScreenHeader>
+        <div className="mt-[14px] grid grid-cols-2 gap-[10px] sm:gap-[16px] xl:grid-cols-4">
+          <Figure
+            icon={Coins}
+            label="Remaining Debt"
+            value={units(loan.remainingDebt)}
+            sub={`of ${units(loan.originalPrincipal)} principal`}
+          />
+          <Figure
+            icon={LockKeyhole}
+            label="Collateral Locked"
+            value={adaShort(loan.remainingCollateralLovelace)}
+            sub="Under the validator"
+          />
+          <Figure
+            icon={ShieldCheck}
+            label="Reserve Remaining"
+            value={units(reserve.toString())}
+            sub={`${loan.protectors.length} ${loan.protectors.length === 1 ? "protector" : "protectors"}`}
+          />
+          <Figure
+            icon={CalendarClock}
+            label="Matures"
+            value={when(loan.maturityMs).slice(0, 10)}
+            sub={`Term ${term}`}
+          />
+        </div>
+      </ScreenTop>
+
+      <div className="mt-[16px] grid gap-[16px] xl:grid-cols-[1.45fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-[16px]">
+          <GlassPanel aria-labelledby="state-title" data-testid="loan-state">
+            <PanelHead
+              id="state-title"
+              icon={Layers}
+              sub="As the chain index last read the agreement's output."
+            >
+              Current state · version {loan.version}
+            </PanelHead>
+            <Facts
+              className="mt-[8px]"
+              rows={[
+                {
+                  label: "Remaining debt",
+                  value: units(loan.remainingDebt),
+                  testId: "remaining-debt",
+                },
+                {
+                  label: "Collateral locked",
+                  value: ada(loan.remainingCollateralLovelace),
+                  testId: "remaining-collateral",
+                },
+                {
+                  label: "Reserve remaining",
+                  value: units(reserve.toString()),
+                  testId: "remaining-reserve",
+                },
+                {
+                  label: "Original principal",
+                  value: units(loan.originalPrincipal),
+                },
+                {
+                  label: "Original interest",
+                  value: units(loan.originalInterest),
+                },
+                { label: "Started", value: when(loan.startedAtMs) },
+                {
+                  label: "Matures",
+                  value: when(loan.maturityMs),
+                  testId: "maturity",
+                },
+                { label: "Term", value: term },
+                { label: "Borrower", value: short(loan.borrower) },
+                { label: "Lender", value: short(loan.lender) },
+                {
+                  label: "Current output",
+                  value: short(loan.currentRef),
+                  testId: "current-ref",
+                },
+                { label: "Confirmed at slot", value: loan.confirmedSlot },
+              ]}
+            />
+          </GlassPanel>
+
+          <GlassPanel
+            aria-labelledby="history-title"
+            data-testid="loan-history"
+          >
+            <PanelHead
+              id="history-title"
+              icon={History}
+              sub="Every transition of this agreement, oldest first."
+            >
+              History
+            </PanelHead>
+            <ol className="figures mt-[10px] flex flex-col">
+              {transitions.map((t: Transition) => (
+                <li
+                  key={t.eventId}
+                  className="flex flex-wrap items-center gap-x-[14px] gap-y-1 border-b border-[color:var(--tc-f0e2e8)] py-[10px] text-[14.5px] last:border-0"
+                >
+                  <span className="size-[9px] shrink-0 rounded-full bg-[color:var(--tc-c4142f)]" />
+                  <StatusPill tone="rose" className="normal-case">
+                    {t.action}
+                  </StatusPill>
+                  <span className="text-[color:var(--tc-2a0d14)]">
+                    {t.priorVersion ?? "—"} → {t.newVersion ?? "closed"}
+                  </span>
+                  <span className="text-[color:var(--tc-5a464e)]">
+                    tx {short(t.txHash)}
+                  </span>
+                  <span className="ml-auto text-[color:var(--tc-5a464e)]">
+                    block {t.blockHeight}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </GlassPanel>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-[16px]">
+          <GlassPanel
+            aria-labelledby="actions-title"
+            data-testid="loan-actions"
+          >
+            <PanelHead
+              id="actions-title"
+              icon={Zap}
+              sub="What your key may do now. The validator enforces the same rules."
+            >
+              Actions
+            </PanelHead>
+            <ul className="mt-[12px] flex flex-col gap-[10px]">
+              {actions.map((a) => (
+                <li
+                  key={a.id}
+                  data-action={a.id}
+                  data-allowed={a.allowed}
+                  className="flex flex-col gap-[4px]"
+                >
+                  {a.allowed ? (
+                    <Link to={a.to} className={cn(accentAction, "w-full")}>
+                      {a.label}
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      aria-describedby={`why-${a.id}`}
+                      className={cn(accentAction, "w-full")}
+                    >
+                      {a.label}
+                    </button>
+                  )}
+                  {a.reason ? (
+                    <span
+                      id={`why-${a.id}`}
+                      className="text-[13.5px] text-[color:var(--tc-5a464e)]"
+                    >
+                      {a.reason}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </GlassPanel>
+
+          {loan.protectors.length > 0 ? (
+            <GlassPanel
+              aria-labelledby="protectors-title"
+              data-testid="loan-protectors"
+            >
+              <PanelHead id="protectors-title" icon={ShieldCheck}>
+                Protectors · {loan.protectors.length}
+              </PanelHead>
+              <ul className="figures mt-[8px] flex flex-col">
+                {loan.protectors.map((p) => (
+                  <li
+                    key={p.protector}
+                    className="border-b border-[color:var(--tc-f0e2e8)] py-[10px] text-[14.5px] text-[color:var(--tc-2a0d14)] last:border-0"
+                  >
+                    <span className="font-semibold">{short(p.protector)}</span>{" "}
+                    · reserve {units(p.remainingReserve)} of{" "}
+                    {units(p.originalReserve)} · premium {units(p.premiumPaid)}
+                  </li>
+                ))}
+              </ul>
+            </GlassPanel>
+          ) : null}
+
+          {loan.refinanceFrom || successor ? (
+            <GlassPanel data-testid="lineage" aria-label="Refinance lineage">
+              <PanelHead icon={GitBranch}>Lineage</PanelHead>
+              <div className="mt-[8px] flex flex-col gap-[6px] text-[15px] text-[color:var(--tc-2a0d14)]">
+                {loan.refinanceFrom ? (
+                  <p>
+                    Refinanced from{" "}
+                    <Link
+                      to={`/app/loans/${loan.refinanceFrom}`}
+                      className="font-semibold text-[color:var(--tc-a3112e)] underline"
+                      data-testid="lineage-from"
+                    >
+                      {short(loan.refinanceFrom)}
+                    </Link>
+                  </p>
+                ) : null}
+                {successor ? (
+                  <p>
+                    Replaced by{" "}
+                    <Link
+                      to={`/app/loans/${successor}`}
+                      className="font-semibold text-[color:var(--tc-a3112e)] underline"
+                      data-testid="lineage-to"
+                    >
+                      {short(successor)}
+                    </Link>
+                  </p>
+                ) : null}
+              </div>
+            </GlassPanel>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}

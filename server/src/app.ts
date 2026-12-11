@@ -1,0 +1,195 @@
+import express from "express";
+import helmet from "helmet";
+import { readAiConfig } from "./ai/config.js";
+import { GuideService } from "./ai/guide-service.js";
+import { AssistantService } from "./ai/service.js";
+import { analyticsRouter } from "./api/analytics.js";
+import { assistantRouter } from "./api/assistant.js";
+import { buildRouter } from "./api/build.js";
+import { chainRouter } from "./api/chain.js";
+import { eventsRouter } from "./api/events.js";
+import { healthRouter } from "./api/health.js";
+import { listingsRouter } from "./api/listings.js";
+import { openApiDocument } from "./api/openapi.js";
+import {
+  type PublicDeployment,
+  publicDeployment,
+  readRouter,
+} from "./api/read.js";
+import { simulateRouter } from "./api/simulate.js";
+import type { ServerConfig } from "./config.js";
+import { errorHandler, notFound, requestId } from "./middleware/envelope.js";
+import {
+  boundedQuery,
+  deadline,
+  rateLimit,
+  scopedCors,
+} from "./middleware/guard.js";
+import { type ChainProvider, koiosSubsetProvider } from "./provider/preprod.js";
+import { AnalyticsService } from "./services/analytics/index.js";
+import type { BuilderService } from "./services/builder.js";
+import { ListingService } from "./services/listings.js";
+import type { ReadService } from "./services/read.js";
+
+export type AppOptions = {
+  /** Repository root used to resolve the deployment manifest. */
+  root: string;
+  log?: (error: unknown, requestId: string) => void;
+  /** Override the chain provider (tests); defaults to the configured one. */
+  provider?: ChainProvider | null;
+  /** Indexed read service; null when no MongoDB cache is configured. */
+  read?: ReadService | null;
+  /** Override the public deployment (tests); defaults to the manifest. */
+  deployment?: PublicDeployment | null;
+  /** Per-client limits per minute (tests lower them). */
+  limits?: { read?: number; evaluate?: number; events?: number };
+  events?: Parameters<typeof eventsRouter>[2];
+  /** Unsigned marketplace builder; null disables /api/v1/build. */
+  builder?: BuilderService | null;
+  /**
+   * Signed, nonbinding position listings; by default on the read index's
+   * database, bound to the configured client origin as the signing domain.
+   */
+  listings?: ListingService | null;
+  /** Local AI assistant; defaults to the configured (or disabled) model. */
+  assistant?: AssistantService;
+  guide?: GuideService;
+};
+
+/** The provider selected by configuration. */
+export function configuredProvider(config: ServerConfig): ChainProvider | null {
+  if (config.provider === "koios")
+    return koiosSubsetProvider({
+      baseUrl: "https://preprod.koios.rest/api/v1/",
+      token: config.koiosToken,
+    });
+  if (config.provider === "gateway")
+    return koiosSubsetProvider({ baseUrl: config.gatewayUrl.href });
+  return null;
+}
+
+/** Public script identity, or null when the manifest is missing or invalid. */
+export function loadPublicDeployment(config: ServerConfig, root: string) {
+  try {
+    return publicDeployment(root, config.deploymentManifest);
+  } catch {
+    return null;
+  }
+}
+
+/** Express application: health, read API, evaluation, events and OpenAPI. */
+export function createApp(config: ServerConfig, options: AppOptions) {
+  const app = express();
+  app.disable("x-powered-by");
+  app.set("trust proxy", false);
+  app.use(requestId);
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+      },
+      crossOriginResourcePolicy: { policy: "same-origin" },
+    }),
+  );
+  app.use(scopedCors(config.clientOrigin));
+  app.use(express.json({ limit: "64kb", strict: true }));
+  app.use(healthRouter(config, options.root, options.read ?? null));
+
+  const provider =
+    options.provider === undefined
+      ? configuredProvider(config)
+      : options.provider;
+  const read = options.read ?? null;
+  const deployment =
+    options.deployment === undefined
+      ? loadPublicDeployment(config, options.root)
+      : options.deployment;
+  const limits = { read: 300, evaluate: 20, events: 30, ...options.limits };
+  const listings =
+    options.listings !== undefined
+      ? options.listings
+      : read
+        ? new ListingService(read.db, read.scope, config.clientOrigin)
+        : null;
+  const listingWrites = rateLimit({
+    name: "listing",
+    limit: limits.evaluate,
+    windowMs: 60_000,
+  });
+
+  app.use("/api/v1", boundedQuery());
+  // Long-lived streams first: they are limited by connection attempts and
+  // open streams, not by the request deadline.
+  app.use(
+    "/api/v1/events",
+    rateLimit({ name: "events", limit: limits.events, windowMs: 60_000 }),
+  );
+  app.use(eventsRouter(config, read, options.events));
+  app.use(
+    "/api/v1/evaluate",
+    rateLimit({ name: "evaluate", limit: limits.evaluate, windowMs: 60_000 }),
+  );
+  app.use(
+    "/api/v1/build",
+    rateLimit({ name: "build", limit: limits.evaluate, windowMs: 60_000 }),
+    deadline(90_000),
+  );
+  app.use(/^\/api\/v1\/listing(?:s|-challenges)/, (request, response, next) =>
+    request.method === "GET" ? next() : listingWrites(request, response, next),
+  );
+  app.use(
+    "/api/v1",
+    rateLimit({ name: "read", limit: limits.read, windowMs: 60_000 }),
+  );
+  // The local model may take longer than a read; it has its own timeout.
+  app.use(
+    "/api/v1/assistant/explain",
+    rateLimit({ name: "assistant", limit: limits.evaluate, windowMs: 60_000 }),
+  );
+  app.use(/^\/api\/v1\/(?!build\/|assistant\/explain)/, deadline(20_000));
+  const spec = openApiDocument();
+  app.get("/api/v1/openapi.json", (_request, response) => {
+    response.json(spec);
+  });
+  app.use(chainRouter(config, provider));
+  app.use(readRouter(config, deployment, read, provider));
+  app.use(buildRouter(config.network, options.builder ?? null));
+  app.use(listingsRouter(config.network, listings));
+  app.use(simulateRouter(config.network));
+  const assistant =
+    options.assistant ??
+    new AssistantService(config.ai ?? readAiConfig({ AI_ENABLED: "false" }));
+  const analytics = read
+    ? new AnalyticsService(read.db, read.scope, read)
+    : null;
+  const guide =
+    options.guide ??
+    new GuideService(
+      assistant.config,
+      analytics
+        ? async () => {
+            const a = await analytics.overview();
+            return {
+              agreementsOpened: a.agreements.originated,
+              agreementsActive: a.agreements.active,
+              agreementsRepaid: a.agreements.repaid,
+              agreementsDefaulted: a.agreements.defaulted,
+              agreementsRefinanced: a.agreements.refinanced,
+              openOffers: a.openOffers,
+              openProtection: a.openProtection,
+              collateralLockedAda: (
+                Number(a.activeCollateralLovelace) / 1e6
+              ).toFixed(6),
+              indexComplete: a.coverage.complete,
+            };
+          }
+        : null,
+    );
+  for (const path of ["/api/v1/assistant/explain", "/api/v1/assistant/ask"])
+    app.use(path, deadline(assistant.config.timeoutMs + 10_000));
+  app.use(assistantRouter(config.network, assistant, guide));
+  app.use(analyticsRouter(config.network, analytics));
+  app.use(notFound);
+  app.use(errorHandler(options.log ?? (() => undefined)));
+  return app;
+}

@@ -1,0 +1,150 @@
+# Read API
+
+The server exposes public chain data, evaluation and unsigned marketplace
+bodies under `/api/v1`. It never signs, submits, holds funds or keeps
+sessions. The
+generated contract is [openapi.json](openapi.json), also served at
+`GET /api/v1/openapi.json`. Regenerate it after a schema change:
+
+```bash
+npm run build -w server && npm run openapi -w server
+```
+
+The API test suite fails when the committed file differs from the served one.
+
+## Envelope
+
+Success is `{ ok: true, data, meta }`, where `meta` holds `network`, `asOf`,
+`stale` and `requestId`. Errors are `{ ok: false, error }` with `code`,
+`message`, `retryable`, `requestId` and, for invalid input, the rejected
+`field` path (never its value). Errors are never sent with status 200.
+Ledger integers are canonical decimal strings.
+
+The error codes are those of MCP §9.1, plus `NOT_FOUND` for an unknown route
+or record and `RATE_LIMITED` for this API's own per-client limit (distinct
+from `PROVIDER_RATE_LIMIT`, which reports the chain provider's limit).
+
+## Endpoints
+
+| Endpoint | Source |
+| --- | --- |
+| `GET /api/v1/network` | Manifest identity and index freshness |
+| `GET /api/v1/offers` | Index: open, unexpired lending offers; filters `lane`, `asset`, `minPrincipal`, `maxPrincipal`, `maxDurationMs`, `maxInterest` |
+| `GET /api/v1/offers/{ref}` | Index, plus a live check of whether the output is still unspent (`live: null` when the provider is unavailable) |
+| `GET /api/v1/protection-offers?offerRef=` | Index: open commitments whose terms hash still matches the offer |
+| `GET /api/v1/loans` | Index: agreements by `role` and `address`, `state` |
+| `GET /api/v1/loans/{id}` | Index: one agreement (with its exact datum and refinance origin), its transitions and its refinance successor |
+| `GET /api/v1/wallet/{address}/positions` | Index: role views for one payment credential |
+| `GET /api/v1/utxos/{address}` | Provider: live outputs for building transactions |
+| `GET /api/v1/tx/{hash}` | Provider: confirmation status, and the confirmed transaction's CBOR for the Transaction X-Ray |
+| `GET /api/v1/protocol-parameters` | Provider: fee parameters and tip |
+| `POST /api/v1/evaluate` | Provider: script budgets for unsigned CBOR; never stored or logged |
+| `POST /api/v1/simulate` | Deterministic risk calculation with stated assumptions |
+| `POST /api/v1/simulate/lab` | Risk Lab: scenario point, recovery-by-price and payoff-by-probability curves, strategic-default and over-recovery prices (model inputs only) |
+| `GET /api/v1/analytics` | Index: aggregates recomputed per request (agreements by outcome, volume, outstanding debt, reserve coverage, recent confirmations, daily protocol transactions), with coverage and rollback labels; no estimates |
+| `GET /api/v1/credit/{address}` | Index: credit passport, the agreement history of one payment credential by role, with window, transaction links and limitations; not an identity or rating |
+| `GET /api/v1/explorer/tx/{hash}` | Index: the protocol events in one transaction, with coverage |
+| `GET /api/v1/listings` | Nonbinding listed positions with their validity against the indexed agreement; listings hold no funds |
+| `GET /api/v1/listings/{id}` | One listing and its current validity |
+| `POST /api/v1/listings` | Publish a nonbinding listing with the seller's CIP-8 proof over the canonical statement; nothing on chain changes |
+| `DELETE /api/v1/listings/{id}` | Withdraw a listing with the seller's proof over a delete statement; metadata only |
+| `POST /api/v1/listing-challenges` | A short-lived, single-use nonce for one wallet and one listing action, signed with CIP-30 signData |
+| `GET /api/v1/events` | Server-sent index notices |
+| `GET /api/v1/events/since` | Polling fallback with the same notices |
+| `POST /api/v1/build/offer` | Builder: unsigned body posting a lending offer from the caller's wallet outputs |
+| `POST /api/v1/build/offer-cancel` | Builder: unsigned body cancelling the caller's lending offer |
+| `POST /api/v1/build/protection` | Builder: unsigned body committing protection to a live offer |
+| `POST /api/v1/build/protection-cancel` | Builder: unsigned body cancelling the caller's commitment |
+| `POST /api/v1/build/accept` | Builder: unsigned acceptance of a live offer with zero to three distinct commitments |
+| `POST /api/v1/build/repay` | Builder: unsigned full repayment before maturity (borrower) |
+| `POST /api/v1/build/partial` | Builder: unsigned partial repayment; the agreement continues at its next version |
+| `POST /api/v1/build/claim` | Builder: unsigned claim of collateral and reserves at or after maturity (lender) |
+| `POST /api/v1/build/refinance` | Builder: unsigned atomic refinance of a live agreement into a new offer |
+| `POST /api/v1/build/assign` | Builder: unsigned sale of a lender or protector position to the buyer; the borrower, seller and buyer each sign the same body |
+| `GET /api/v1/assistant/status` | Local AI: whether the pinned loopback model is enabled and installed, its digest and licence |
+| `POST /api/v1/assistant/explain` | Local AI: explains one Risk Lab scenario from deterministic facts; read-only |
+| `POST /api/v1/assistant/ask` | Shield Assistant: answers questions about the app and protocol from public guide facts and live index figures; read-only |
+
+Lists use opaque cursors over a stable `slot:txIndex:outputIndex` order and
+return at most 100 items.
+
+Request and response shapes for every endpoint are in
+[openapi.json](openapi.json).
+
+## Local AI assistant
+
+`POST /api/v1/assistant/ask` takes a question (3 to 500 characters), the
+screen the user is on as a guide id (`page`, optional), `useModel` and up to
+four earlier turns (`history`). The model receives only the public app
+guide, live index figures (counts and the collateral locked), the screen's
+name, the earlier turns and the question: never a wallet or an address. It
+answers with JSON validated against those facts: cited fact ids, one screen
+id and up to four `actions` from a closed list (open a screen, search,
+theme, motion, checks, data cards, rank offers, prepare a lending offer,
+repayment or claim, connect a wallet). Every number, colour, search text or
+address in an action must appear in the question. The browser carries the
+actions out; transactions are still reviewed and signed in the user's
+wallet. Secrets, transactions, forecasts and injection are refused before
+any model call; advice is answered by rule-based suggestions; any failure
+returns the labelled "App guide (rule-based)".
+
+`POST /api/v1/assistant/explain` takes a question (3 to 500 characters), one
+Risk Lab scenario and `useModel`. The server computes the facts with the
+shared math. Questions asking for secrets, actions, advice or forecasts, and
+obvious instruction overrides, are refused before any model call. Otherwise
+the loopback Ollama model (`OLLAMA_MODEL`, pinned by `OLLAMA_MODEL_DIGEST`)
+receives only the facts and the question, with no tools, temperature 0 and
+bounded context and output. Its JSON answer must match the schema, cite only
+known facts, contain no links or advice, and use only numbers that equal a
+fact. Any failure, timeout or unavailable model returns the labelled "Risk
+guide (rule-based)" with a `fallbackReason`. The response always carries the
+deterministic facts; clients render numbers from those, never from the model
+text.
+
+## Unsigned marketplace and agreement bodies
+
+The build endpoints run the verified off-chain builders against live
+Preprod data. The caller supplies its change address, its own funding and
+collateral outputs and a fee cap. The server picks a 120-slot validity window
+from the provider tip. Each answer is the unsigned CBOR, its body hash, the
+validity window and the lane's custody identity. Nothing is signed,
+submitted, stored or logged. The browser decodes the exact bytes and checks
+them against what the user entered before it asks the wallet to sign; the
+wallet submits. A builder that lost a race answers `409 UTXO_SPENT`;
+agreement actions also name the expected loan ID and version, so a state
+that moved on chain answers `409` too. A window on the wrong side of
+maturity answers `422 MATURITY_BOUNDARY`, and the wrong role key answers
+`403 INVALID_WITNESS`.
+Building is limited like evaluation (20 a minute per client). Without the
+blueprint or the off-chain build it answers `503 FEATURE_NOT_VERIFIED`.
+
+## Freshness and outages
+
+Indexed answers include `freshness` (indexed height, observed tip, coverage
+start and staleness). Without MongoDB, or while it is unreachable, indexed
+endpoints answer `503 STALE_INDEX`. They never return an empty success.
+Provider-backed endpoints keep working without the index.
+
+## Events
+
+`GET /api/v1/events` streams `transition`, `rollback`, `resync` and
+`status` events, with a heartbeat comment. Event IDs are `height-blockHash`
+points of the index. A client that reconnects with `Last-Event-ID` receives
+the transitions it missed. If its block was rolled back, it first gets a
+`rollback` notice with the ancestor where the index rejoined the chain. A
+point older than the reorg window, or more than 200 changes behind, gets a
+`resync` instead.
+
+## Protections
+
+- Every query and body is a strict Zod object of bounded primitives, so no
+  client-supplied object reaches a database filter. Unknown keys are
+  rejected. Query strings are capped at 2 KB and bodies at 64 KB.
+- Provider requests use fixed paths on the configured host only (public
+  Koios or the loopback relay gateway). No caller-supplied URL, host or
+  method is forwarded.
+- Per-client rate limits per minute: 300 reads, 20 evaluations and 30 event
+  connections, with at most 4 open streams per client.
+- Helmet headers, CORS only for `CLIENT_ORIGIN` without credentials, a
+  request deadline and sanitized errors. Provider tokens stay server-side
+  and never appear in responses, headers or logs.

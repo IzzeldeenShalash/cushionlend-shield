@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "assetLane": "native",
+  "principal": "70000",
+  "interest": "2000",
+  "borrowerCollateralLovelace": "6000000",
+  "borrowerStateDepositLovelace": "4000000",
+  "lenderOfferDepositLovelace": "4000000",
+  "protectorOfferDepositLovelace": "3400000",
+  "commitmentsInFixtureWalletOrder": [
+    { "reserve": "9000", "premium": "0" },
+    { "reserve": "10000", "premium": "1100" },
+    { "reserve": "11000", "premium": "2200" }
+  ],
+  "expected": {
+    "twoProtectors": { "lockedReserve": "19000", "totalPremium": "1100", "originationTaggedOutputs": 5 },
+    "threeProtectors": { "lockedReserve": "30000", "totalPremium": "3300", "originationTaggedOutputs": 7 },
+    "twoTerminalRepaymentsWithThreeProtectorsEach": { "distinctTaggedOutputs": 12, "distinctAuthBurns": 2 }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "@cushionlend/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/config.d.ts",
+      "default": "./dist/config.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.mjs\" \"../tests/indexer/*.test.mjs\" \"../tests/api/*.test.mjs\" \"../tests/analytics/*.test.mjs\" \"../tests/risk/*.test.mjs\" \"../tests/ai/*.test.mjs\"",
+    "check:env": "node --env-file-if-exists=../.env dist/check-env.js",
+    "start": "node --env-file-if-exists=../.env dist/index.js",
+    "openapi": "node ../scripts/write-openapi.mjs"
+  },
+  "dependencies": {
+    "@cushionlend/shared": "0.0.0",
+    "@scure/base": "2.4.0",
+    "decimal.js": "10.6.0",
+    "express": "5.3.0",
+    "helmet": "9.0.0",
+    "mongodb": "7.10.0",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6"
+  }
+}

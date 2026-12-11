@@ -54,57 +54,75 @@ describe("Yaci provider compatibility", () => {
     });
   });
 
-  it.each([undefined, 0, 42])("fetches ordered cost models for epoch %s", async (epoch) => {
-    body = {
-      cost_models_raw: {
-        PlutusV3: [30, -31, 32],
-        PlutusV1: [10, 11],
-        PlutusV2: [20, 21],
-      },
-    };
-    const provider = createProvider({ kind: "yaci", url: `${baseUrl}/` });
-    await expect(provider.fetchCostModels(epoch)).resolves.toEqual([
-      [10, 11], [20, 21], [30, -31, 32],
-    ]);
-    expect(request.method).toBe("GET");
-    expect(request.url).toBe(`/api/v1/epochs/${epoch ?? "latest"}/parameters`);
-  });
+  it.each([undefined, 0, 42])(
+    "fetches ordered cost models for epoch %s",
+    async (epoch) => {
+      body = {
+        cost_models_raw: {
+          PlutusV3: [30, -31, 32],
+          PlutusV1: [10, 11],
+          PlutusV2: [20, 21],
+        },
+      };
+      const provider = createProvider({ kind: "yaci", url: `${baseUrl}/` });
+      await expect(provider.fetchCostModels(epoch)).resolves.toEqual([
+        [10, 11],
+        [20, 21],
+        [30, -31, 32],
+      ]);
+      expect(request.method).toBe("GET");
+      expect(request.url).toBe(
+        `/api/v1/epochs/${epoch ?? "latest"}/parameters`,
+      );
+    },
+  );
 
-  it.each([undefined, [], [1, "2"]])("rejects missing or malformed cost models: %j", async (model) => {
-    body = { cost_models_raw: { PlutusV1: [1], PlutusV2: [2], PlutusV3: model } };
-    const provider = createProvider({ kind: "yaci", url: baseUrl });
-    await expect(provider.fetchCostModels()).rejects.toThrow(
-      "Yaci returned no valid cost model for PlutusV3",
-    );
-  });
+  it.each([undefined, [], [1, "2"]])(
+    "rejects missing or malformed cost models: %j",
+    async (model) => {
+      body = {
+        cost_models_raw: { PlutusV1: [1], PlutusV2: [2], PlutusV3: model },
+      };
+      const provider = createProvider({ kind: "yaci", url: baseUrl });
+      await expect(provider.fetchCostModels()).rejects.toThrow(
+        "Yaci returned no valid cost model for PlutusV3",
+      );
+    },
+  );
 
-  it.each([200, 202])("accepts evaluation budgets with HTTP %i", async (code) => {
-    status = code;
-    const provider = createProvider({ kind: "yaci", url: `${baseUrl}/` });
-    await expect(provider.evaluateTx("84a700")).resolves.toEqual([
-      { tag: "MINT", index: 0, budget: { mem: 34914, steps: 11964079 } },
-      { tag: "SPEND", index: 1, budget: { mem: 42000, steps: 13000000 } },
-    ]);
-    expect(request).toEqual({
-      method: "POST",
-      url: "/api/v1/utils/txs/evaluate",
-      type: "application/cbor",
-      body: "84a700",
-    });
-  });
+  it.each([200, 202])(
+    "accepts evaluation budgets with HTTP %i",
+    async (code) => {
+      status = code;
+      const provider = createProvider({ kind: "yaci", url: `${baseUrl}/` });
+      await expect(provider.evaluateTx("84a700")).resolves.toEqual([
+        { tag: "MINT", index: 0, budget: { mem: 34914, steps: 11964079 } },
+        { tag: "SPEND", index: 1, budget: { mem: 42000, steps: 13000000 } },
+      ]);
+      expect(request).toEqual({
+        method: "POST",
+        url: "/api/v1/utils/txs/evaluate",
+        type: "application/cbor",
+        body: "84a700",
+      });
+    },
+  );
 
-  it.each([200, 202])("accepts a submitted transaction hash with HTTP %i", async (code) => {
-    status = code;
-    body = "65d9e40ff443d23d6d5d23c49ad8a041a27f6cc3c74bfbc5cb7f79923942d694";
-    const provider = createProvider({ kind: "yaci", url: baseUrl });
-    await expect(provider.submitTx("84a700")).resolves.toBe(body);
-    expect(request).toEqual({
-      method: "POST",
-      url: "/api/v1/tx/submit",
-      type: "text/plain",
-      body: "84a700",
-    });
-  });
+  it.each([200, 202])(
+    "accepts a submitted transaction hash with HTTP %i",
+    async (code) => {
+      status = code;
+      body = "65d9e40ff443d23d6d5d23c49ad8a041a27f6cc3c74bfbc5cb7f79923942d694";
+      const provider = createProvider({ kind: "yaci", url: baseUrl });
+      await expect(provider.submitTx("84a700")).resolves.toBe(body);
+      expect(request).toEqual({
+        method: "POST",
+        url: "/api/v1/tx/submit",
+        type: "text/plain",
+        body: "84a700",
+      });
+    },
+  );
 
   it("rejects a successful response without a valid transaction hash", async () => {
     body = { error: "submission failed" };
@@ -123,23 +141,31 @@ describe("Yaci provider compatibility", () => {
     );
   });
 
-  it.each([400, 500])("preserves evaluation errors with HTTP %i", async (code) => {
-    status = code;
-    body = { error: "script validation failed" };
-    const provider = createProvider({ kind: "yaci", url: baseUrl });
-    await expect(provider.evaluateTx("84a700")).rejects.toThrow(
-      `Yaci utils/txs/evaluate failed (HTTP ${code}): {"error":"script validation failed"}`,
-    );
-  });
+  it.each([400, 500])(
+    "preserves evaluation errors with HTTP %i",
+    async (code) => {
+      status = code;
+      body = { error: "script validation failed" };
+      const provider = createProvider({ kind: "yaci", url: baseUrl });
+      await expect(provider.evaluateTx("84a700")).rejects.toThrow(
+        `Yaci utils/txs/evaluate failed (HTTP ${code}): {"error":"script validation failed"}`,
+      );
+    },
+  );
 
-  it.each([200, 202])("rejects missing budgets even with HTTP %i", async (code) => {
-    status = code;
-    body = { result: { EvaluationFailure: { "mint:0": "validator failed" } } };
-    const provider = createProvider({ kind: "yaci", url: baseUrl });
-    await expect(provider.evaluateTx("84a700")).rejects.toThrow(
-      "Yaci returned no evaluation budgets",
-    );
-  });
+  it.each([200, 202])(
+    "rejects missing budgets even with HTTP %i",
+    async (code) => {
+      status = code;
+      body = {
+        result: { EvaluationFailure: { "mint:0": "validator failed" } },
+      };
+      const provider = createProvider({ kind: "yaci", url: baseUrl });
+      await expect(provider.evaluateTx("84a700")).rejects.toThrow(
+        "Yaci returned no evaluation budgets",
+      );
+    },
+  );
 
   it.each([
     { "unknown:0": { memory: 1, steps: 2 } },

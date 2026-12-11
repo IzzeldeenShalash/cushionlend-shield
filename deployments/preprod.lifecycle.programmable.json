@@ -1,0 +1,500 @@
+{
+  "manifestSha256": "2b1179d0d72365be7e897cb9e9452671336385a6af9a4c8a5499d5d5a94a8326",
+  "evidence": {
+    "transactions": {
+      "post 1 programmable lender offer": {
+        "txHash": "24b332403f51c7c381bd84ef8c1958247b0624d870c98b845eee3265b48e5660",
+        "block": "b2e9baeb06472283908b1d3bfba2eddd305bfd37789b6f48b284da274502dbba",
+        "signers": [
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981"
+        ],
+        "budget": {
+          "signedBytes": 1304,
+          "maxTxSize": 16384,
+          "mem": "347694",
+          "steps": "157095171",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "post 2 programmable protection": {
+        "txHash": "1370028096057ff3c9f0dda9c70b70dd51fecda59128639f6d94726710955453",
+        "block": "a8d6c7093b19cd438c90de7cf0a6c006d0719b6f9276bcaf86c55e5d543fab34",
+        "signers": [
+          "1c69c90117917dac9bffbdeb15afb0fb1f8c70ef5f0b63b8451daa41"
+        ],
+        "budget": {
+          "signedBytes": 1357,
+          "maxTxSize": 16384,
+          "mem": "354198",
+          "steps": "155527837",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "cancel programmable protection": {
+        "txHash": "bc418c602cdda94030ef7a87667ebf25783ed3c40a28fbb5af7b24a65a050e68",
+        "block": "2c92b9da8d98f5ad72519fc1bb7666d6bcda0043a92a53110f3428e2cb8f567b",
+        "signers": [
+          "1c69c90117917dac9bffbdeb15afb0fb1f8c70ef5f0b63b8451daa41"
+        ],
+        "budget": {
+          "signedBytes": 1270,
+          "maxTxSize": 16384,
+          "mem": "1078211",
+          "steps": "446267453",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "cancel programmable lender offer": {
+        "txHash": "e41b0f0f61e931a98b228ff0bee1bdb750fb614f3935e7c042c1f6f97dacb1de",
+        "block": "3742a593f23364ee28daef723f7ac40a67a14b07ee4b9a599e855a96b40c3d13",
+        "signers": [
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981"
+        ],
+        "budget": {
+          "signedBytes": 1270,
+          "maxTxSize": 16384,
+          "mem": "1081383",
+          "steps": "447292405",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "post 5 programmable lender offer": {
+        "txHash": "9c5e54f24df38dce7dda2d180e437ff9d3c2ee3b8ce2d313598b24164d91ce0f",
+        "block": "17fb99c117794c90527655f12d4b192e59bd901aac604c41cf41acd476ed9e50",
+        "signers": [
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981"
+        ],
+        "budget": {
+          "signedBytes": 1302,
+          "maxTxSize": 16384,
+          "mem": "347694",
+          "steps": "157095171",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "accept unprotected programmable loan": {
+        "txHash": "889ddabbe5f0b7f683361329d303596fa525c04e25582213a57475ff6e572a63",
+        "block": "f8aa3d264c3a640b43bf0b5844cada95bf2e0a0842cbb5f5767d672a0010928e",
+        "signers": [
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 2145,
+          "maxTxSize": 16384,
+          "mem": "2731304",
+          "steps": "1250915847",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "partially repay programmable loan": {
+        "txHash": "6cc878bcfce74a2b93b93cb8d31c5cd0e02c829a3af05d3c853c17cac85c4e96",
+        "block": "3f547130de071b39f01973d3e23bcfd6f230a31c7788bf90db822980d183213f",
+        "signers": [
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 2223,
+          "maxTxSize": 16384,
+          "mem": "2445216",
+          "steps": "1055393303",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "repay unprotected programmable loan": {
+        "txHash": "fb6b66cbdc1645c572bf67635a2b81705befcd85afe91dfec0747a13da107646",
+        "block": "e78c258978af83195d210cc1d6aca7fba6ee1e008e94e557b6bc8f1c87cdce70",
+        "signers": [
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 1856,
+          "maxTxSize": 16384,
+          "mem": "2710257",
+          "steps": "1077945884",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": true
+      },
+      "post 9 programmable lender offer": {
+        "txHash": "869293b7318c03267e1196f22fc40577d3ddb91fd1e1dbd22a73f898c3cefcb1",
+        "block": "47b2736b6e82bf85c05607df43141549cd98921dcd0d21885ae6059975b7fc98",
+        "signers": [
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981"
+        ],
+        "budget": {
+          "signedBytes": 1363,
+          "maxTxSize": 16384,
+          "mem": "455172",
+          "steps": "193820600",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "post 10 programmable protection": {
+        "txHash": "c22c18288453b4d3bad02bbd46fe8996d2064e6084f0fa715ac75d4a786e51f4",
+        "block": "4eaa6960c2c981af59011bd9b3cd307983ade5a32b9a47b120c09d198b1feec4",
+        "signers": [
+          "1c69c90117917dac9bffbdeb15afb0fb1f8c70ef5f0b63b8451daa41"
+        ],
+        "budget": {
+          "signedBytes": 1357,
+          "maxTxSize": 16384,
+          "mem": "351962",
+          "steps": "154881576",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "post 11 programmable protection": {
+        "txHash": "312151cad38eb326e70a61185f9a7afc016f55cd2f7a1f7ac445330ea5094d41",
+        "block": "f38fff9d3d9ab6f840e24e7c5edff46faac9f5960ef28b708ef587ccf6c814af",
+        "signers": [
+          "c06210d6fee8f8c2606d5663ba49bd12634d3997ee44679a673a2e3c"
+        ],
+        "budget": {
+          "signedBytes": 1357,
+          "maxTxSize": 16384,
+          "mem": "351962",
+          "steps": "154881576",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "post 12 programmable protection": {
+        "txHash": "23b038aba1a7e6da0ddf8cadb691e9090fc0aa11c5ac716b688d36165abea76a",
+        "block": "aff5f1c26d8c90637ae1347b758a063c4df92d3475a819ae5a903976a582e233",
+        "signers": [
+          "8a3239961792bfceb9418d41c27d93195d73c5a5848118461652287a"
+        ],
+        "budget": {
+          "signedBytes": 1357,
+          "maxTxSize": 16384,
+          "mem": "351962",
+          "steps": "154881576",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "accept three-protector programmable loan": {
+        "txHash": "8667fc941375252c1c25069a98f11c2d00c71bcdaa72d14e7aeca2264d713b41",
+        "block": "9cfefbd493730ab307443fcaa0f9d99ee622dacbeabc0c5b106ae035f621ed20",
+        "signers": [
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 4132,
+          "maxTxSize": 16384,
+          "mem": "7498350",
+          "steps": "3346987011",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "assign programmable lender position": {
+        "txHash": "4a9359729f65742457021b69fcc7497bfe210f368fd7bfea9b7741d163aeee7f",
+        "block": "ee48e31244290d974e3b0eea27d9bdb68b75381204bdb54f65ba0f4585694aba",
+        "signers": [
+          "1772c23974d272f8ea17c0b3e31da53c4004b85559bc6f4fa2642c73",
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981",
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 2793,
+          "maxTxSize": 16384,
+          "mem": "2750666",
+          "steps": "1222602565",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "assign programmable protector position": {
+        "txHash": "c9d4f979a1721c58add00228597030711f7e2ca045457e7a600fca960a144dd7",
+        "block": "09972fafdebe21a872339f29da961c18b91b409833fcfcbecc4495c2084dc2ba",
+        "signers": [
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981",
+          "1c69c90117917dac9bffbdeb15afb0fb1f8c70ef5f0b63b8451daa41",
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 2794,
+          "maxTxSize": 16384,
+          "mem": "2775912",
+          "steps": "1229944524",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "partially repay protected programmable loan": {
+        "txHash": "35e907edcd1f812d48fd73e2c3edd87d4a1d402fa9d63e723f0528196bc9ed36",
+        "block": "607d12eed1a293504e144bcdaa7b453ad5b2780d3f38bc912f89af673ea85948",
+        "signers": [
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 3276,
+          "maxTxSize": 16384,
+          "mem": "4080379",
+          "steps": "1772125456",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "post 17 programmable lender offer": {
+        "txHash": "6c807f18e5d9cef413e233d4dbacb976d6e0016454aef0f1a932f1c4b824ef15",
+        "block": "6a1605d23613475c8dc2cc30389c70e88e62e80172997b3f21c68d5b24c686ce",
+        "signers": [
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981"
+        ],
+        "budget": {
+          "signedBytes": 1357,
+          "maxTxSize": 16384,
+          "mem": "455172",
+          "steps": "193820600",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "refinance programmable loan": {
+        "txHash": "e5b33806008584947910cf5231844c8fad5fdda24987e66d5d20a6588c8cef0c",
+        "block": "88c0a868f201bad6ff81c41eded1a5d4c62ff0085cb49750cf627b6f413a1cde",
+        "signers": [
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 3480,
+          "maxTxSize": 16384,
+          "mem": "5617935",
+          "steps": "2397303432",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "repay refinanced programmable loan": {
+        "txHash": "1c48c4ca1c8dd88e0240cf2c8d17d2f8c1156438e54791b6a96a5e11bd4741bf",
+        "block": "6a69832ebd2b4874adc97386f2f42d5fea381dacfdd8b7ac1e47227f72fc3543",
+        "signers": [
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 1961,
+          "maxTxSize": 16384,
+          "mem": "2911401",
+          "steps": "1164838414",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "post 20 programmable lender offer": {
+        "txHash": "87bf89834ed0b3e04c19055324bdae57a027789adb537ad6832e0a99522d26e1",
+        "block": "7ba3a4b8472f927ca76a3b682e2f0b6b839fa67bfe01ff87d71aa100909ee611",
+        "signers": [
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981"
+        ],
+        "budget": {
+          "signedBytes": 1405,
+          "maxTxSize": 16384,
+          "mem": "455172",
+          "steps": "193820600",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "post 21 programmable protection": {
+        "txHash": "4c4117816de1867b808bcdb3c800b460df16e475385627d970c55b3e7bceee05",
+        "block": "c3e9cf529ed0c332c109dfd0a042572f2e4bfd946c25b5a16457dc5fbc11a709",
+        "signers": [
+          "c06210d6fee8f8c2606d5663ba49bd12634d3997ee44679a673a2e3c"
+        ],
+        "budget": {
+          "signedBytes": 1405,
+          "maxTxSize": 16384,
+          "mem": "351962",
+          "steps": "154881576",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "accept protected programmable loan for repayment": {
+        "txHash": "7dee12e6ceb8aa84d01d9a91bfdf7f5da277c911061e11ebc975622dd44aaf42",
+        "block": "57675d603b283797dbec44e5203fab9db7a5f737a9f0bf68febc70f14be38137",
+        "signers": [
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 2996,
+          "maxTxSize": 16384,
+          "mem": "4581152",
+          "steps": "2035141554",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "repay protected programmable loan with borrower only": {
+        "txHash": "83d9746d21656fa9d3c90835fde71e6007d976b946cd45c4f14d961ac1ab25db",
+        "block": "bc9be831fc80d5ed279f23facaf520120cb9b601a6e15c028246d296e24648dd",
+        "signers": [
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 2186,
+          "maxTxSize": 16384,
+          "mem": "3411598",
+          "steps": "1360927516",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "post 24 programmable lender offer": {
+        "txHash": "b37c02b36eb34de08e6a851fa8f4c9acb678728bd5974a7a8c91592d9ace1620",
+        "block": "4103ef3de3a994c7deaf7d685166a3b35a55e383ee331ff54a6d31a6c7a9f8d5",
+        "signers": [
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981"
+        ],
+        "budget": {
+          "signedBytes": 1401,
+          "maxTxSize": 16384,
+          "mem": "455172",
+          "steps": "193820600",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "accept unprotected programmable loan for default": {
+        "txHash": "0f7b216604f33a1dac234715c92037bccb652824155e44efa66d1fe8f334ed7a",
+        "block": "0ceaac13a700e2f1d6626eb2e67099d3c495d2f4c21741e0329364f99c875611",
+        "signers": [
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 2187,
+          "maxTxSize": 16384,
+          "mem": "2748804",
+          "steps": "1255914022",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "post 26 programmable lender offer": {
+        "txHash": "0bea96a95d8e8910eea9a7ce0d1c0882b248e65ee951647175f8bb7b06ca55a0",
+        "block": "cc00aad4dacb1623fc49c87e79ecf37ab5c3fbf3ec2310cd097245b9b11ffc94",
+        "signers": [
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981"
+        ],
+        "budget": {
+          "signedBytes": 1409,
+          "maxTxSize": 16384,
+          "mem": "455172",
+          "steps": "193820600",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "post 27 programmable protection": {
+        "txHash": "5e9541a27e00a5f06c9819850eaf7220ee1049d9fb7fae347455c6779526de74",
+        "block": "8633a5d24077083b624448def0ae55383e4b505ef2a3e1b68853f554cc16b9a4",
+        "signers": [
+          "1c69c90117917dac9bffbdeb15afb0fb1f8c70ef5f0b63b8451daa41"
+        ],
+        "budget": {
+          "signedBytes": 1355,
+          "maxTxSize": 16384,
+          "mem": "310501",
+          "steps": "140766002",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "accept programmable loan for default": {
+        "txHash": "4735da371f4d729a6d73b67a913b21fbfb1403cf14fe0d434aedb27f42330f29",
+        "block": "fc1bd4e37751a2ee85569fd1ea1ad148c7319a507dc761b92d496db808b1cab0",
+        "signers": [
+          "50a0ce57855859657abbbdaddff364153344208ccb2671da3bd1e17a"
+        ],
+        "budget": {
+          "signedBytes": 3002,
+          "maxTxSize": 16384,
+          "mem": "4581152",
+          "steps": "2035149910",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      },
+      "claim matured protected programmable loan": {
+        "txHash": "34e7d64627fd58da857f81c8f228f53672a0dbceb81f56e90e73970f05cc3f07",
+        "block": "ae6b701dbaa9d6d0cb298b0bc792e588f0de9203ae97ea9ea14f9c2a4fafdf77",
+        "signers": [
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981"
+        ],
+        "budget": {
+          "signedBytes": 1538,
+          "maxTxSize": 16384,
+          "mem": "2100094",
+          "steps": "832883610",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": true
+      },
+      "claim matured unprotected programmable loan": {
+        "txHash": "5571f985b425b4dadc1f8e386f12fc47284ce9ac7600b3a0a0531e22f2539dbf",
+        "block": "3fd371e3fe13346d3245b5d61c2b7f9cf3f7606fe752b8b50c2b2a972e68fcb6",
+        "signers": [
+          "6b6ce8ffd40c54858954423703686cccc78334b08196f9a03f247981"
+        ],
+        "budget": {
+          "signedBytes": 1455,
+          "maxTxSize": 16384,
+          "mem": "1921762",
+          "steps": "755709814",
+          "maxMem": "17500000",
+          "maxSteps": "10000000000"
+        },
+        "cliExit": false
+      }
+    },
+    "rejected": {
+      "preprodConfig": true,
+      "wrongExactAsset": true,
+      "wrongScriptReference": true,
+      "nativeReadsProgrammableOffer": true,
+      "loanAuthOutsideVault": true,
+      "payoutOutsideCustody": true,
+      "prematureDefault": true
+    }
+  }
+}

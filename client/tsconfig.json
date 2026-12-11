@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [],
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": [
+    "src/config.ts",
+    "src/query-keys.ts",
+    "src/features/activity/notifications.ts"
+  ]
+}

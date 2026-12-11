@@ -6,7 +6,13 @@ build:
     @cp -f plutus.json ../blueprint/plutus.json
 
 test:
-    @aiken check
+    @aiken check -D --seed 8082026 --max-success 300
+
+lint:
+    @aiken fmt --check
+
+format:
+    @aiken fmt
 
 clean:
     @rm -rf build/

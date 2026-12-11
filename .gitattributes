@@ -1,0 +1,13 @@
+# Preserve the byte-for-byte master specification from the user.
+MCP.md -text
+
+# Use the same source line endings for formatter checks on Windows and WSL.
+*.sh text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.ak text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.cjs text eol=lf

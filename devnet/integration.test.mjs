@@ -52,19 +52,28 @@ function fail(msg) {
 // INDEXER_URL via the environment; otherwise we read the shared ../.env (e.g. a
 // persistent devnet started with `just dev`). The environment wins.
 const fileEnv = readEnv(envPath);
-const indexerUrl = (process.env.INDEXER_URL ?? fileEnv.INDEXER_URL ?? "").trim();
+const indexerUrl = (
+  process.env.INDEXER_URL ??
+  fileEnv.INDEXER_URL ??
+  ""
+).trim();
 
 // When set, a devnet is mandatory: every graceful skip below becomes a hard
 // failure. The end-to-end CI smoke test sets this so a pass proves the seam
 // actually ran (see scripts/devnet-test.sh).
-const requireDevnet = (process.env.CARDANO_INIT_REQUIRE_DEVNET ?? "").trim() !== "";
+const requireDevnet =
+  (process.env.CARDANO_INIT_REQUIRE_DEVNET ?? "").trim() !== "";
 
 if (!indexerUrl) {
   if (requireDevnet) {
-    fail("No INDEXER_URL, but CARDANO_INIT_REQUIRE_DEVNET is set — a live devnet was required.");
+    fail(
+      "No INDEXER_URL, but CARDANO_INIT_REQUIRE_DEVNET is set — a live devnet was required.",
+    );
   }
   skip("No INDEXER_URL in ../.env — no local devnet configured.");
-  console.log("  Start one with:  just dev   (writes INDEXER_URL into ../.env)");
+  console.log(
+    "  Start one with:  just dev   (writes INDEXER_URL into ../.env)",
+  );
   console.log("  Skipping the devnet integration test.");
   process.exit(0);
 }
@@ -90,10 +99,16 @@ async function getJson(path) {
   }
   // Still unreachable: the URL is likely stale (devnet not running). Degrade.
   if (requireDevnet) {
-    fail(`Devnet required (CARDANO_INIT_REQUIRE_DEVNET) but ${path} is unreachable (${lastErr?.code ?? lastErr?.name ?? "error"}).`);
+    fail(
+      `Devnet required (CARDANO_INIT_REQUIRE_DEVNET) but ${path} is unreachable (${lastErr?.code ?? lastErr?.name ?? "error"}).`,
+    );
   }
-  skip(`Devnet path ${path} is not reachable (${lastErr?.code ?? lastErr?.name ?? "error"}).`);
-  console.log("  `just test` starts a devnet automatically; or run one with `just dev`.");
+  skip(
+    `Devnet path ${path} is not reachable (${lastErr?.code ?? lastErr?.name ?? "error"}).`,
+  );
+  console.log(
+    "  `just test` starts a devnet automatically; or run one with `just dev`.",
+  );
   console.log("  Skipping the devnet integration test.");
   process.exit(0);
 }
@@ -107,9 +122,13 @@ async function main() {
   //    response proves the Yaci Store indexer is serving the chain.
   const block = await getJson("blocks/latest");
   if (typeof block.hash !== "string" || typeof block.slot !== "number") {
-    fail(`Latest block missing expected fields: ${JSON.stringify(block).slice(0, 200)}`);
+    fail(
+      `Latest block missing expected fields: ${JSON.stringify(block).slice(0, 200)}`,
+    );
   }
-  pass(`Indexer serving the chain (latest block: hash=${block.hash}, height=${block.height}, slot=${block.slot}).`);
+  pass(
+    `Indexer serving the chain (latest block: hash=${block.hash}, height=${block.height}, slot=${block.slot}).`,
+  );
 
   // 2. Blueprint — produced by the on-chain `just build`. Optional: a project
   //    may not have built (or may not have) an on-chain component yet.
@@ -120,13 +139,19 @@ async function main() {
     } catch (err) {
       fail(`../blueprint/plutus.json is not valid JSON: ${err.message}`);
     }
-    const validators = Array.isArray(blueprint.validators) ? blueprint.validators : [];
+    const validators = Array.isArray(blueprint.validators)
+      ? blueprint.validators
+      : [];
     if (validators.length === 0) {
       fail("../blueprint/plutus.json has no validators.");
     }
-    pass(`Blueprint loaded: ${validators.length} validator(s) ready to deploy against the devnet.`);
+    pass(
+      `Blueprint loaded: ${validators.length} validator(s) ready to deploy against the devnet.`,
+    );
   } else {
-    skip("No ../blueprint/plutus.json yet — build the on-chain component to deploy against the devnet.");
+    skip(
+      "No ../blueprint/plutus.json yet — build the on-chain component to deploy against the devnet.",
+    );
   }
 
   console.log("\nDevnet integration smoke test passed.");

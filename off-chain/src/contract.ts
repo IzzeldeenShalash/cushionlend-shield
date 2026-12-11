@@ -1,23 +1,23 @@
 import {
+  type BuiltinByteString,
   builtinByteString,
-  BuiltinByteString,
-  Integer,
-  List,
+  type Integer,
+  type List,
   mConStr0,
   mConStr1,
   outputReference,
   stringToHex,
 } from "@meshsdk/common";
 import {
-  Asset,
+  type Asset,
   deserializeDatum,
-  IEvaluator,
-  IFetcher,
-  ISubmitter,
+  type IEvaluator,
+  type IFetcher,
+  type ISubmitter,
   MeshTxBuilder,
   resolveScriptHash,
   serializePlutusScript,
-  UTxO,
+  type UTxO,
 } from "@meshsdk/core";
 import { applyParamsToScript } from "@meshsdk/core-cst";
 
@@ -87,7 +87,9 @@ export function findValidator(blueprint: Blueprint, suffix: string): string {
 }
 
 /** Pull the gift_card (mint) and redeem (spend) validators out of a blueprint. */
-export function getGiftCardValidators(blueprint: Blueprint): GiftCardValidators {
+export function getGiftCardValidators(
+  blueprint: Blueprint,
+): GiftCardValidators {
   return {
     giftCard: findValidator(blueprint, "gift_card.mint"),
     redeem: findValidator(blueprint, "redeem.spend"),
@@ -145,7 +147,7 @@ export type GiftCardContractInput = {
   evaluator?: IEvaluator;
   /** The wallet that funds, signs, and submits. */
   wallet: GiftCardWallet;
-  /** 0 for testnets (preview/preprod), 1 for mainnet. */
+  /** Cardano test-network address ID. */
   networkId: number;
 };
 
@@ -159,6 +161,9 @@ export class GiftCardContract {
   private readonly redeemCompiledCode: string;
 
   constructor(input: GiftCardContractInput) {
+    if (input.networkId !== 0) {
+      throw new Error("The scaffold only supports Cardano test networks.");
+    }
     this.fetcher = input.fetcher;
     this.submitter = input.submitter;
     // Fall back to the submitter as evaluator (BlockfrostProvider / YaciProvider
@@ -166,7 +171,8 @@ export class GiftCardContract {
     this.evaluator =
       input.evaluator ??
       (input.submitter != null &&
-      typeof (input.submitter as { evaluateTx?: unknown }).evaluateTx === "function"
+      typeof (input.submitter as { evaluateTx?: unknown }).evaluateTx ===
+        "function"
         ? (input.submitter as unknown as IEvaluator)
         : undefined);
     this.wallet = input.wallet;
@@ -206,7 +212,10 @@ export class GiftCardContract {
 
   /** Apply the (token name, policy id) parameters to the redeem spend script. */
   private redeemCbor(tokenNameHex: string, policyId: string): string {
-    return applyParamsToScript(this.redeemCompiledCode, [tokenNameHex, policyId]);
+    return applyParamsToScript(this.redeemCompiledCode, [
+      tokenNameHex,
+      policyId,
+    ]);
   }
 
   private getScriptAddress(scriptCbor: string): string {
@@ -264,7 +273,8 @@ export class GiftCardContract {
     tokenName: string,
     giftValue: Asset[],
   ): Promise<string> => {
-    const { utxos, walletAddress, collateral } = await this.getWalletInfoForTx();
+    const { utxos, walletAddress, collateral } =
+      await this.getWalletInfoForTx();
     const tokenNameHex = stringToHex(tokenName);
     const firstUtxo = utxos[0];
     if (firstUtxo === undefined) throw new Error("No UTxOs available");
@@ -312,16 +322,22 @@ export class GiftCardContract {
    * script address (see `getGiftCardUtxo`). Returns the UNSIGNED transaction hex.
    */
   redeemGiftCard = async (giftCardUtxo: UTxO): Promise<string> => {
-    const { utxos, walletAddress, collateral } = await this.getWalletInfoForTx();
+    const { utxos, walletAddress, collateral } =
+      await this.getWalletInfoForTx();
 
-    const inlineDatum = deserializeDatum<List>(
-      giftCardUtxo.output.plutusData!,
-    ).list;
+    const data = giftCardUtxo.output.plutusData;
+    if (!data)
+      throw new Error("The gift-card output is missing its inline datum.");
+    const inlineDatum = deserializeDatum<List>(data).list;
     const paramTxHash = (inlineDatum[0] as BuiltinByteString).bytes;
     const paramTxId = (inlineDatum[1] as Integer).int as number;
     const tokenNameHex = (inlineDatum[2] as BuiltinByteString).bytes;
 
-    const giftCardScript = this.giftCardCbor(tokenNameHex, paramTxHash, paramTxId);
+    const giftCardScript = this.giftCardCbor(
+      tokenNameHex,
+      paramTxHash,
+      paramTxId,
+    );
     const policyId = resolveScriptHash(giftCardScript, LANGUAGE_VERSION);
     const redeemScript = this.redeemCbor(tokenNameHex, policyId);
 

@@ -1,0 +1,12 @@
+{
+  "aiken": "1.1.24",
+  "just": "1.59.0",
+  "yaciDevKit": "0.12.0",
+  "devnet": {
+    "cardanoNode": "11.0.1",
+    "yaciStore": "2.0.7",
+    "yano": "0.1.0-pre17",
+    "ogmios": "7.0.0",
+    "kupo": "2.12.0"
+  }
+}

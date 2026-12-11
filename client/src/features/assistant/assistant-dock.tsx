@@ -1,0 +1,666 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  ArrowRight,
+  ArrowUp,
+  ListChecks,
+  Maximize2,
+  MessageCircle,
+  Minimize2,
+  RotateCcw,
+  ShieldAlert,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link, useLocation } from "react-router";
+import { apiGet, apiPost } from "../../lib/api";
+import { cn } from "../../lib/cn";
+import {
+  type AssistantStatus,
+  MAX_QUESTION,
+  PREF_KEY,
+  reasonText,
+} from "../risk/assistant/model";
+import type { AgentAction } from "./agent";
+import { Mascot } from "./mascot";
+import { AgentTask, type TaskRecord, taskTitle } from "./tasks";
+import { useDraggableDock } from "./use-draggable-dock";
+
+type GuideAnswer = {
+  source: "model" | "rules" | "refusal";
+  label: string;
+  answer: string;
+  cited: { id: string; label: string; text: string }[];
+  route: { id: string; path: string; label: string } | null;
+  actions: AgentAction[];
+  followUps: string[];
+  supported: boolean;
+  fallbackReason: string | null;
+  elapsedMs: number;
+  disclaimer: string;
+};
+
+type AssistantMessage = {
+  id: number;
+  who: "assistant";
+  question: string;
+  answer: GuideAnswer;
+  tasks: TaskRecord[];
+};
+type Message =
+  | { id: number; who: "user"; text: string }
+  | AssistantMessage
+  | { id: number; who: "error"; text: string; question: string };
+
+/** The guide's screen id for a path (context for the assistant). */
+export function pageOf(path: string): string | null {
+  if (path === "/app" || path === "/app/") return "dashboard";
+  const table: [string, string][] = [
+    ["/app/market/new", "lend"],
+    ["/app/market", "borrow"],
+    ["/app/borrow", "borrow"],
+    ["/app/portfolio", "portfolio"],
+    ["/app/activity", "activity"],
+    ["/app/notifications", "notifications"],
+    ["/app/protection", "protection"],
+    ["/app/positions", "secondary"],
+    ["/app/risk", "risk"],
+    ["/app/explorer", "explorer"],
+    ["/app/xray", "xray"],
+    ["/app/security", "security"],
+    ["/app/analytics", "analytics"],
+    ["/app/contracts", "contracts"],
+    ["/app/status", "status"],
+    ["/app/settings", "settings"],
+    ["/docs", "docs"],
+  ];
+  return table.find(([p]) => path.startsWith(p))?.[1] ?? null;
+}
+
+const STARTERS = [
+  "Find me the cheapest offer",
+  "Show my profile and how to improve it",
+  "Is everything working?",
+  "Make the app purple",
+  "Lend 500 tUSDM with 25 interest for 14 days",
+  "What can you do?",
+];
+
+function readPref() {
+  try {
+    return window.localStorage.getItem(PREF_KEY) !== "false";
+  } catch {
+    return true;
+  }
+}
+
+const SOURCE_TONE: Record<GuideAnswer["source"], string> = {
+  model: "bg-[color:var(--tc-fde8ec)] text-[color:var(--tc-a3112e)]",
+  rules: "bg-[#efe6ea] text-[#5a464e]",
+  refusal: "bg-[#fdebc9] text-[#8a5200]",
+};
+
+const chip =
+  "rounded-full border border-[color:var(--tc-f3b8c5)] bg-white/70 text-left font-medium text-[color:var(--tc-a3112e)] hover:bg-white";
+
+function Answer({
+  message,
+  onAsk,
+  last,
+}: {
+  message: AssistantMessage;
+  onAsk: (q: string) => void;
+  last: boolean;
+}) {
+  const { answer, tasks } = message;
+  return (
+    <div className="flex max-w-[94%] flex-col gap-[8px] self-start">
+      <div className="assistant-bubble rounded-[18px] rounded-tl-[6px] bg-white/85 px-[14px] py-[11px] shadow-[0_4px_14px_rgb(60_20_40/0.08)]">
+        <span
+          className={cn(
+            "inline-flex items-center gap-[5px] rounded-full px-[9px] py-[2px] text-[12px] font-semibold",
+            SOURCE_TONE[answer.source],
+          )}
+        >
+          {answer.source === "refusal" ? (
+            <ShieldAlert aria-hidden className="size-[13px]" />
+          ) : (
+            <Sparkles aria-hidden className="size-[13px]" />
+          )}
+          {answer.label}
+        </span>
+        <p className="mt-[7px] text-[14.5px] leading-[21px] whitespace-pre-line text-[color:var(--tc-2a0d14)]">
+          {answer.answer}
+        </p>
+        {answer.fallbackReason && answer.source === "rules" ? (
+          <p className="mt-[6px] text-[12.5px] text-[color:var(--tc-5a464e)]">
+            Answered by the guide because {reasonText(answer.fallbackReason)}.
+          </p>
+        ) : null}
+        {answer.route && tasks.length === 0 ? (
+          <Link
+            to={answer.route.path}
+            className="dash-accent mt-[10px] inline-flex h-[34px] items-center gap-[7px] rounded-full px-[14px] text-[13.5px] font-semibold text-white"
+          >
+            Open {answer.route.label}
+            <ArrowRight aria-hidden className="size-[15px]" />
+          </Link>
+        ) : null}
+        {answer.cited.length ? (
+          <details className="mt-[9px] text-[13px] text-[color:var(--tc-3a2a31)]">
+            <summary className="cursor-pointer font-medium text-[color:var(--tc-5a464e)]">
+              Based on {answer.cited.length} fact
+              {answer.cited.length === 1 ? "" : "s"}
+            </summary>
+            <ul className="mt-[6px] flex flex-col gap-[6px]">
+              {answer.cited.map((f) => (
+                <li
+                  key={f.id}
+                  className="rounded-[10px] bg-[color:var(--tc-f7eef2)] px-[9px] py-[6px]"
+                >
+                  <span className="font-semibold">{f.label}.</span> {f.text}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </div>
+      {tasks.map((t) => (
+        <AgentTask key={t.id} task={t} />
+      ))}
+      {last && answer.followUps?.length ? (
+        <div className="flex flex-wrap gap-[6px]">
+          {answer.followUps.map((q) => (
+            <button
+              key={q}
+              type="button"
+              onClick={() => onAsk(q)}
+              className={cn(chip, "px-[11px] py-[4px] text-[12.5px]")}
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The Shield Assistant: an agent on every app screen. It talks with the
+ * user, answers from the app's guide and live figures through the local
+ * model (or the labelled rule-based guide), and carries out interface
+ * actions as visible tasks: open screens, search, recolour the app, run
+ * checks, show the user's own data (filled in this browser, never sent to
+ * the model), rank offers by a stated rule and fill in the Lend form. It
+ * never signs or moves funds.
+ */
+export function AssistantDock() {
+  const [open, setOpen] = useState(false);
+  const [wide, setWide] = useState(false);
+  const [tab, setTab] = useState<"chat" | "tasks">("chat");
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [draft, setDraft] = useState("");
+  const [useModel, setUseModel] = useState(readPref);
+  const { pathname } = useLocation();
+  const page = pageOf(pathname);
+  const titleId = useId();
+  const panelId = useId();
+  const input = useRef<HTMLTextAreaElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const dock = useDraggableDock();
+  const list = useRef<HTMLDivElement>(null);
+  const nextId = useRef(1);
+
+  const status = useQuery({
+    queryKey: ["assistant-status"],
+    queryFn: ({ signal }) =>
+      apiGet<AssistantStatus>("/api/v1/assistant/status", signal),
+    staleTime: 60_000,
+    retry: false,
+    enabled: open,
+  });
+  const history = messages.flatMap((m) =>
+    m.who === "assistant" && m.answer.source !== "refusal"
+      ? [{ question: m.question, answer: m.answer.answer.slice(0, 1200) }]
+      : [],
+  );
+  const ask = useMutation({
+    mutationFn: (question: string) =>
+      apiPost<GuideAnswer>("/api/v1/assistant/ask", {
+        question,
+        page,
+        useModel,
+        history: history.slice(-4),
+      }),
+    onSuccess: (answer, question) => {
+      const id = nextId.current++;
+      setMessages((m) => [
+        ...m,
+        {
+          id,
+          who: "assistant",
+          question,
+          answer,
+          tasks: (answer.actions ?? []).map((action, i) => ({
+            id: `${id}-${i}-${Date.now()}`,
+            action,
+            at: Date.now(),
+          })),
+        },
+      ]);
+    },
+    onError: (error, question) =>
+      setMessages((m) => [
+        ...m,
+        {
+          id: nextId.current++,
+          who: "error",
+          text: error instanceof Error ? error.message : "No answer.",
+          question,
+        },
+      ]),
+  });
+
+  useEffect(() => {
+    if (open && tab === "chat") input.current?.focus();
+  }, [open, tab]);
+  // Newest message in view.
+  const count = messages.length + (ask.isPending ? 1 : 0);
+  useEffect(() => {
+    if (count) list.current?.scrollTo({ top: list.current.scrollHeight });
+  }, [count]);
+
+  const send = (text: string) => {
+    const question = text.trim();
+    if (question.length < 3 || ask.isPending) return;
+    setTab("chat");
+    setMessages((m) => [
+      ...m,
+      { id: nextId.current++, who: "user", text: question },
+    ]);
+    setDraft("");
+    ask.mutate(question);
+  };
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+  const s = status.data;
+  const live = s?.available && useModel;
+  const tasks = messages.flatMap((m) => (m.who === "assistant" ? m.tasks : []));
+  const lastAssistant = [...messages]
+    .reverse()
+    .find((m) => m.who === "assistant")?.id;
+
+  // The panel opens on the button's side, at its height, kept on screen.
+  const panelHeight =
+    typeof window === "undefined"
+      ? 660
+      : Math.min(660, window.innerHeight - 120);
+  const panelBottom =
+    typeof window === "undefined"
+      ? 88
+      : Math.max(
+          12,
+          Math.min(
+            dock.spot.bottom + 72,
+            window.innerHeight - panelHeight - 12,
+          ),
+        );
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={open ? "Close Shield Assistant" : "Open Shield Assistant"}
+        aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown"
+        title="Shield Assistant (drag to move)"
+        onClick={() => {
+          if (dock.consumeDrag()) return;
+          if (open) close();
+          else setOpen(true);
+        }}
+        {...dock.handlers}
+        data-testid="assistant-open"
+        data-side={dock.spot.side}
+        data-dragging={dock.dragging || undefined}
+        style={dock.style}
+        className="assistant-fab fixed z-40 grid size-[64px] touch-none place-items-center rounded-full select-none"
+      >
+        <span
+          key={dock.landed}
+          className={cn(
+            "grid place-items-center",
+            dock.landed > 0 && !dock.dragging && "assistant-land",
+          )}
+        >
+          <Mascot
+            className="size-[60px]"
+            mood={
+              ask.isPending
+                ? "thinking"
+                : open || dock.dragging
+                  ? "listening"
+                  : "idle"
+            }
+          />
+        </span>
+      </button>
+      {dock.hint && !open ? (
+        <p
+          role="status"
+          className="assistant-hint fixed z-40 rounded-full bg-white/90 px-[12px] py-[6px] text-[13px] font-semibold text-[color:var(--tc-2a0d14)] shadow-[var(--shadow-lift)]"
+          style={
+            dock.spot.side === "left"
+              ? { left: 92, bottom: dock.spot.bottom + 18 }
+              : { right: 92, bottom: dock.spot.bottom + 18 }
+          }
+        >
+          Drag me anywhere
+        </p>
+      ) : null}
+      {open ? (
+        <section
+          id={panelId}
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby={titleId}
+          data-testid="assistant-panel"
+          data-wide={wide}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") close();
+          }}
+          style={
+            dock.spot.side === "left"
+              ? { left: 12, bottom: wide ? 88 : panelBottom }
+              : { right: 12, bottom: wide ? 88 : panelBottom }
+          }
+          className={cn(
+            "assistant-panel dash-glass fixed z-40 flex flex-col rounded-[24px] sm:mx-[8px]",
+            wide
+              ? "top-[20px] w-[min(560px,calc(100vw-24px))]"
+              : "h-[min(660px,calc(100dvh-120px))] w-[min(430px,calc(100vw-24px))]",
+          )}
+        >
+          <header className="relative z-[2] border-b border-white/60 px-[18px] pt-[14px] pb-[10px]">
+            <div className="flex items-start gap-[11px]">
+              <Mascot
+                className="size-[44px] shrink-0"
+                mood={ask.isPending ? "thinking" : "listening"}
+              />
+              <div className="min-w-0 flex-1">
+                <h2
+                  id={titleId}
+                  className="text-[17px] leading-[22px] font-bold text-[color:var(--tc-1e0a10)]"
+                >
+                  Shield Assistant
+                </h2>
+                <p
+                  className="mt-[2px] flex items-center gap-[6px] text-[12.5px] text-[color:var(--tc-5a464e)]"
+                  data-testid="dock-status"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "size-[8px] shrink-0 rounded-full",
+                      live
+                        ? "live-dot bg-[#1f9d45] text-[#1f9d45]"
+                        : "bg-[#b9a5ad]",
+                    )}
+                  />
+                  {status.isPending
+                    ? "Checking the local model…"
+                    : live
+                      ? `Local AI · ${s?.installed?.name ?? s?.model} · runs on this computer`
+                      : s?.available
+                        ? "App guide (rule-based) · local AI turned off"
+                        : "App guide (rule-based) · local model unavailable"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setWide((w) => !w)}
+                aria-label={
+                  wide ? "Make the assistant smaller" : "Expand the assistant"
+                }
+                className="grid size-[34px] shrink-0 place-items-center rounded-full text-[color:var(--tc-2a0d14)] hover:bg-white/70 max-sm:hidden"
+              >
+                {wide ? (
+                  <Minimize2 aria-hidden className="size-[16px]" />
+                ) : (
+                  <Maximize2 aria-hidden className="size-[16px]" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close assistant"
+                className="grid size-[34px] shrink-0 place-items-center rounded-full text-[color:var(--tc-2a0d14)] hover:bg-white/70"
+              >
+                <X aria-hidden className="size-[18px]" />
+              </button>
+            </div>
+            <div className="mt-[10px] flex gap-[6px]">
+              {(
+                [
+                  ["chat", "Chat", MessageCircle],
+                  [
+                    "tasks",
+                    `Tasks${tasks.length ? ` (${tasks.length})` : ""}`,
+                    ListChecks,
+                  ],
+                ] as const
+              ).map(([id, label, Icon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={tab === id}
+                  onClick={() => setTab(id)}
+                  className={cn(
+                    "inline-flex h-[30px] items-center gap-[6px] rounded-full px-[12px] text-[13px] font-semibold",
+                    tab === id
+                      ? "dash-accent text-white"
+                      : "bg-white/60 text-[color:var(--tc-5a464e)] hover:bg-white",
+                  )}
+                >
+                  <Icon aria-hidden className="size-[14px]" />
+                  {label}
+                </button>
+              ))}
+              {messages.length ? (
+                <button
+                  type="button"
+                  onClick={() => setMessages([])}
+                  className="ml-auto inline-flex h-[30px] items-center gap-[5px] rounded-full px-[10px] text-[12.5px] font-medium text-[color:var(--tc-5a464e)] hover:bg-white/70"
+                >
+                  <RotateCcw aria-hidden className="size-[13px]" /> New chat
+                </button>
+              ) : null}
+            </div>
+          </header>
+
+          <div
+            ref={list}
+            className="relative z-[2] flex min-h-0 flex-1 flex-col gap-[12px] overflow-y-auto px-[16px] py-[14px]"
+            aria-live="polite"
+          >
+            {tab === "tasks" ? (
+              tasks.length === 0 ? (
+                <p className="text-[14px] text-[color:var(--tc-5a464e)]">
+                  Tasks the assistant carries out for you appear here: screens
+                  it opened, checks it ran, rankings and data it showed.
+                </p>
+              ) : (
+                <ol className="flex flex-col gap-[8px]" aria-label="Tasks">
+                  {[...tasks].reverse().map((t) => (
+                    <li key={t.id} className="flex flex-col gap-[3px]">
+                      <span className="text-[11.5px] text-[color:var(--tc-5a464e)]">
+                        {new Date(t.at).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                        {" · "}
+                        {taskTitle(t.action)}
+                      </span>
+                      <AgentTask task={t} />
+                    </li>
+                  ))}
+                </ol>
+              )
+            ) : (
+              <>
+                {messages.length === 0 ? (
+                  <div className="assistant-bubble flex flex-col gap-[10px]">
+                    <p className="max-w-[94%] rounded-[18px] rounded-tl-[6px] bg-white/85 px-[14px] py-[11px] text-[14.5px] leading-[21px] text-[color:var(--tc-2a0d14)]">
+                      Hi! I'm your Shield agent. Talk to me like a person: I can
+                      find and rank offers, show your loans, portfolio and
+                      profile, fill in a lending offer, search the chain, run
+                      checks, open any screen and restyle the whole app. You
+                      always review and sign transactions yourself.
+                    </p>
+                    <div className="flex flex-wrap gap-[7px]">
+                      {STARTERS.map((q) => (
+                        <button
+                          key={q}
+                          type="button"
+                          onClick={() => send(q)}
+                          className={cn(chip, "px-[12px] py-[5px] text-[13px]")}
+                        >
+                          {q}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+                {messages.map((m) =>
+                  m.who === "user" ? (
+                    <p
+                      key={m.id}
+                      className="assistant-bubble dash-accent max-w-[85%] self-end rounded-[18px] rounded-tr-[6px] px-[14px] py-[9px] text-[14.5px] leading-[21px] text-white"
+                    >
+                      {m.text}
+                    </p>
+                  ) : m.who === "assistant" ? (
+                    <div
+                      key={m.id}
+                      data-testid="assistant-message"
+                      className="flex flex-col"
+                    >
+                      <Answer
+                        message={m}
+                        onAsk={send}
+                        last={m.id === lastAssistant && !ask.isPending}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      key={m.id}
+                      role="alert"
+                      className="max-w-[92%] self-start rounded-[16px] bg-[#fde8ec] px-[14px] py-[10px] text-[14px] text-[#8a0f2a]"
+                    >
+                      The assistant could not answer: {m.text}{" "}
+                      <button
+                        type="button"
+                        className="font-semibold underline"
+                        onClick={() => send(m.question)}
+                      >
+                        Try again
+                      </button>
+                    </div>
+                  ),
+                )}
+                {ask.isPending ? (
+                  <div
+                    className="flex items-center gap-[8px] self-start rounded-[18px] rounded-tl-[6px] bg-white/85 px-[14px] py-[12px]"
+                    role="status"
+                  >
+                    <span className="sr-only">The assistant is thinking</span>
+                    <span
+                      className="flex items-center gap-[5px]"
+                      aria-hidden="true"
+                    >
+                      <span className="typing-dot" />
+                      <span className="typing-dot" />
+                      <span className="typing-dot" />
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="text-[12.5px] text-[color:var(--tc-5a464e)]"
+                    >
+                      {live ? "Thinking on your computer…" : "Working…"}
+                    </span>
+                  </div>
+                ) : null}
+              </>
+            )}
+          </div>
+
+          <form
+            className="relative z-[2] border-t border-white/60 px-[14px] pt-[10px] pb-[12px]"
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(draft);
+            }}
+          >
+            <div className="flex items-end gap-[8px] rounded-[18px] bg-white/85 py-[6px] pr-[6px] pl-[14px] shadow-[inset_0_0_0_1px_rgb(160_60_90/0.12)]">
+              <label className="sr-only" htmlFor={`${panelId}-q`}>
+                Ask the assistant
+              </label>
+              <textarea
+                id={`${panelId}-q`}
+                ref={input}
+                rows={1}
+                value={draft}
+                maxLength={MAX_QUESTION}
+                placeholder="Ask anything or tell me what to do…"
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    send(draft);
+                  }
+                }}
+                className="max-h-[96px] min-h-[36px] flex-1 resize-none bg-transparent py-[7px] text-[14.5px] text-[color:var(--tc-2a0d14)] outline-none placeholder:text-[color:var(--tc-6a5560)]"
+              />
+              <button
+                type="submit"
+                aria-label="Send"
+                disabled={draft.trim().length < 3 || ask.isPending}
+                className="dash-accent grid size-[36px] shrink-0 place-items-center rounded-full text-white disabled:opacity-45"
+              >
+                <ArrowUp aria-hidden className="size-[18px]" />
+              </button>
+            </div>
+            <div className="mt-[8px] flex flex-wrap items-center justify-between gap-2 text-[12px] text-[color:var(--tc-5a464e)]">
+              <label className="inline-flex items-center gap-[6px]">
+                <input
+                  type="checkbox"
+                  checked={useModel}
+                  onChange={(e) => {
+                    setUseModel(e.target.checked);
+                    // Saved only when the user changes it.
+                    try {
+                      window.localStorage.setItem(
+                        PREF_KEY,
+                        String(e.target.checked),
+                      );
+                    } catch {
+                      // Preferences are optional.
+                    }
+                  }}
+                  className="size-[14px] accent-[color:var(--tc-c4142f)]"
+                  data-testid="assistant-use-model-dock"
+                />
+                Use the local AI model
+              </label>
+              <span>You sign every transaction</span>
+            </div>
+          </form>
+        </section>
+      ) : null}
+    </>
+  );
+}

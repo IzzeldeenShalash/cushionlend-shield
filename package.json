@@ -1,0 +1,41 @@
+{
+  "name": "cushionlend-shield",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@10.9.9",
+  "engines": {
+    "node": "22.23.5",
+    "npm": "10.9.9"
+  },
+  "workspaces": [
+    "packages/shared",
+    "client",
+    "server",
+    "off-chain"
+  ],
+  "scripts": {
+    "build:app": "npm run build -w @cushionlend/shared -w @cushionlend/client -w @cushionlend/server",
+    "lint": "biome check && npm run build -w @cushionlend/shared && npm run typecheck --workspaces && tsc -p tsconfig.devnet.json",
+    "format": "biome check --write",
+    "test:app": "npm test -w @cushionlend/shared -w @cushionlend/client -w @cushionlend/server"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@meshsdk/core@1.9.2": {
+      "@meshsdk/provider": "1.9.2"
+    },
+    "@connectrpc/connect-node@1.4.0": {
+      "undici": "6.29.1"
+    },
+    "workbox-build": {
+      "glob": "14.0.9"
+    }
+  }
+}

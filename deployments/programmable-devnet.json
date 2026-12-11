@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "network": "devnet",
+  "chainFingerprint": "4c45ab2969752daedbc0a251c906a187322b20c5bee6dc1f59d22e94ae56ce97",
+  "slotLengthMs": 1000,
+  "principalUnit": "1da71a7edf6f47072a74074a5d622b10d27ce0e0a5c8b3ed0c51b130534849454c442d434950313133",
+  "deploymentAnchor": {
+    "txHash": "8271c3121fc903ed725a96c0605de819126142962f43e16a404c03e7e12fee67",
+    "outputIndex": 0
+  },
+  "custodyAddress": "addr_test1xqm7tdhyhuyxkvnpl0t6phvja2e3c0xrglnrgsmkudx7hrqq5agl689978m9h3w84yp9wkzyhzp6t3v0nvy7m0k34sjsqntcvn",
+  "deployment": {
+    "genesis": {
+      "params": {
+        "txHash": "e87e42102983836007de4987ca3783a1b83011ce109daa1e072aa14bfcebc730",
+        "outputIndex": 0
+      },
+      "registry": {
+        "txHash": "e87e42102983836007de4987ca3783a1b83011ce109daa1e072aa14bfcebc730",
+        "outputIndex": 1
+      },
+      "template": {
+        "txHash": "e87e42102983836007de4987ca3783a1b83011ce109daa1e072aa14bfcebc730",
+        "outputIndex": 2
+      },
+      "issuance": {
+        "txHash": "e87e42102983836007de4987ca3783a1b83011ce109daa1e072aa14bfcebc730",
+        "outputIndex": 3
+      }
+    },
+    "references": {
+      "params": {
+        "txHash": "8271c3121fc903ed725a96c0605de819126142962f43e16a404c03e7e12fee67",
+        "outputIndex": 0
+      },
+      "template": {
+        "txHash": "90fafd7b3f04f1d78127ddc36dd84d4a21084b0fa453040b37c749d46ba6450c",
+        "outputIndex": 0
+      },
+      "node": {
+        "txHash": "75bdcb15e5e65dc28b4b886c8c60a45281dc5e9cb9996fecae0ea80969c2acf9",
+        "outputIndex": 1
+      }
+    },
+    "scripts": {
+      "primary": {
+        "txHash": "ac41a2f504a9fb2ecd5da75411ce1f72d4aa9c5f0b3b8116fbe529157399699a",
+        "outputIndex": 0
+      },
+      "economics": {
+        "txHash": "c71a69cd096670ad6d6b600b9bbe92257ed0c3e1b71aeca69492d651a7cad556",
+        "outputIndex": 0
+      },
+      "refinance": {
+        "txHash": "cc52e388526c11985f2c96765fa499571eb07e5cd5833744de54681d26e06966",
+        "outputIndex": 0
+      },
+      "base": {
+        "txHash": "4aa572e99393357479e9b2eb88c4e1dd542a63b0da9fcc20cf745854b7dc9e92",
+        "outputIndex": 0
+      },
+      "global": {
+        "txHash": "2d94ef0f93ae085f91c94c8298dc5cba287e43c43fb30a97ae0617d57fb39fc7",
+        "outputIndex": 0
+      },
+      "transfer": {
+        "txHash": "ca374b8495f514720d06cdca1029b1b8f8b9a0408572bdc88aaf7341a6ec4c1a",
+        "outputIndex": 0
+      },
+      "module": {
+        "txHash": "d221e9445fb2f9e09071344487d25ac97b12acdb2591c8158cb53d1019e0d25f",
+        "outputIndex": 0
+      }
+    }
+  },
+  "provenance": {
+    "repository": "https://github.com/cardano-foundation/cip113-programmable-tokens",
+    "commit": "6b75ba3286b4692ca23059ff51285db357fb09c6",
+    "blueprintSha256": "6a6d65585f6c59e5035b7884070cdf9c5a48c5c06a737369194a0f07d0971ed1"
+  }
+}

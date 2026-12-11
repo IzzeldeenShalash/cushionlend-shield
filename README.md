@@ -11,9 +11,9 @@
 [![Cardano DevX](https://img.shields.io/badge/Cardano_DevX-Hackathon_2026-00A86B?style=for-the-badge)](https://alwaystrue.io/hackathon)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-orange?style=for-the-badge)](./LICENSE)
 
-*Built by **Team SOLUS** for the **Cardano DevX Hackathon ("Build DeFi on Cardano", Dec 10–15, 2026)** targeting [`cardano-init`](https://github.com/input-output-hk/cardano-init) and [`input-output-hk/contracts-library`](https://github.com/input-output-hk/contracts-library).*
+*Built by **Team SOLUS** for the **Cardano DevX Hackathon ("Build DeFi on Cardano")** targeting [`cardano-init`](https://github.com/input-output-hk/cardano-init) and [`input-output-hk/contracts-library`](https://github.com/input-output-hk/contracts-library).*
 
-[TL;DR](#tldr) · [Architecture](#architecture) · [Business Model](./BUSINESS_MODEL.md) · [Product Experience](#product-experience) · [Security Policy](./SECURITY.md) · [Timeline](#timeline) · [Team](#team)
+[TL;DR](#tldr) · [Architecture](#architecture) · [Business Model](./BUSINESS_MODEL.md) · [Product Experience](#product-experience) · [Security Policy](./SECURITY.md) · [Timeline](#timeline) · [Team](#team) · [Developer Guide](#developer-guide)
 
 </div>
 
@@ -140,15 +140,15 @@ Every validator transition maps directly to the **Cardano Developer Portal Vulne
 <a id="timeline"></a>
 ## 🗓️ When — Execution Timeline & Preprod Manifest
 
-| Phase | Window (UTC) | Scope & Deliverable | Status |
-| :--- | :--- | :--- | :--- |
-| **Phase 0: Research & Spec** | Dec 6 – Dec 10 | Market data, competitive audit deep dive, 28-feature master spec & economic invariants | **Completed (in this repo)** |
-| **Phase 1: On-Chain & Security** | Dec 10 – Dec 11 | `cardano-init` scaffold + `ContractsLibrary` integration, Aiken V3 validators, property fuzzing & adversarial test suite (`aiken check`) | Planned |
-| **Phase 2: Off-Chain & Preprod** | Dec 11 – Dec 12 | MeshJS tx builders, Yaci Devnet E2E (`just build && just test`), **Cardano Preprod** deployment | Planned |
-| **Phase 3: Frontend, Demo & Freeze** | Dec 12 – Dec 13 (18:00 UTC) | One-command Preprod frontend (`.env.example` + user-supplied Blockfrost/Koios key), Risk Lab, Transaction X-Ray, final commit SHA | Planned |
-| **Phase 4: Live Walkthrough & Architecture Review** | Dec 14 – Dec 15 | End-to-end Preprod demonstration and protocol walkthrough | Planned |
+| Phase | Scope & Deliverable | Status |
+| :--- | :--- | :--- |
+| **Phase 0: Research & Spec** (December 6) | Market data, competitive audit deep dive, 28-feature master spec & economic invariants | **Completed** |
+| **Phase 1: On-Chain & Security** | `cardano-init` scaffold + `ContractsLibrary` integration, Aiken V3 validators, property fuzzing & adversarial test suite (`aiken check`) | **Completed** |
+| **Phase 2: Off-Chain & Preprod** | MeshJS tx builders, Yaci Devnet E2E (`just build && just test`), **Cardano Preprod** deployment | **Completed** |
+| **Phase 3: Frontend, Demo & Freeze** | One-command Preprod frontend (`.env.example` + user-supplied Blockfrost/Koios key), Risk Lab, Transaction X-Ray, final commit SHA | **Completed** |
+| **Phase 4: Live Walkthrough & Architecture Review** | End-to-end Preprod demonstration and protocol walkthrough | Planned |
 
-- **Network:** Cardano Preprod (`networkMagic = 1`) — *Script addresses, policy IDs, and one-command frontend run instructions will be recorded here upon Phase 2–3 completion.*
+- **Network:** Cardano Preprod (`networkMagic = 1`). Script addresses, policy IDs and run instructions are in the [Developer Guide](#developer-guide) ([Preprod deployment](#preprod-deployment), [Setup](#setup)).
 
 <details>
 <summary><strong>📂 Complete Repository Map (Spec, Visuals, Business Model & Research Docs)</strong></summary>
@@ -182,3 +182,161 @@ Every validator transition maps directly to the **Cardano Developer Portal Vulne
 | **Adnan Al-Hmoud** | Protocol Architecture, Security Engineering & Threat Modeling |
 | **Izzeldeen Shalash** | Smart Contracts, Off-Chain & Full-Stack Engineering |
 | **Sameer Abo Hommos** | Protocol Engineering, Research & Full-Stack Development |
+
+---
+
+<a id="developer-guide"></a>
+## 🛠️ Developer guide
+
+CushionLend Shield is a fixed-term lending protocol on Cardano **Preprod**. A lender posts an offer, up to three protectors lock reserves against default, and the borrower accepts with ADA collateral in one atomic transaction. The resulting agreement supports full and partial repayment, a lender claim at maturity, atomic refinancing and the sale of lender and protector positions. Every exit works from a wallet and the off-chain CLI alone, without this project's server or database.
+
+It is a **testnet build**. Its assets have no value, and nothing here is an audit, a formal proof or a financial product. [MCP.md](MCP.md) is the specification, refined by [spec/DECISIONS.md](spec/DECISIONS.md).
+
+### Getting started
+
+New to Cardano development? The [Cardano Developer Portal](https://developers.cardano.org/) covers the basics (this project follows its [Get started](https://developers.cardano.org/docs/developers/onboarding/get-started/overview/) path), and its [smart-contract security guide](https://developers.cardano.org/docs/developers/curriculum/smart-contracts/security/) is the checklist this protocol was built against.
+
+**1. Install cardano-init.** This repository was scaffolded with [cardano-init](https://github.com/input-output-hk/cardano-init) 0.5.0. Its [installation guide](https://input-output-hk.github.io/cardano-init/user-guide/installation.html) has every method; the installer scripts are:
+
+```sh
+# Linux and macOS
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/input-output-hk/cardano-init/releases/latest/download/cardano-init-installer.sh | sh
+```
+
+```powershell
+# Windows (PowerShell); open a new terminal afterwards so it is on PATH
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/input-output-hk/cardano-init/releases/latest/download/cardano-init-installer.ps1 | iex"
+```
+
+Without installing, `npx cardano-init help` runs it once. Check it with `cardano-init --version`.
+
+**2. How this project was generated.** The untouched scaffold is the first commit in history. It came from:
+
+```sh
+cardano-init --name cushionlend-shield --on-chain aiken --off-chain meshjs --devnet yaci
+```
+
+**3. Get this project running.** Clone the repository, then from its root:
+
+```sh
+cardano-init doctor    # finds the components and prints the install command for any missing toolchain
+just doctor            # this project's pinned versions (Node.js 22.23.5, Aiken 1.1.24, just 1.59.0)
+just setup             # install the npm workspace
+cp .env.example .env   # then add a Preprod provider key; see the configuration guide
+just build && just test
+just frontend          # the app on http://127.0.0.1:5173
+```
+
+[Setup](#setup) below has the details, including MongoDB, Yaci DevKit and Windows notes. Docker is not needed. With no wallet, choose **Explore the demo account** on Home to look around with made-up data.
+
+#### Cardano tooling used
+
+| Tool | How it is used here |
+| --- | --- |
+| [cardano-init](https://github.com/input-output-hk/cardano-init) 0.5.0 | Generated the scaffold (first commit); its component layout, `blueprint/` and `.env` seams are kept |
+| [contracts-library](https://github.com/input-output-hk/contracts-library) v0.1.0 | The deployed validators authorize every owner through its `is_authorized` predicate ([integration record](spec/LIBRARY_INTEGRATION.md)); its own logic is not re-tested |
+| [Cardano Dev Skills](https://github.com/cardano-foundation/cardano-dev-skills) | Enabled for this project: `AGENTS.md` carries its `/cardano-context` directive. Its `review-contract` skill was run over the validators after release ([review](docs/security/cardano-dev-skills-review.md)) |
+| [Cardano Developer Portal](https://developers.cardano.org/docs/developers/onboarding/get-started/overview/) | The stack follows its Get started path: cardano-init with Aiken, MeshJS and Yaci DevKit, then `just build` and `just test`, on Preprod |
+
+To use the skills, install the plugin from `cardano-foundation/cardano-dev-skills` with your agent's plugin manager, as `AGENTS.md` describes.
+
+### Scope and status
+
+The protocol in MCP.md is complete: features F01–F28, invariants I01–I18 and threat checks T01–T50 are implemented and tested, and the release is verified on a clean checkout. The security report is machine-made from the test runs and fails the release gate if it no longer matches the contract code and deployment.
+
+| Area | Features | Verified by |
+| --- | --- | --- |
+| Lending core: offers, protection, protected and unprotected origination, full repayment, default claim | F02–F07 | Aiken suite, real Yaci lifecycles, UI journeys on Preprod |
+| Extensions: up to three protectors, partial repayment, refinance, position sales | F08–F11 | The same three layers, plus three-party consent on Preprod |
+| Programmable (CIP-113) asset lane | F13 | Yaci and Preprod, 30 confirmed transactions on that lane |
+| App: wallet, dashboards, explorer, credit passport, analytics, Risk Lab, X-Ray, 3D view, notifications, PWA | F01, F12, F14–F17, F19, F20, F22, F23, F25 | Browser suites, the live Preprod index, a five-browser accessibility sweep |
+| Security Inspector and docs | F18, F24 | T01–T50 report; Preprod runs of balanced malicious transactions, every one rejected in phase 2 |
+| Local AI Risk Assistant | F21 | Real local inference (pinned model, loopback only) |
+| Tooling, independent exit, live demo | F26–F28 | Clean-checkout release gate, CLI exit with the API and database stopped, the end-to-end walkthrough on Preprod |
+
+Read the [limitations](docs/limitations/README.md) before relying on any of it.
+
+### Preprod deployment
+
+The [manifest](deployments/preprod.json) is checked against the chain by `just verify-deployment deployments/preprod.json` (script hashes, policy, reference outputs and digests). [Provenance](docs/provenance/README.md) has the full list.
+
+| Item | Value |
+| --- | --- |
+| Native vault | `addr_test1wp44ser7lsufzdmn6wnlazxc0c83ka9am7fvm9m98rkzwcstr60nk` |
+| Native LoanAuth policy | `6b58647efc38913773d3a7fe88d87e0f1b74bddf92cd976538ec2762` |
+| Native principal (tUSDM, base units) | `e675b46e4d2242c991a8932a99db3044e80515ae14b4c4ccf6b3f4c9` `0014df10745553444d` |
+| Native reference script | `754799a313404e4445c7beaefb5823f03cdf48d8e94ce3a31d1f09a337d28b8c#0` |
+| Programmable vault | `addr_test1xqeymh0sjprh596mx3579yjv0yx8hc4t2ft5nzyx2t3jxdzlf2mwqdxq02l8eku64js39erflgql3p0eusa4dkzw69ysr3tnpn` |
+| Programmable LoanAuth policy | `5f4ab6e034c07abe7cdb9aaca112e469fa01f885f9e43b56d84ed149` |
+| Blueprint / ABI sha256 | `f0eb4594…e12af75` / `7a004ebc…9887cc0c` |
+
+### Setup
+
+Requirements: Node.js 22.23.5 and npm (from [package.json](package.json)), and Aiken 1.1.24 and just 1.59.0 ([toolchain.json](toolchain.json)). The real ledger tests need Yaci DevKit 0.12.0 on Linux; on Windows, use WSL (see [environment](docs/operations/environment.md)). The index needs MongoDB as a single-node replica set on loopback. On Windows, `just` runs its recipes with `sh`, so Git for Windows' `usr\bin` (which provides `sh.exe`) must be on `PATH`; Git Bash has it already. Docker is not used.
+
+```sh
+just doctor            # pinned tool versions; reports which settings are set, never values
+just setup             # frozen install of the npm workspace lockfile
+cp .env.example .env   # then edit; see the configuration guide
+just check-env         # validate the configuration as the server does
+just build             # Aiken blueprint, off-chain package, shared, server and client
+just frontend          # API on PORT and the client on http://127.0.0.1:5173
+```
+
+The [configuration guide](docs/operations/configuration.md) documents every variable. Provider tokens stay on the server; the client bundle gets only the network name and the same-origin API path.
+
+### Tests
+
+| Command | What runs |
+| --- | --- |
+| `just lint` | Aiken format check, Biome, strict TypeScript in every workspace |
+| `just test` | Aiken tests, contract checks, math parity, every unit and API suite, the indexer suite (with `REQUIRE_MONGODB=1`) and every real Yaci lifecycle (Linux) |
+| `just test-math`, `just test-abi`, `just test-codec` | Economics vectors, ABI encodings, exact transaction bytes |
+| `just test-ledger <suite>` | One Yaci lifecycle: `offers protection origination protected repay default multiparty partial refinance assignment cip113` |
+| `just test-api`, `just test-indexer` | API schemas, limits, proofs and failures; indexer rollback, duplicates, crash recovery and rebuild |
+| `just test-ui <suite>` | A browser suite: `market borrow repay refinance positions explorer risk visualizer ai pwa security shell quality` |
+| `just test-wallet` | X-Ray decoding tests, then the real CIP-30 wallet suite (needs a funded Preprod test wallet) |
+| `just test-ai` | Assistant boundary tests, then real local inference (needs Ollama with the pinned model) |
+| `just test-adversarial` | The Preprod ledger attack run (operator host, test wallets) |
+| `just verify-deployment deployments/preprod.json` | The manifest against the configured Preprod provider |
+| `just evidence <log> <commit>` | The T01–T50 security report and Inspector manifest from a regression log |
+| `just test-release [ledger\|browser]` | The release gate in a fresh checkout ([spec/RELEASE.md](spec/RELEASE.md)) |
+
+[CI](.github/workflows/ci.yml) runs the ledger and browser profiles that need no keys. The real-wallet, Preprod-attack and walkthrough runs need the operator's test wallets and self-hosted relay ([preprod.md](docs/operations/preprod.md)). Their results feed the security report. Test fixtures and how to regenerate them are in [fixtures.md](docs/operations/fixtures.md).
+
+### Security report
+
+In the app, the Security Inspector (`/app/security`) shows the T01–T50 report with each check's layer and the Preprod attack runs.
+
+### Demo
+
+There is no hosted instance. To run the product against Preprod, configure `.env` as above (public Koios works without an index) and run `just frontend`. Then connect a CIP-30 wallet set to Preprod (Eternl was verified). Create a lending offer, add protection, accept it as the borrower and repay; each step shows its Transaction X-Ray before signing and links its confirmed Preprod transaction afterwards.
+
+### Architecture
+
+```
+cushionlend-shield/
+├── on-chain/      Aiken validators: offer, protection and agreement vaults, LoanAuth, origination, partial, default, refinance, assignment, programmable lane (produces blueprint/)
+├── blueprint/     CIP-57 blueprint and Shield ABI, the only on-chain → off-chain contract
+├── off-chain/     MeshJS builders, provider adapters, X-Ray kernel and the independent CLI
+├── packages/shared/  Exact economics, ABI and X-Ray decoding shared by server and client
+├── server/        Express API (reads, evaluation, unsigned builds, events) and the MongoDB indexer
+├── client/        React/Vite app: marketplaces, borrowing, positions, explorer, Risk Lab, 3D, Inspector
+├── devnet/        Yaci DevKit isolated ledger for the real lifecycle tests
+├── deployments/   Verified Preprod manifest and lifecycle record
+├── spec/          Decisions, stage record, traceability, threat matrix, feature register
+└── docs/          Architecture, API, operations, limitations, provenance
+```
+
+Components meet only through `blueprint/` and `.env` ([AGENTS.md](AGENTS.md)). The server builds unsigned bodies; the user's wallet signs and submits after the in-browser X-Ray reconciles the exact body. Details are in [docs/architecture](docs/architecture/README.md) and the [API reference](docs/api/README.md).
+
+### Limitations
+
+The main ones are listed here; the [limitations page](docs/limitations/README.md) has the rest.
+
+- Preprod only, one native principal asset per deployment, and at most three protectors.
+- No price oracle or liquidation: recovery at default depends on collateral value.
+- Lace's connector did not load in testing; Eternl was verified. Phones are read-only.
+- Notifications arrive while the app is open; there is no push delivery.
+
+This project was generated by [cardano-init](https://github.com/input-output-hk/cardano-init) (Aiken, MeshJS, Yaci DevKit); the original scaffold commit is preserved in history.
