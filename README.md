@@ -170,7 +170,7 @@ While V1 core validators remain **100% permissionless, non-custodial, and free o
 | **Phase 1: On-Chain & Security** | Dec 10 – Dec 11 | `cardano-init` scaffold + `ContractsLibrary` integration, Aiken V3 validators, property fuzzing & adversarial test suite (`aiken check`) | Planned |
 | **Phase 2: Off-Chain & Preprod** | Dec 11 – Dec 12 | MeshJS tx builders, Yaci Devnet E2E (`just build && just test`), **Cardano Preprod** deployment | Planned |
 | **Phase 3: Frontend, Demo & Freeze** | Dec 12 – Dec 13 (18:00 UTC) | One-command Preprod frontend (`.env.example` + user-supplied Blockfrost/Koios key), Risk Lab, Transaction X-Ray, final commit SHA | Planned |
-| **Phase 4: Pre-Screening & Pitch** | Dec 14 – Dec 15 | Pre-screening (Dec 14) and live pitch / Pitch PDF submission (Dec 15) | Planned |
+| **Phase 4: Demo & Pitch Deck** | Dec 14 – Dec 15 | Live protocol demonstration and monetization pitch deck (Dec 15) | Planned |
 
 ### Cardano Preprod Deployment Manifest *(To Be Populated in Phases 2–3)*
 - **Network:** Cardano Preprod (`networkMagic = 1`)
@@ -184,16 +184,13 @@ While V1 core validators remain **100% permissionless, non-custodial, and free o
 | Path | Description |
 | :--- | :--- |
 | [`spec/CUSHIONLEND_SHIELD_SPEC.md`](./spec/CUSHIONLEND_SHIELD_SPEC.md) | Complete 1,547-line master specification: economic math, 28-feature register, fail-closed security rules, and gated implementation stages. |
-| [`docs/research/EXECUTIVE_SUMMARY.md`](./docs/research/EXECUTIVE_SUMMARY.md) | High-level strategic thesis and Cardano December 2026 DeFi intelligence. |
-| [`docs/research/RELEVANT_PROJECTS_DEEP_DIVE.md`](./docs/research/RELEVANT_PROJECTS_DEEP_DIVE.md) | Architectural breakdown of Liqwid, FluidTokens, Lenfi, Yamfore, Always True audits (GitHoney & Asteria), and `ContractsLibrary` Aiken/MeshJS code-level integration. |
+| [`docs/research/EXECUTIVE_SUMMARY.md`](./docs/research/EXECUTIVE_SUMMARY.md) | Market context, eUTxO engineering principles, and CushionLend Shield protocol thesis. |
+| [`docs/research/RELEVANT_PROJECTS_DEEP_DIVE.md`](./docs/research/RELEVANT_PROJECTS_DEEP_DIVE.md) | Architectural breakdown of Liqwid, FluidTokens, Lenfi, Yamfore, reference Aiken audits (GitHoney & Asteria), and `ContractsLibrary` Aiken/MeshJS code-level integration. |
 | [`docs/research/SECURITY_AND_THREAT_MODEL.md`](./docs/research/SECURITY_AND_THREAT_MODEL.md) | Vulnerability matrix mapped to Cardano Developer Portal IDs, economic attack analysis, and verification pyramid. |
 | [`docs/research/CARDANO_ECOSYSTEM_MAP.md`](./docs/research/CARDANO_ECOSYSTEM_MAP.md) | DeFiLlama Dec 5, 2026 metrics, Cardano L1/L2 roadmap, and DevX stack. |
 | [`docs/research/DEFI_PROBLEM_MAP.md`](./docs/research/DEFI_PROBLEM_MAP.md) | Seven evidence-backed eUTxO and Cardano DeFi structural bottlenecks. |
 | [`docs/research/EXISTING_PROTOCOLS.md`](./docs/research/EXISTING_PROTOCOLS.md) | Live Cardano DeFi leaderboard and market whitespace analysis. |
-| [`docs/research/ORGANIZATIONS.md`](./docs/research/ORGANIZATIONS.md) | Profiles of IOG, Always True, Delta Lab, and TxPipe engineering philosophy. |
-| [`docs/research/HACKATHON_EXPECTATIONS.md`](./docs/research/HACKATHON_EXPECTATIONS.md) | Judging criteria and mandatory `cardano-init` / `ContractsLibrary` principles. |
-| [`docs/research/MAINNET_READINESS.md`](./docs/research/MAINNET_READINESS.md) | Four-tier pre-mainnet launch checklist and honest hackathon scope boundaries. |
-| [`docs/research/PREVIOUS_PROJECTS.md`](./docs/research/PREVIOUS_PROJECTS.md) | Competitive landscape and overused hackathon patterns avoided. |
+| [`docs/research/MAINNET_READINESS.md`](./docs/research/MAINNET_READINESS.md) | Four-tier pre-mainnet launch checklist and testnet-vs-mainnet scope boundaries. |
 | [`docs/research/SOURCES.md`](./docs/research/SOURCES.md) | Primary source bibliography with direct URLs and dates. |
 
 ---

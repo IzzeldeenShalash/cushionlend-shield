@@ -2,7 +2,7 @@
 
 **Research Date:** December 6, 2026  
 
-This document goes beyond TVL numbers to examine the **actual smart-contract architectures, concurrency patterns, and known vulnerabilities** of the protocols most relevant to **CushionLend** and the **Always True / IOG** judges.
+This document goes beyond TVL numbers to examine the **actual smart-contract architectures, concurrency patterns, and known vulnerabilities** of the protocols most relevant to **CushionLend Shield** and Cardano's DevX tooling.
 
 ---
 
@@ -33,9 +33,9 @@ This document goes beyond TVL numbers to examine the **actual smart-contract arc
 
 ---
 
-## 2. Always True's Audited Aiken Projects (What the Judges Look For)
+## 2. Reference Cardano Aiken Security Audits (GitHoney & Asteria)
 
-Always True audited two flagship **TxPipe** Aiken protocols. Their exact findings show what the judges will test first in our code:
+Public Aiken security audits of **TxPipe** protocols document recurring eUTxO vulnerability classes that inform our validator invariants:
 
 ### 2.1 GitHoney (On-Chain GitHub Bounty Escrow — 21 Findings: 3 Critical, 1 Major)
 - **`GH-001` (Critical — Multiple Bounty Satisfaction):** `BountyId` token names were not enforced to be unique, letting an attacker merge two bounties with the same name or mint duplicate tokens to drain balances.
@@ -96,5 +96,5 @@ Verified directly from `contracts-library/onchain/aiken.toml`, `onchain/validato
    - Standard `publish` handler preventing `certificate-deregistration` attacks on any withdraw-zero script.
 4. **Live Cross-Contract Composition Demo with `smart_wallet` (`smart_wallet.ak`):**
    - `smart_wallet` ships built-in withdrawal guards (`lovelace_spending_limit`, `spending_window`, `asset_allow_list`, `recipient_datum_check`).
-   - **Judge-Winning Demo Idea:** Show a DAO/treasury `smart_wallet` (from `ContractsLibrary`) atomically funding a **CushionLend** `USDCx` loan offer in a single composed transaction—proving real end-to-end composability with Always True's own contracts.
+   - **Cross-Contract Composition Scenario:** A DAO/treasury `smart_wallet` (from `ContractsLibrary`) atomically funds a **CushionLend Shield** loan offer in a single composed transaction, demonstrating real multi-contract eUTxO composability.
 

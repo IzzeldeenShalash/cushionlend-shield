@@ -2,7 +2,7 @@
 
 **Research Date:** December 6, 2026  
 
-> **Honesty Statement:** A protocol that compiles in Aiken and passes local Yaci devnet or Preview testnet tests is **NOT** mainnet-ready. No protocol built during a 78-hour hackathon should be represented as audited or safe for real user funds.
+> **Honesty Statement:** A protocol that compiles in Aiken and passes local Yaci devnet or Preprod testnet tests is **NOT** mainnet-ready. No testnet MVP should be represented as audited or safe for real user funds.
 
 ---
 
@@ -18,7 +18,7 @@
 
 ### Tier 2: Required Before Accepting Meaningful User Funds (TVL > $50K)
 - [ ] **Machine-Checked Formal Proofs (Lean 4):** Discharge core soundness and value-conservation theorems in `formal/` following `ContractsLibrary`'s Lean-Blaster / Z3 pipeline.
-- [ ] **Public Incentivized Bug Bounty:** Active Immunefi / Hats / Cardano DevX-style bug bounty program covering on-chain validators and off-chain tx builders.
+- [ ] **Public Incentivized Bug Bounty:** Active Immunefi / Hats bug bounty program covering on-chain validators and off-chain tx builders.
 - [ ] **Real-Time On-Chain Monitoring & Alerting:** Oura / Scrolls / Dolos indexer streaming all `loan_vault` and `loan_mint` transactions with automated PagerDuty/Discord alerts for anomalous mints, failed tx spikes, or unexpected script address activity.
 - [ ] **Canary / Soft-Launch Exposure Caps:** UI-level max loan size caps during initial 30-day mainnet soak period (while keeping on-chain contracts permissionless and non-custodial).
 - [ ] **Multi-Sig Treasury Key Management:** Hardware-wallet M-of-N multisig (e.g., 3-of-5) for any optional protocol fee recipient address.
@@ -36,12 +36,12 @@
 
 ---
 
-## 2. What Can vs. Cannot Be Achieved in the 78-Hour Hackathon
+## 2. Testnet MVP Scope vs. Pre-Mainnet Scope
 
-| Achievable in 78 Hours (Dec 10–13) | NOT Achievable in 78 Hours (Must Be Honest With Judges) |
+| Included in Testnet MVP | Deferred to Pre-Mainnet |
 | :--- | :--- |
 | Full `cardano-init` + `ContractsLibrary` monorepo (`just test` green) | Independent third-party security audit |
 | Working Aiken V3 validators + CIP-57 blueprint + MeshJS builders | Complete Lean 4 machine-checked proofs for all new validators |
 | Comprehensive unit, property, and adversarial exploit test suite | Multi-month economic stress-test & live mainnet TVL soak |
-| Live Yaci Devnet + Preview Testnet deployment + CIP-30 UI | Production 24/7 redundant indexing & incident response ops |
+| Live Yaci Devnet + Preprod Testnet deployment + CIP-30 UI | Production 24/7 redundant indexing & incident response ops |
 | Complete Threat Model, Spec, and Mainnet Readiness Roadmap | Live Mainnet deployment with real user funds |

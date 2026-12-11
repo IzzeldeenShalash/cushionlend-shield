@@ -29,7 +29,7 @@
 
 ## 2. Structural Whitespace & Unsolved Opportunities
 
-1. **Red Ocean (Avoid Duplicating):** Basic AMM DEXs (Minswap, SundaeSwap, Dano, Splash, WingRiders, VyFinance, CSWAP, MuesliSwap, Saturn, Astarter), generic pooled lending clones, basic NFT marketplaces (JPG Store), generic staking dashboards.
+1. **Saturated Protocol Categories:** Basic AMM DEXs (Minswap, SundaeSwap, Dano, Splash, WingRiders, VyFinance, CSWAP, MuesliSwap, Saturn, Astarter), generic pooled lending clones, basic NFT marketplaces (JPG Store), generic staking dashboards.
 2. **High-Value Whitespace:**
    - **Oracle-Minimal, Liquidation-Cascade-Free Fixed-Term Credit:** Liqwid ($4.93M) generates **$20,276/day in fees** (nearly 2x Minswap!) despite much lower TVL—proving **credit is the highest-monetizing DeFi vertical on Cardano**. Yet pooled lending lost ~48% TVL in 30 days. An eUTxO-isolated fixed-term credit protocol directly captures this demand without pooled liquidation risk.
    - **Zero-Slippage Atomic OTC / Block-Trade Intent Settlement:** Bridges Cardano's $54.35M stablecoin base and thin $2.26M daily DEX volume without AMM batchers.
