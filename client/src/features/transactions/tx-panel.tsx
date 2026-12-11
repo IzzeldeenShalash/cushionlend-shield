@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import type { FlowState } from "./flow";
+import { PlainSummary } from "./plain-summary";
 import { XRayReview } from "./xray-review";
 
 /** One reviewed transaction: X-Ray, explicit approval, pending, ledger confirmation. */
@@ -42,6 +43,12 @@ export function TxPanel({
       state.step === "signing" ||
       state.step === "submitting" ? (
         <div>
+          {state.review.summary ? (
+            <PlainSummary
+              summary={state.review.summary}
+              verified={state.review.mismatches.length === 0}
+            />
+          ) : null}
           <XRayReview
             xray={state.review.xray}
             mismatches={state.review.mismatches}

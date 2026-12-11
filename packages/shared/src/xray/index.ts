@@ -2,6 +2,7 @@ export * from "./abi.js";
 export * from "./cbor.js";
 export * from "./decode.js";
 export * from "./encode.js";
+export * from "./explain.js";
 export * from "./intent.js";
 export * from "./listing.js";
 export * from "./loan.js";

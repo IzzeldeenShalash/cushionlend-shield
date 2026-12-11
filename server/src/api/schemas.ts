@@ -788,3 +788,14 @@ export const BuildView = z.object({
   termsHash: Hash32.optional(),
   refundTopUp: Amount.optional(),
 });
+
+/** The local model's rewording of a pre-signing summary, or the app's own text. */
+export const DescribeView = z.object({
+  source: z.enum(["model", "rules"]),
+  label: z.string(),
+  text: z.string(),
+  fallbackReason: AssistantView.shape.fallbackReason,
+  model: z.object({ name: z.string(), digest: z.string() }).nullable(),
+  elapsedMs: z.number(),
+  disclaimer: z.string(),
+});

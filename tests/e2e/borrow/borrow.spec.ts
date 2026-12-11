@@ -211,6 +211,11 @@ test("the X-Ray refuses an acceptance body that differs from the chosen offer", 
   await page.getByRole("button", { name: build() }).click();
   await expect(page.getByTestId("xray")).toContainText("It cannot be signed");
   await expect(page.getByTestId("mismatches")).toContainText("inputs.protocol");
+  await expect(page.getByTestId("plain-summary")).toHaveAttribute(
+    "data-verified",
+    "false",
+  );
+  await expect(page.getByTestId("plain-summary")).toContainText("Take a loan");
   await expect(
     page.getByRole("button", { name: "Approve and sign in wallet" }),
   ).toBeDisabled();

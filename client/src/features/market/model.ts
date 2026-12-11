@@ -1,7 +1,9 @@
 import {
   checkMarketTx,
+  explainMarket,
   type MarketExpectation,
   type Mismatch,
+  type TxSummary,
   type XRay,
 } from "@cushionlend/shared/xray";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -226,6 +228,7 @@ export async function draft(
 ): Promise<{
   cbor: string;
   verify: (x: XRay) => Mismatch[];
+  summary: TxSummary | null;
   result: BuildResult;
 }> {
   const result = await apiPost<BuildResult>(path, body);
@@ -242,8 +245,20 @@ export async function draft(
   return {
     cbor: result.cbor,
     verify: (x) => checkMarketTx(x, expectation),
+    summary: summarise(() =>
+      explainMarket(expectation, { ticker: NATIVE_LANE.ticker }),
+    ),
     result,
   };
+}
+
+/** A summary is a help, never a gate: one that cannot be written is left out. */
+export function summarise(write: () => TxSummary): TxSummary | null {
+  try {
+    return write();
+  } catch {
+    return null;
+  }
 }
 
 export const refParts = (ref: string) => {

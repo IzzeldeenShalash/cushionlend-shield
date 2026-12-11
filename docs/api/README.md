@@ -64,6 +64,7 @@ from `PROVIDER_RATE_LIMIT`, which reports the chain provider's limit).
 | `GET /api/v1/assistant/status` | Local AI: whether the pinned loopback model is enabled and installed, its digest and licence |
 | `POST /api/v1/assistant/explain` | Local AI: explains one Risk Lab scenario from deterministic facts; read-only |
 | `POST /api/v1/assistant/ask` | Shield Assistant: answers questions about the app and protocol from public guide facts and live index figures; read-only |
+| `POST /api/v1/assistant/describe` | Local AI: rewords a pre-signing transaction summary written by the browser; read-only |
 
 Lists use opaque cursors over a stable `slot:txIndex:outputIndex` order and
 return at most 100 items.
@@ -100,6 +101,19 @@ fact. Any failure, timeout or unavailable model returns the labelled "Risk
 guide (rule-based)" with a `fallbackReason`. The response always carries the
 deterministic facts; clients render numbers from those, never from the model
 text.
+
+`POST /api/v1/assistant/describe` takes one pre-signing summary as the
+browser wrote it: a `title` from a fixed list, 1 to 10 plain `lines`, up to
+16 labelled `facts` and `useModel`. The browser writes the summary from the
+same expectation the X-Ray checks the final bytes against, so it is shown
+before signing whether or not the model is used. The request is refused when
+any text carries an address, a stake address, a hex string of 16 or more
+characters or markup; no transaction body, hash or wallet history is ever
+sent. The model is asked to say the same sentences more simply. Its reply
+must match the schema, contain no link, advice or identifier, and use only
+numbers that appear in the given facts or sentences. Otherwise the response
+returns the browser's own sentences under "Summary (written by the app)"
+with a `fallbackReason`.
 
 ## Unsigned marketplace and agreement bodies
 

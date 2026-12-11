@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DescribeBody } from "../ai/describe.js";
 import { API_ERROR_CODES } from "../middleware/envelope.js";
 import {
   AnalyticsView,
@@ -17,6 +18,7 @@ import {
   CreateListingBody,
   CreditView,
   DeleteListingBody,
+  DescribeView,
   EmptyQuery,
   EvaluateBody,
   EvaluateView,
@@ -502,6 +504,22 @@ export function openApiDocument() {
           responses: {
             "200": ok(GuideView, "Assistant answer"),
             ...errors(400, 413, 422, 429, 503),
+          },
+        },
+      },
+      "/api/v1/assistant/describe": {
+        post: {
+          summary:
+            "Reword a pre-signing transaction summary in plainer language: the browser's own summary text and figures only (no address, hash or transaction body); every number in the reply must be one of the given figures, or the browser's text is returned under its label",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": { schema: json(DescribeBody, "input") },
+            },
+          },
+          responses: {
+            "200": ok(DescribeView, "Summary text"),
+            ...errors(400, 413, 429, 503),
           },
         },
       },

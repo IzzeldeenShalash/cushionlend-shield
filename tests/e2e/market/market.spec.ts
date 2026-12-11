@@ -502,6 +502,15 @@ test("the X-Ray refuses a built body that differs from the entered offer", async
   await page.getByRole("button", { name: "Build and review" }).click();
   await expect(page.getByTestId("xray")).toContainText("It cannot be signed");
   await expect(page.getByTestId("mismatches")).toContainText("vaultOutputs");
+  // The plain summary describes the request and says it does not match.
+  const summary = page.getByTestId("plain-summary");
+  await expect(summary).toHaveAttribute("data-verified", "false");
+  await expect(summary).toContainText("Post a lending offer");
+  await expect(summary).toContainText("You offer to lend");
+  await expect(summary.getByRole("alert")).toContainText("Do not sign it");
+  await expect(
+    summary.getByRole("button", { name: "Say it more simply" }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Approve and sign in wallet" }),
   ).toBeDisabled();

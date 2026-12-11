@@ -10,6 +10,7 @@ import {
   decodeTransaction,
   hexToBytes,
   type Mismatch,
+  type TxSummary,
   verifyWitnessSet,
   type XRay,
 } from "@cushionlend/shared/xray";
@@ -31,6 +32,8 @@ export type Review = {
   xray: XRay;
   mismatches: Mismatch[];
   session: number;
+  /** Plain-language account of what the user asked for, when one was written. */
+  summary?: TxSummary | null;
 };
 
 export type FlowState =
@@ -79,7 +82,11 @@ export function paymentKeyHash(addressHex: string): string | null {
 }
 
 /** What a builder hands the flow: exact bytes and the user's own expectation. */
-export type Draft = { cbor: string; verify: (xray: XRay) => Mismatch[] };
+export type Draft = {
+  cbor: string;
+  verify: (xray: XRay) => Mismatch[];
+  summary?: TxSummary | null;
+};
 
 /** A small payment to the connected wallet itself, reviewed through X-Ray. */
 export function useSelfPaymentFlow() {

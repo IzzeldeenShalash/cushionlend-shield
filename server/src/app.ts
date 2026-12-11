@@ -1,12 +1,14 @@
 import express from "express";
 import helmet from "helmet";
 import { readAiConfig } from "./ai/config.js";
+import { DescribeService } from "./ai/describe.js";
 import { GuideService } from "./ai/guide-service.js";
 import { AssistantService } from "./ai/service.js";
 import { analyticsRouter } from "./api/analytics.js";
 import { assistantRouter } from "./api/assistant.js";
 import { buildRouter } from "./api/build.js";
 import { chainRouter } from "./api/chain.js";
+import { describeRouter } from "./api/describe.js";
 import { eventsRouter } from "./api/events.js";
 import { healthRouter } from "./api/health.js";
 import { listingsRouter } from "./api/listings.js";
@@ -54,6 +56,8 @@ export type AppOptions = {
   /** Local AI assistant; defaults to the configured (or disabled) model. */
   assistant?: AssistantService;
   guide?: GuideService;
+  /** Rewording of pre-signing summaries; defaults to the assistant's model. */
+  describer?: DescribeService;
 };
 
 /** The provider selected by configuration. */
@@ -188,6 +192,16 @@ export function createApp(config: ServerConfig, options: AppOptions) {
   for (const path of ["/api/v1/assistant/explain", "/api/v1/assistant/ask"])
     app.use(path, deadline(assistant.config.timeoutMs + 10_000));
   app.use(assistantRouter(config.network, assistant, guide));
+  app.use(
+    "/api/v1/assistant/describe",
+    deadline(assistant.config.timeoutMs + 10_000),
+  );
+  app.use(
+    describeRouter(
+      config.network,
+      options.describer ?? new DescribeService(assistant.config),
+    ),
+  );
   app.use(analyticsRouter(config.network, analytics));
   app.use(notFound);
   app.use(errorHandler(options.log ?? (() => undefined)));

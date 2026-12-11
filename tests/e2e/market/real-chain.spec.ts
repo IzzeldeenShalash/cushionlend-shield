@@ -81,6 +81,11 @@ async function signAndConfirm(
     "This exact transaction matches",
     { timeout: 180_000 },
   );
+  // The plain summary is written from the checked expectation.
+  await expect(scope.getByTestId("plain-summary")).toHaveAttribute(
+    "data-verified",
+    "true",
+  );
   await page.screenshot({ path: `${shots}${name}-review.png`, fullPage: true });
   await scope
     .getByRole("button", { name: "Approve and sign in wallet" })

@@ -1,8 +1,10 @@
 import {
   checkLoanTx,
+  explainLoan,
   type LoanCommon,
   type LoanExpectation,
   type Mismatch,
+  type TxSummary,
   type XRay,
 } from "@cushionlend/shared/xray";
 import { useQuery } from "@tanstack/react-query";
@@ -18,6 +20,7 @@ import {
   type OfferView,
   type ProtectionView,
   refParts,
+  summarise,
 } from "../market/model";
 import type { WalletSnapshot } from "../wallet/proof";
 
@@ -157,6 +160,7 @@ export async function draftLoan(
 ): Promise<{
   cbor: string;
   verify: (x: XRay) => Mismatch[];
+  summary: TxSummary | null;
   result: BuildResult;
 }> {
   const result = await apiPost<BuildResult>(path, body);
@@ -173,6 +177,9 @@ export async function draftLoan(
   return {
     cbor: result.cbor,
     verify: (x) => checkLoanTx(x, expectation),
+    summary: summarise(() =>
+      explainLoan(expectation, { ticker: NATIVE_LANE.ticker }),
+    ),
     result,
   };
 }
