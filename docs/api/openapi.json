@@ -9217,6 +9217,230 @@
         }
       }
     },
+    "/api/v1/assistant/describe": {
+      "post": {
+        "summary": "Reword a pre-signing transaction summary in plainer language: the browser's own summary text and figures only (no address, hash or transaction body); every number in the reply must be one of the given figures, or the browser's text is returned under its label",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "enum": [
+                      "Post a lending offer",
+                      "Commit protection",
+                      "Cancel a lending offer",
+                      "Cancel a protection commitment",
+                      "Take a loan",
+                      "Refinance a loan",
+                      "Repay a loan",
+                      "Repay part of a loan",
+                      "Claim a defaulted loan",
+                      "Transfer a loan position"
+                    ]
+                  },
+                  "lines": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 320
+                    }
+                  },
+                  "facts": {
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z-]{0,23}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "useModel": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "title",
+                  "lines",
+                  "facts",
+                  "useModel"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Summary text",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "model",
+                            "rules"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "fallbackReason": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "disabled",
+                                "user-disabled",
+                                "unavailable",
+                                "model-unavailable",
+                                "digest-mismatch",
+                                "timeout",
+                                "busy",
+                                "invalid-output",
+                                "unverified-number",
+                                "unsafe-output"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "model": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "digest": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "digest"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "elapsedMs": {
+                          "type": "number"
+                        },
+                        "disclaimer": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "label",
+                        "text",
+                        "fallbackReason",
+                        "model",
+                        "elapsedMs",
+                        "disclaimer"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "network",
+                        "asOf",
+                        "stale",
+                        "requestId"
+                      ],
+                      "properties": {
+                        "network": {
+                          "enum": [
+                            "preprod",
+                            "devnet"
+                          ]
+                        },
+                        "asOf": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "chainSlot": {
+                          "type": "string"
+                        },
+                        "stale": {
+                          "type": "boolean"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/v1/assistant/explain": {
       "post": {
         "summary": "Explain one Risk Lab scenario: deterministic facts from the shared math, a read-only local-model answer validated against them, or the labelled rule-based guide; secrets, actions, advice, forecasts and injection are refused",
