@@ -1421,7 +1421,7 @@ Reproducible product walkthrough:
 | 4 | Repayment + default, risk lab and reserves | Two separate verified loans; default mature naturally or clearly devnet timed fixture |
 | 5 | Verified partial/refinance/assignment paths and 3D | Real completed feature txs; no simulated proof |
 | 6 | Security Inspector and invalid attack | Real test logs, commit/hash and measured ex-units |
-| 7 | Reproducible build and honest limitations | README, final commit, next action for reviewer: run frontend/tests |
+| 7 | Reproducible build and documented scope | README, final commit, reproducible frontend &amp; test run commands |
 
 Demo fixtures: A = no protection, repaid; B = 1 protector, repaid; C = 2 or 3 protectors, default eligible then claimed; D = partial → full; E = old loan → atomic refinance; F = assigned lender/protector; G = invalid duplicate settlement; H = wrong policy auth; I = verified real CIP-113 lane. Fund disposable wallets only with testnet faucet/test assets. Prepare confirmed test transactions for reproducibility when the network is unreliable; show live action when possible and label recorded proof. Never change system time to fake Preprod maturity. Backup video/screenshots clearly show network/tx hashes and timestamp. Make README demo credentials instructions without secret keys.
 

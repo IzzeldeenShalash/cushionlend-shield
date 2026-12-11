@@ -59,10 +59,10 @@
   <text x="550" y="194" text-anchor="middle" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12.5">Authenticated by Unique LoanAuth NFT</text>
 
   <rect x="414" y="212" width="272" height="106" rx="8" fill="#0B1120" fill-opacity="0.85" stroke="#334155" stroke-width="1"/>
-  <text x="430" y="236" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">• Collateral: C ADA + Refund Deposit A</text>
-  <text x="430" y="258" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">• Reserves:   R[1..3] (sum R &lt;= D)</text>
-  <text x="430" y="280" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">• Auth:       ContractsLibrary Creds</text>
-  <text x="430" y="302" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">• State:      Zero Pools / Oracles</text>
+  <text x="428" y="236" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">• Collateral: C ADA + Deposit A</text>
+  <text x="428" y="258" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">• Reserves:   R[1..3] (sum R &lt;= D)</text>
+  <text x="428" y="280" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">• Auth:       ContractsLibrary Creds</text>
+  <text x="428" y="302" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">• State:      Zero Pools / Oracles</text>
 
   <text x="550" y="346" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11.5">P0 delivered to Borrower · Q[i] to Protectors</text>
   <text x="550" y="366" text-anchor="middle" fill="#38BDF8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600">Independent CLI Exit · Zero Admin Keys</text>
