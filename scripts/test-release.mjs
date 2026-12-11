@@ -106,6 +106,7 @@ function secretScan() {
   // Files that name the patterns to detect, redact or document them.
   const allowed = new Set([
     "tests/adversarial/owasp.mjs",
+    "tests/ai/guide.test.mjs",
     "scripts/test-release.mjs",
     "server/src/ai/guard.ts",
     "devnet/scripts/sanitize-yaci-log.mjs",
