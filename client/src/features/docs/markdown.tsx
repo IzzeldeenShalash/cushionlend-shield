@@ -159,6 +159,9 @@ const cells = (line: string) =>
 
 const LIST = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
 
+const tagOnly = (line: string) =>
+  /^(<\/?[a-zA-Z][^<>]*>\s*)+$/.test(line.trim());
+
 export function parse(md: string): Block[] {
   const lines = md.replace(/\r\n?/g, "\n").split("\n");
   const blocks: Block[] = [];
@@ -228,11 +231,18 @@ export function parse(md: string): Block[] {
       blocks.push({ t: "list", ordered, items });
       continue;
     }
+    // Lines that hold only HTML tags (a centring <div>, an <a id> anchor)
+    // are layout for other renderers, never text.
+    if (tagOnly(lines[i] ?? "")) {
+      i++;
+      continue;
+    }
     const body: string[] = [];
     while (
       i < lines.length &&
       (lines[i] ?? "").trim() &&
-      !startsBlock(lines[i] ?? "")
+      !startsBlock(lines[i] ?? "") &&
+      !tagOnly(lines[i] ?? "")
     )
       body.push((lines[i++] ?? "").trim());
     if (!body.length) body.push((lines[i++] ?? "").trim());

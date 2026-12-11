@@ -93,8 +93,8 @@ test("public pages: features, documentation, security and protocol status", asyn
   );
   const library = page.getByTestId("docs-library");
   await expect(library.locator("[data-category]")).toHaveCount(5);
-  await expect(library.locator("[data-category] li")).toHaveCount(28);
-  await expect(page.getByTestId("docs-record")).toContainText("39 / 39");
+  await expect(library.locator("[data-category] li")).toHaveCount(26);
+  await expect(page.getByTestId("docs-record")).toContainText("26 documents");
   await expectAccessible(page);
   await page.screenshot({
     path: `${shots}/public-documentation-${info.project.name}.png`,

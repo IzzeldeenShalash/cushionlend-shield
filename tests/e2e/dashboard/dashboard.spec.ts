@@ -1209,7 +1209,7 @@ test("3d explorer: the wallet's agreements in 3D, views, selection and layers", 
 const CHAIN = JSON.parse(
   readFileSync(
     fileURLToPath(
-      new URL("../../indexer/fixtures/preprod-chain.json", import.meta.url),
+      new URL("./xray-transactions.json", import.meta.url),
     ),
     "utf8",
   ),
@@ -1232,12 +1232,12 @@ test("transaction x-ray: a real transaction's flow, details, checks and score", 
   page,
 }, info) => {
   // An agreement opened on Preprod, its repayment, an offer and a commitment.
-  const borrow = chainTx("8ecec942e9");
-  const repay = chainTx("d51435c8c8");
-  const lend = chainTx("91d0f3a49f");
-  const protect = chainTx("06a48c5612");
+  const borrow = chainTx("3fa54ac0c4");
+  const repay = chainTx("7613c0c9db");
+  const lend = chainTx("d41a4a8c9b");
+  const protect = chainTx("39022e7e1a");
   const loan =
-    "ecd64ab462a524a204b6bb69dda495f97deff7e60b2aa320a0a0a5ed5722e59d";
+    "21fe4fb17025f1634bf800777148e9cd18ab7be70157c6c15edbd65c7356b9a2";
   const event = (
     t: ReturnType<typeof chainTx>,
     action: string,
@@ -1265,6 +1265,9 @@ test("transaction x-ray: a real transaction's flow, details, checks and score", 
         loanId: loan,
         newVersion: "0",
       }),
+      event(borrow, "protection-spent", "ProtectionOffer", {
+        inputRef: `${protect.txHash}#0`,
+      }),
       event(borrow, "offer-spent", "LendingOffer", {
         inputRef: `${lend.txHash}#0`,
       }),
@@ -1275,7 +1278,7 @@ test("transaction x-ray: a real transaction's flow, details, checks and score", 
         priorVersion: "0",
         flows: {
           closeAction: "RepayTag",
-          "tokens:Repayment": "60000",
+          "tokens:Repayment": "65000",
           "tokens:Collateral": "0",
           "tokens:StateDeposit": "0",
         },
@@ -1299,7 +1302,7 @@ test("transaction x-ray: a real transaction's flow, details, checks and score", 
         unit: UNIT,
         originated: 41,
         active: 12,
-        originatedPrincipal: String(41 * 84_000),
+        originatedPrincipal: String(41 * 60_500),
         outstandingDebt: "31250",
         activeReserves: "9800",
         reserveCoverageBps: "3136",
@@ -1360,15 +1363,15 @@ test("transaction x-ray: a real transaction's flow, details, checks and score", 
   await expect(result).toContainText("Transaction Analyzed");
   await expect(result.locator("[data-field=Type]")).toContainText("Borrow");
   await expect(result.locator("[data-field=Amount]")).toContainText(
-    "90,000.00 tUSDM",
+    "65,000.00 tUSDM",
   );
   await expect(result.locator("[data-field=Status]")).toContainText("Success");
   const details = page.getByTestId("xray-details");
-  await expect(details).toContainText("5,506,527");
-  await expect(details).toContainText("0.58 ADA");
-  await expect(details).toContainText("1.69 KB");
-  await expect(details.locator("dd").nth(4)).toHaveText("2");
-  await expect(details.locator("dd").nth(5)).toHaveText("4");
+  await expect(details).toContainText("5,517,109");
+  await expect(details).toContainText("0.67 ADA");
+  await expect(details).toContainText("2.32 KB");
+  await expect(details.locator("dd").nth(4)).toHaveText("3");
+  await expect(details.locator("dd").nth(5)).toHaveText("6");
   await expect(details.locator("dd").nth(6)).toHaveText("1");
   // The borrower signed; the agreement went to the deployment's vault.
   const flow = page.locator("#xray-flow");
@@ -1387,7 +1390,7 @@ test("transaction x-ray: a real transaction's flow, details, checks and score", 
   const signals = page.getByTestId("xray-signals");
   await expect(signals).toContainText("No wash trading detected");
   await expect(signals).toContainText("No flash-loan pattern detected");
-  await expect(signals).toContainText("Amount within historical range (+7.1%)");
+  await expect(signals).toContainText("Amount within historical range (+7.4%)");
   await expect(signals.locator("[data-signal=bad]")).toHaveCount(0);
 
   // Related: the same agreement's repayment first, then the latest others.
@@ -1395,9 +1398,9 @@ test("transaction x-ray: a real transaction's flow, details, checks and score", 
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toHaveAttribute("data-related", repay.txHash);
   await expect(rows.first()).toContainText("Repay");
-  await expect(rows.first()).toContainText("60,000.00");
+  await expect(rows.first()).toContainText("65,000.00");
   await expect(rows.nth(1)).toContainText("Lend");
-  await expect(rows.nth(1)).toContainText("50,000.00");
+  await expect(rows.nth(1)).toContainText("65,000.00");
   await expect(rows.nth(1)).toContainText("8 / 100");
   await expect(rows.nth(2)).toContainText("Protect");
 
@@ -1595,17 +1598,17 @@ test("documentation: the repository's documents, filtered and read in place", as
       .getByRole("heading", { name, exact: true })
       .locator("..")
       .locator("..");
-  await expect(stat("Total Documents")).toContainText("28");
+  await expect(stat("Total Documents")).toContainText("26");
   await expect(stat("Guides")).toContainText("8");
   await expect(stat("API References")).toContainText("2");
   await expect(stat("Protocol Specs")).toContainText("10");
   const list = page.getByTestId("docs-list");
-  await expect(list.locator("tbody tr")).toHaveCount(28);
+  await expect(list.locator("tbody tr")).toHaveCount(26);
   // The overview opens first, from README.md itself.
   const viewer = page.getByTestId("doc-viewer");
   await expect(viewer).toHaveAttribute("data-doc", "readme");
   await expect(page.getByTestId("doc-summary")).toContainText(
-    "fixed-term lending protocol on Cardano",
+    "fixed-term, eUTxO-isolated lending",
   );
   // Category tabs and search filter the list.
   await page.getByRole("button", { name: "API Docs" }).click();

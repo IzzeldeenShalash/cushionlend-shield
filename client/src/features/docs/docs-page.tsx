@@ -872,7 +872,7 @@ function Versions({ open }: { open: (id: string) => void }) {
         </Head>
         <button
           type="button"
-          aria-label="View the release process"
+          aria-label="View All: the release process"
           onClick={() => open("spec/release")}
           className="inline-flex shrink-0 items-center gap-[5px] rounded-[10px] bg-white/80 px-[11px] py-[3px] text-[14px] font-semibold text-[color:var(--tc-c4142f)] shadow-[0_2px_8px_color-mix(in_oklab,var(--tc-a0143c)_10%,transparent)] hover:bg-[color:var(--tc-a3112e)] hover:text-white"
         >
