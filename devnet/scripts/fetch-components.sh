@@ -2,10 +2,11 @@
 # `just test`, outside the devnet's readiness window.
 #
 # On a fresh machine `yaci-devkit up` downloads them on the first start, and
-# the release hosts can serve them far slower than the 150 seconds the test
-# allows. `yaci-devkit download` fetches them into DevKit's own layout, but the
-# CLI keeps running after the download finishes, so this script waits for
-# every component to be in place and then stops it.
+# its downloader can take far longer than the test allows. This script fetches
+# the same release archives with curl (parallel, resumable, retried) and
+# unpacks them into DevKit's own layout under ~/.yaci-cli. The versions are
+# read from the installed DevKit's download.properties, so they always match
+# what `yaci-devkit up` would fetch itself.
 #
 # Usage: sh scripts/fetch-components.sh [timeout-seconds]   (default 3600)
 set -eu
@@ -13,15 +14,14 @@ set -eu
 TIMEOUT="${1:-3600}"
 case "$TIMEOUT" in '' | *[!0-9]*) echo "The timeout must be a whole number of seconds."; exit 1 ;; esac
 YACI="$HOME/.yaci-cli"
-LOG="$(mktemp)"
+ARCHIVES="$YACI/archives"
 
 ready() {
   [ -x "$YACI/cardano-node/bin/cardano-node" ] &&
     [ -x "$YACI/components/store/yaci-store-n2c" ] &&
     [ -x "$YACI/components/store/yaci-store-all" ] &&
     [ -x "$YACI/components/ogmios/bin/ogmios" ] &&
-    [ -x "$YACI/components/yano/yano" ] &&
-    [ -z "$(find "$YACI/components" -name '*.zip' 2>/dev/null)" ]
+    [ -x "$YACI/components/yano/yano" ]
 }
 
 if ready; then
@@ -29,40 +29,90 @@ if ready; then
   exit 0
 fi
 
-echo "Downloading the devnet components (up to ${TIMEOUT}s) ..."
-# The CLI writes logs/ and a history file into its working directory.
-WORK="$(mktemp -d)"
-(cd "$WORK" && exec yaci-devkit download -c node yaci-store ogmios yano) >"$LOG" 2>&1 &
-pid=$!
-# Stop the wrapper and the CLI it left running, and wait until the CLI has
-# released its admin port, so the devnet test can start right after.
-stop() {
-  kill "$pid" 2>/dev/null || true
-  pkill -u "$(id -u)" -x yaci-cli 2>/dev/null || true
-  n=0
-  while pgrep -u "$(id -u)" -x yaci-cli >/dev/null 2>&1 && [ "$n" -lt 30 ]; do
-    sleep 1
-    n=$((n + 1))
-  done
-  pkill -KILL -u "$(id -u)" -x yaci-cli 2>/dev/null || true
-  rm -f "$YACI/yaci-cli.pid"
-  rm -rf "$WORK"
-}
-trap stop EXIT
-
-waited=0
-while ! ready; do
-  if [ "$waited" -ge "$TIMEOUT" ]; then
-    echo "✗ The devnet components did not finish downloading in ${TIMEOUT}s."
-    grep -E 'Download|already exists|rror' "$LOG" | tail -n 20 || true
-    exit 1
-  fi
-  if [ $((waited % 60)) -eq 0 ]; then
-    grep -oE 'Downloading [a-z-]+: [0-9]+%[^)]*\)' "$LOG" | tail -n 1 || true
-  fi
-  sleep 5
-  waited=$((waited + 5))
+for tool in curl unzip tar; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "✗ $tool is required."; exit 1; }
 done
-# Let the last extraction settle before the CLI is stopped.
-sleep 5
-echo "✓ Devnet components downloaded in ${waited}s."
+
+# The versions the installed DevKit would download.
+CLI="$(readlink -f "$(command -v yaci-devkit)")"
+PROPS="$(find "$(dirname "$CLI")" -path '*linux-x64/config/download.properties' 2>/dev/null | head -n 1)"
+[ -n "$PROPS" ] || { echo "✗ The installed Yaci DevKit has no download.properties."; exit 1; }
+prop() { sed -n "s/^$1=//p" "$PROPS" | tr -d '\r' | head -n 1; }
+NODE="$(prop node.version)"
+OGMIOS="$(prop ogmios.version)"
+STORE_TAG="$(prop yaci.store.tag)"
+STORE="$(prop yaci.store.version)"
+YANO_TAG="$(prop yano.tag)"
+YANO="$(prop yano.version)"
+for v in NODE OGMIOS STORE_TAG STORE YANO_TAG YANO; do
+  eval "[ -n \"\$$v\" ]" || { echo "✗ download.properties has no $v."; exit 1; }
+done
+
+GH=https://github.com
+NODE_URL="$GH/IntersectMBO/cardano-node/releases/download/$NODE/cardano-node-$NODE-linux-amd64.tar.gz"
+OGMIOS_URL="$GH/CardanoSolutions/ogmios/releases/download/v$OGMIOS/ogmios-v$OGMIOS-x86_64-linux.zip"
+ALL_URL="$GH/bloxbean/yaci-store/releases/download/$STORE_TAG/yaci-store-$STORE-linux-x64-all.zip"
+N2C_URL="$GH/bloxbean/yaci-store/releases/download/$STORE_TAG/yaci-store-$STORE-linux-x64-n2c.zip"
+YANO_URL="$GH/bloxbean/yano/releases/download/$YANO_TAG/yano-native-$YANO-linux-x64.zip"
+
+mkdir -p "$ARCHIVES"
+echo "Downloading cardano-node $NODE, Ogmios $OGMIOS, Yaci Store $STORE and Yano $YANO (up to ${TIMEOUT}s) ..."
+started=$(date +%s)
+pids=""
+for url in "$NODE_URL" "$OGMIOS_URL" "$ALL_URL" "$N2C_URL" "$YANO_URL"; do
+  out="$ARCHIVES/$(basename "$url")"
+  if [ -s "$out.done" ]; then continue; fi
+  (
+    curl -fsSL --retry 8 --retry-all-errors --retry-delay 5 --connect-timeout 30 \
+      --max-time "$TIMEOUT" -C - -o "$out" "$url" && echo ok >"$out.done"
+  ) &
+  pids="$pids $!"
+done
+failed=0
+for p in $pids; do wait "$p" || failed=1; done
+if [ "$failed" -ne 0 ]; then
+  echo "✗ A devnet component did not download:"
+  for url in "$NODE_URL" "$OGMIOS_URL" "$ALL_URL" "$N2C_URL" "$YANO_URL"; do
+    [ -s "$ARCHIVES/$(basename "$url").done" ] || echo "  $url"
+  done
+  exit 1
+fi
+echo "Downloaded in $(($(date +%s) - started))s; unpacking ..."
+
+# Unpack one archive into a fresh directory, then move it into place.
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+unpack() { # archive dest
+  rm -rf "$TMP/x" && mkdir -p "$TMP/x"
+  case "$1" in
+    *.tar.gz) tar -xzf "$1" -C "$TMP/x" ;;
+    *.zip) unzip -q "$1" -d "$TMP/x" ;;
+  esac
+  src="$TMP/x"
+  # Use the single top-level folder of an archive that has one.
+  if [ "$(find "$src" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1 ] &&
+    [ -d "$(find "$src" -mindepth 1 -maxdepth 1)" ]; then
+    src="$(find "$src" -mindepth 1 -maxdepth 1)"
+  fi
+  mkdir -p "$2"
+  cp -a "$src/." "$2/"
+}
+
+unpack "$ARCHIVES/$(basename "$NODE_URL")" "$YACI/cardano-node"
+cp "$ARCHIVES/$(basename "$NODE_URL")" "$YACI/cardano-node/cardano-node.tar.gz"
+unpack "$ARCHIVES/$(basename "$OGMIOS_URL")" "$YACI/components/ogmios"
+unpack "$ARCHIVES/$(basename "$YANO_URL")" "$YACI/components/yano"
+# Yaci Store ships one binary per flavour; DevKit keeps both side by side.
+mkdir -p "$YACI/components/store/config" "$YACI/components/store/plugins/files"
+for flavour in all n2c; do
+  url="$ALL_URL"
+  [ "$flavour" = n2c ] && url="$N2C_URL"
+  unpack "$ARCHIVES/$(basename "$url")" "$TMP/store-$flavour"
+  install -m 744 "$TMP/store-$flavour/yaci-store" "$YACI/components/store/yaci-store-$flavour"
+done
+chmod +x "$YACI/cardano-node/bin/"* "$YACI/components/ogmios/bin/ogmios" "$YACI/components/yano/yano"
+
+# The archives are not needed once unpacked.
+rm -rf "$ARCHIVES"
+ready || { echo "✗ The devnet components are incomplete after unpacking."; exit 1; }
+echo "✓ Devnet components in place in $(($(date +%s) - started))s."

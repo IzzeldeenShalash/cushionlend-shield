@@ -60,9 +60,9 @@ jobs:
       - name: Install Yaci DevKit
         run: npm install --global --no-audit --no-fund "@bloxbean/yaci-devkit@${YACI_DEVKIT_VERSION}"
       # On a fresh machine the devnet downloads its node, indexer, Ogmios and Yano
-      # on the first start, and the release hosts can serve them far slower
-      # than the test's readiness window. Fetch them in a step of their own
-      # and cache them for later runs.
+      # on the first start, and DevKit's own downloader can take far longer
+      # than the test's readiness window. Fetch the same release archives with
+      # curl in a step of their own and cache them for later runs.
       - name: Restore the devnet components
         id: yaci-components
         uses: actions/cache/restore@v4
@@ -70,10 +70,10 @@ jobs:
           path: |
             ~/.yaci-cli/cardano-node
             ~/.yaci-cli/components
-          key: yaci-components-v2-${{ env.YACI_DEVKIT_VERSION }}-linux-x64
+          key: yaci-components-v3-${{ env.YACI_DEVKIT_VERSION }}-linux-x64
       - name: Fetch the devnet components
-        timeout-minutes: 65
-        run: sh devnet/scripts/fetch-components.sh 3600
+        timeout-minutes: 30
+        run: sh devnet/scripts/fetch-components.sh 1500
       - name: Save the devnet components
         if: steps.yaci-components.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -81,7 +81,7 @@ jobs:
           path: |
             ~/.yaci-cli/cardano-node
             ~/.yaci-cli/components
-          key: yaci-components-v2-${{ env.YACI_DEVKIT_VERSION }}-linux-x64
+          key: yaci-components-v3-${{ env.YACI_DEVKIT_VERSION }}-linux-x64
       - name: Start a single-node MongoDB replica set
         run: |
           curl -fsSL "https://fastdl.mongodb.org/linux/mongodb-linux-x86_64-ubuntu2404-${MONGODB_VERSION}.tgz" -o mongodb.tgz
