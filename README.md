@@ -13,7 +13,7 @@
 
 *Built for the **Cardano DevX Hackathon ("Build DeFi on Cardano", Dec 10–15, 2026)** targeting [`cardano-init`](https://github.com/input-output-hk/cardano-init) and [`input-output-hk/contracts-library`](https://github.com/input-output-hk/contracts-library).*
 
-[TL;DR](#tldr) · [Architecture](#architecture) · [Business Model & Pitch](./PITCH.md) · [Product Experience](#product-experience) · [Security Policy](./SECURITY.md) · [Timeline](#timeline) · [Team](#team)
+[TL;DR](#tldr) · [Architecture](#architecture) · [Business Model](./BUSINESS_MODEL.md) · [Product Experience](#product-experience) · [Security Policy](./SECURITY.md) · [Timeline](#timeline) · [Team](#team)
 
 </div>
 
@@ -82,7 +82,7 @@ Every loan is an **isolated, authenticated eUTxO** uniting up to three distinct 
 
 ## 💰 Business Model — How CushionLend Shield Makes Money
 
-Credit is already the highest-monetizing DeFi vertical on Cardano (per DeFiLlama Dec 5, 2026, **Liqwid generates USD 20,276/day on USD 4.93M TVL**—nearly double Minswap's daily fees on half the TVL). Full unit economics and GTM details are in [`PITCH.md`](./PITCH.md).
+Credit is already the highest-monetizing DeFi vertical on Cardano (per DeFiLlama Dec 5, 2026, **Liqwid generates USD 20,276/day on USD 4.93M TVL**—nearly double Minswap's daily fees on half the TVL). Full unit economics and GTM details are in [`BUSINESS_MODEL.md`](./BUSINESS_MODEL.md).
 
 ### Why CushionLend Shield Earns More Than Standard P2P Lending ("The Shield Multiplier")
 1. **Unlocks Sidelined Stablecoins:** Prefunded protection reserves (`R0[i]`) give risk-averse `USDCx` / `USDM` / `USDA` holders an explicit downside cushion, expanding addressable lending volume beyond aggressive borrowers/lenders.
@@ -153,7 +153,7 @@ Every validator transition maps directly to the **Cardano Developer Portal Vulne
 
 | Path | Description |
 | :--- | :--- |
-| [`PITCH.md`](./PITCH.md) | Standalone business model, Shield Multiplier thesis, 4 revenue streams, illustrative unit economics, and 3-phase GTM. |
+| [`BUSINESS_MODEL.md`](./BUSINESS_MODEL.md) | Standalone business model, Shield Multiplier thesis, 4 revenue streams, illustrative unit economics, and 3-phase GTM. |
 | [`SECURITY.md`](./SECURITY.md) | Supported networks, vulnerability mitigations, Preprod-only boundary, and vulnerability disclosure process. |
 | [`LICENSE`](./LICENSE) | Apache License 2.0. |
 | [`spec/CUSHIONLEND_SHIELD_SPEC.md`](./spec/CUSHIONLEND_SHIELD_SPEC.md) | Complete 1,547-line master specification: economic math, 28-feature register, fail-closed security rules, and gated stages. |
