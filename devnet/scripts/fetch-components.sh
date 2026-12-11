@@ -1,4 +1,4 @@
-# Download the devnet components (cardano-node, Yaci Store, Ogmios) ahead of
+# Download the devnet components (cardano-node, Yaci Store, Ogmios, Yano) ahead of
 # `just test`, outside the devnet's readiness window.
 #
 # On a fresh machine `yaci-devkit up` downloads them on the first start, and
@@ -20,6 +20,7 @@ ready() {
     [ -x "$YACI/components/store/yaci-store-n2c" ] &&
     [ -x "$YACI/components/store/yaci-store-all" ] &&
     [ -x "$YACI/components/ogmios/bin/ogmios" ] &&
+    [ -x "$YACI/components/yano/yano" ] &&
     [ -z "$(find "$YACI/components" -name '*.zip' 2>/dev/null)" ]
 }
 
@@ -31,7 +32,7 @@ fi
 echo "Downloading the devnet components (up to ${TIMEOUT}s) ..."
 # The CLI writes logs/ and a history file into its working directory.
 WORK="$(mktemp -d)"
-(cd "$WORK" && exec yaci-devkit download -c node yaci-store ogmios) >"$LOG" 2>&1 &
+(cd "$WORK" && exec yaci-devkit download -c node yaci-store ogmios yano) >"$LOG" 2>&1 &
 pid=$!
 # Stop the wrapper and the CLI it left running, and wait until the CLI has
 # released its admin port, so the devnet test can start right after.
