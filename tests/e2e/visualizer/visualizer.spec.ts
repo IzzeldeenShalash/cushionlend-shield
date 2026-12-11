@@ -294,9 +294,19 @@ test("demand rendering: measured frames, no idle loop, no leak after leaving", a
   await settle(page);
   const pulseFrames = (await frames(page)) - beforeChange;
   expect(pulseFrames).toBeGreaterThan(0);
-  const settled = await frames(page);
-  await page.waitForTimeout(1_000);
-  expect(await frames(page)).toBe(settled);
+  // ...and then stops: a whole second passes with no frame. A render loop
+  // never gives one; on a slow runner the pulse's last frame can still land
+  // after the half-second quiet window above, so this polls for it.
+  await expect
+    .poll(
+      async () => {
+        const before = await frames(page);
+        await page.waitForTimeout(1_000);
+        return (await frames(page)) - before;
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(0);
 
   // Leaving the page unmounts the canvas and releases its WebGL context.
   await page

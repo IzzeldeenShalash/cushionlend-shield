@@ -162,7 +162,11 @@ else
 fi
 DEVNET_PID=$!
 
-echo "Waiting for the devnet node, indexer and faucet (up to 150s) ..."
+# A cold first start downloads the node and indexer inside this window, so
+# CI on a fresh machine raises it with DEVNET_READY_SECONDS.
+READY_SECONDS="${DEVNET_READY_SECONDS:-150}"
+case "$READY_SECONDS" in ''|*[!0-9]*) echo "DEVNET_READY_SECONDS must be a whole number of seconds."; exit 1 ;; esac
+echo "Waiting for the devnet node, indexer and faucet (up to ${READY_SECONDS}s) ..."
 node -e "
 const url = '${API_URL}blocks/latest';
 const adminUrl = 'http://localhost:10000/local-cluster/api/admin/devnet/tip';
@@ -171,7 +175,7 @@ const faucetUrl = 'http://localhost:10000/local-cluster/api/addresses/topup';
 // An enterprise address with an all-zero key hash. Nobody can spend from it,
 // so the probe's ADA never shows up in a test wallet.
 const probeAddress = 'addr_test1vqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqd9tg5t';
-const deadline = Date.now() + 150000;
+const deadline = Date.now() + ${READY_SECONDS} * 1000;
 let firstHeight;
 let chainReady = false;
 let lastFaucet = 'no response';

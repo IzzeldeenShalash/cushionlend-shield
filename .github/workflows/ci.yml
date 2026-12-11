@@ -39,6 +39,9 @@ jobs:
     env:
       MONGODB_URI: mongodb://127.0.0.1:27019/?replicaSet=rs0
       REQUIRE_MONGODB: "1"
+      # The fresh runner downloads the devnet node and indexer on first start,
+      # which outlasts the default 150-second readiness window.
+      DEVNET_READY_SECONDS: "600"
     steps:
       - uses: actions/checkout@v4
         with:

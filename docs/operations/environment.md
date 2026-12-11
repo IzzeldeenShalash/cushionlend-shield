@@ -53,7 +53,7 @@ just test
 
 Shell scripts are declared LF in the repository. A checkout or archive exported with CRLF line endings produces shell scripts that POSIX `sh` cannot parse, so export with `git -c core.autocrlf=false` when copying a commit into the Linux filesystem.
 
-On a cold installation, let the standalone `yaci-devkit download` command extract the pinned devnet components before starting the tests. The scaffold gives the node, indexer and faucet 150 seconds to start, and a first cold download can exceed that window.
+On a cold installation, let the standalone `yaci-devkit download` command extract the pinned devnet components before starting the tests. The scaffold gives the node, indexer and faucet 150 seconds to start, and a first cold download can exceed that window; set `DEVNET_READY_SECONDS` to allow longer (CI uses 600).
 
 ## Commands
 
