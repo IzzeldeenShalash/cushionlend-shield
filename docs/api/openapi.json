@@ -8884,7 +8884,7 @@
     },
     "/api/v1/assistant/ask": {
       "post": {
-        "summary": "Shield Assistant: answers questions about the app's screens and the protocol from public guide facts and live index figures; a read-only local-model answer validated against them, or the labelled rule-based app guide; secrets, actions, advice, forecasts and injection are refused",
+        "summary": "Shield Assistant: answers questions about the app's screens and the protocol from public guide facts, live index figures and cited documentation sections (sources); a read-only local-model answer validated against them, or the labelled rule-based app guide; data questions become a validated query filter the browser runs against the read API; secrets, actions, advice, forecasts and injection are refused",
         "requestBody": {
           "required": true,
           "content": {
@@ -9047,6 +9047,15 @@
                                 "additionalProperties": {
                                   "type": "string"
                                 }
+                              },
+                              "filter": {
+                                "type": "object",
+                                "propertyNames": {
+                                  "type": "string"
+                                },
+                                "additionalProperties": {
+                                  "type": "string"
+                                }
                               }
                             },
                             "required": [
@@ -9060,6 +9069,48 @@
                           "type": "array",
                           "items": {
                             "type": "string"
+                          }
+                        },
+                        "sources": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "doc": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "section": {
+                                "type": "string"
+                              },
+                              "anchor": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "path": {
+                                "type": "string"
+                              },
+                              "excerpt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "doc",
+                              "title",
+                              "section",
+                              "anchor",
+                              "path",
+                              "excerpt"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "supported": {
@@ -9155,6 +9206,7 @@
                         "route",
                         "actions",
                         "followUps",
+                        "sources",
                         "supported",
                         "refusal",
                         "fallbackReason",

@@ -13,9 +13,12 @@ import { expect, type Page, test } from "@playwright/test";
 import manifest from "../../../deployments/preprod.json" with { type: "json" };
 import {
   accessible,
+  commitment,
   connect,
   fixedWallet,
+  loanView,
   mockApi,
+  NOW_MS,
   offer,
   ok,
   UNIT,
@@ -608,4 +611,226 @@ test("a lending offer asked for in chat is built for review; a build that differ
   await expect(page.getByTestId("mismatches")).toBeVisible();
   expect(wallet.calls).not.toContain("signTx");
   await page.screenshot({ path: `${shots}agent-lend-review.png` });
+});
+
+const DAY_MS = 86_400_000;
+
+test("a data question becomes a filter the browser runs on the read API, with the real rows", async ({
+  page,
+}) => {
+  const { refs } = await fixedWallet(page);
+  // 7 days, 5% interest, 10% premium allowed; 60 days; 14 days, no protection.
+  const week = offer({
+    durationMs: String(7 * DAY_MS),
+    maxProtection: "500",
+    maxPremium: "50",
+  });
+  const long = offer({
+    principal: "2000",
+    interest: "40",
+    durationMs: String(60 * DAY_MS),
+  });
+  const fortnight = offer({
+    principal: "3000",
+    interest: "60",
+    durationMs: String(14 * DAY_MS),
+    maxProtection: "0",
+    maxPremium: "0",
+  });
+  const soon = loanView({
+    borrower: "5".repeat(56),
+    id: "ab".repeat(32),
+    maturityMs: BigInt(NOW_MS + 2 * DAY_MS),
+  });
+  const later = loanView({
+    borrower: "5".repeat(56),
+    id: "cd".repeat(32),
+    maturityMs: BigInt(NOW_MS + 20 * DAY_MS),
+  });
+  const asked: Record<string, unknown>[] = [];
+  const query = (target: string, filter: Record<string, string>) => [
+    { type: "query", target, filter },
+  ];
+  await mockApi(page, {
+    utxoRefs: refs,
+    offers: [week, long, fortnight],
+    protections: [commitment(week.ref, 0)],
+    positions: {
+      address: "",
+      paymentKeyHash: "5".repeat(56),
+      borrowing: [soon, later],
+      lending: [],
+      protecting: [],
+      openOffers: [],
+      openProtection: [],
+      freshness: {
+        indexedHeight: 5_510_000,
+        tipHeight: 5_510_002,
+        stale: false,
+        staleReason: null,
+        coverageStartHeight: 5_506_381,
+      },
+    },
+    extra: (method, path, body) => {
+      if (method === "GET" && path === "/api/v1/assistant/status")
+        return envelope(STATUS);
+      if (method !== "POST" || path !== "/api/v1/assistant/ask") return null;
+      const b = body as { question: string };
+      asked.push(body as Record<string, unknown>);
+      if (/30 days/.test(b.question))
+        return agentAnswer(
+          "Here are the open offers with a term of 30 days or less.",
+          query("offers", { maxDays: "30" }),
+        );
+      if (/premium/.test(b.question))
+        return agentAnswer(
+          "Here are the offers that allow a premium above 8%.",
+          query("protection-offers", { minRate: "8" }),
+          "rules",
+        );
+      if (/my loans/.test(b.question))
+        return agentAnswer(
+          "Here are your loans that mature within 7 days.",
+          query("my-loans", { maturityDays: "7" }),
+        );
+      // A filter off the list is refused by the browser as well.
+      return agentAnswer("Filtering.", query("offers", { sort: "desc" }));
+    },
+  });
+  await page.addInitScript(() =>
+    sessionStorage.setItem("shield.splash.shown", "1"),
+  );
+  await page.goto("/app");
+  await page.getByTestId("assistant-open").click();
+  const panel = page.getByRole("dialog", { name: "Shield Assistant" });
+  const box = panel.getByRole("textbox", { name: "Ask the assistant" });
+  const card = () =>
+    panel.locator('[data-testid="agent-task"][data-type="query"]').last();
+
+  await box.fill("Open offers for 30 days or less");
+  await page.keyboard.press("Enter");
+  // Read-only: it runs at once, with the real figures of each matching row.
+  await expect(card()).toHaveAttribute("data-state", "done");
+  const rows = card().getByTestId("agent-query").locator("li");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toHaveAttribute("data-ref", week.ref);
+  await expect(rows.nth(0)).toContainText("5.00%");
+  await expect(rows.nth(1)).toHaveAttribute("data-ref", fortnight.ref);
+  await expect(card()).toContainText("Term ≤ 30 days");
+  await expect(card()).toContainText("2 of 3 read from the chain index match");
+  await expect(
+    card().getByRole("link", { name: "Open Borrow" }),
+  ).toHaveAttribute("href", "/app/market");
+
+  await box.fill("Show protection offers above 8% premium");
+  await page.keyboard.press("Enter");
+  await expect(card()).toHaveAttribute("data-state", "done");
+  const covered = card().getByTestId("agent-query").locator("li");
+  await expect(covered).toHaveCount(1);
+  await expect(covered.first()).toHaveAttribute("data-ref", week.ref);
+  await expect(covered.first()).toContainText("10.00%");
+  await expect(covered.first()).toContainText("1 commitment open");
+  await expect(
+    covered.first().getByRole("link", { name: /Review & protect/ }),
+  ).toHaveAttribute(
+    "href",
+    `/app/protection?offer=${encodeURIComponent(week.ref)}`,
+  );
+
+  // The user's own loans need the wallet, which stays in this browser.
+  await box.fill("Which of my loans mature this week?");
+  await page.keyboard.press("Enter");
+  await expect(card()).toHaveAttribute("data-state", "needs-wallet");
+  await panel.getByRole("button", { name: "Close assistant" }).click();
+  await connect(page);
+  await page.getByTestId("assistant-open").click();
+  await expect(card()).toHaveAttribute("data-state", "done");
+  const mine = card().getByTestId("agent-query").locator("li");
+  await expect(mine).toHaveCount(1);
+  await expect(mine.first()).toHaveAttribute("data-ref", soon.loanId);
+  await expect(mine.first()).toContainText("matures in 2 days");
+  await expect(card()).toContainText("1 of 2 read from the chain index match");
+  for (const b of asked) {
+    expect(Object.keys(b).sort()).toEqual(
+      ["history", "page", "question", "useModel"].sort(),
+    );
+    expect(JSON.stringify(b)).not.toMatch(/addr_test1|5{56}/);
+  }
+  await accessible(page);
+  await card().scrollIntoViewIfNeeded();
+  await panel.screenshot({ path: `${shots}agent-query.png` });
+
+  await box.fill("Sort every offer my way");
+  await page.keyboard.press("Enter");
+  await expect(card()).toHaveAttribute("data-state", "failed");
+  await expect(card()).toContainText("not one the app can run");
+});
+
+test("a protocol question is answered from the documentation with sources that open the section", async ({
+  page,
+}) => {
+  const source = {
+    id: "doc:spec/protocol_spec#transaction-groups-and-state-machine",
+    doc: "spec/protocol_spec",
+    title: "Protocol Specification v1",
+    section: "Transaction groups and state machine",
+    anchor: "transaction-groups-and-state-machine",
+    path: "/docs?doc=spec%2Fprotocol_spec#transaction-groups-and-state-machine",
+    excerpt:
+      "Refinancing closes one agreement and opens its successor in the same transaction.",
+  };
+  await mockApi(page, {
+    extra: (method, path) => {
+      if (method === "GET" && path === "/api/v1/assistant/status")
+        return envelope(STATUS);
+      if (method !== "POST" || path !== "/api/v1/assistant/ask") return null;
+      return envelope({
+        source: "model",
+        label: "Local AI (qwen3:8b)",
+        answer:
+          "Refinancing replaces a live agreement with a new one in one transaction.",
+        cited: [],
+        route: null,
+        actions: [],
+        followUps: ["How does repayment work?"],
+        sources: [
+          source,
+          // A link anywhere but the Docs page is never rendered.
+          { ...source, id: "doc:x", path: "https://example.org/x" },
+        ],
+        supported: true,
+        refusal: null,
+        fallbackReason: null,
+        model: { name: "qwen3:8b", digest: DIGEST },
+        elapsedMs: 800,
+        disclaimer: "Not financial advice.",
+      });
+    },
+  });
+  await page.addInitScript(() =>
+    sessionStorage.setItem("shield.splash.shown", "1"),
+  );
+  await page.goto("/app");
+  await page.getByTestId("assistant-open").click();
+  const panel = page.getByRole("dialog", { name: "Shield Assistant" });
+  await panel
+    .getByRole("textbox", { name: "Ask the assistant" })
+    .fill("How does refinancing work in the spec?");
+  await page.keyboard.press("Enter");
+  const sources = panel.getByTestId("assistant-sources");
+  await expect(sources).toContainText("From the documentation");
+  await expect(sources.getByRole("link")).toHaveCount(1);
+  const link = sources.getByRole("link", {
+    name: /Protocol Specification v1 › Transaction groups and state machine/,
+  });
+  await expect(link).toHaveAttribute("href", source.path);
+  await accessible(page);
+  await panel.screenshot({ path: `${shots}agent-docs-sources.png` });
+  await link.click();
+  await expect(page).toHaveURL(
+    /\/docs\?doc=spec%2Fprotocol_spec#transaction-groups-and-state-machine$/,
+  );
+  const heading = page.locator("#doc-transaction-groups-and-state-machine");
+  await expect(heading).toHaveText("Transaction groups and state machine");
+  await expect(heading).toBeInViewport();
 });

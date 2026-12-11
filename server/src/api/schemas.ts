@@ -116,6 +116,8 @@ const GuideAction = z.object({
   type: z.string(),
   target: z.string(),
   values: z.record(z.string(), z.string()).optional(),
+  /** query only: conditions from a fixed list, filled in by the browser. */
+  filter: z.record(z.string(), z.string()).optional(),
 });
 export const GuideView = z.object({
   source: z.enum(["model", "rules", "refusal"]),
@@ -129,6 +131,18 @@ export const GuideView = z.object({
     .nullable(),
   actions: z.array(GuideAction),
   followUps: z.array(z.string()),
+  /** Documentation sections the answer draws on; `path` opens the Docs page. */
+  sources: z.array(
+    z.object({
+      id: z.string(),
+      doc: z.string(),
+      title: z.string(),
+      section: z.string(),
+      anchor: z.string().nullable(),
+      path: z.string(),
+      excerpt: z.string(),
+    }),
+  ),
   supported: z.boolean(),
   refusal: z
     .object({

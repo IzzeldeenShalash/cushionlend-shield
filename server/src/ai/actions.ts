@@ -1,11 +1,21 @@
 import { ROUTES } from "./guide.js";
+import {
+  describeQuery,
+  QUERY_SUBJECTS,
+  type QueryFilter,
+  type QuerySubject,
+  queryFor,
+  validQuery,
+} from "./query.js";
 
 /**
  * What the Shield Assistant can do in the app: a closed list of interface
  * actions the browser carries out and shows as tasks. It can open screens,
  * search, change the look, run the live checks, show data cards the browser
  * fills from the app's own API (the wallet's cards never reach the model),
- * rank open offers by a stated rule, and open the Lend form filled in.
+ * rank open offers by a stated rule, filter loans and offers by conditions
+ * the user wrote (the browser fetches the rows), and open the Lend form
+ * filled in.
  * None of them builds, signs or submits a transaction: every transaction
  * still goes through the reviewed screens and the user's wallet.
  */
@@ -21,7 +31,8 @@ export type ActionType =
   | "rank"
   | "draft-offer"
   | "repay"
-  | "wallet";
+  | "wallet"
+  | "query";
 
 export type Action = {
   type: ActionType;
@@ -30,6 +41,8 @@ export type Action = {
   values?: Partial<Record<ValueKey, string>>;
   /** draft-offer only: the one borrower allowed, as written in the question. */
   address?: string;
+  /** query only: the conditions, from the question (see query.ts). */
+  filter?: QueryFilter;
 };
 export const VALUE_KEYS = ["amount", "interest", "collateral", "days"] as const;
 export type ValueKey = (typeof VALUE_KEYS)[number];
@@ -93,6 +106,7 @@ export const ACTION_TARGETS: Record<ActionType, readonly string[] | null> = {
   "draft-offer": ["lend"],
   repay: ["full", "partial", "claim"],
   wallet: ["connect"],
+  query: QUERY_SUBJECTS,
 };
 
 const HEX = /#[0-9a-f]{6}\b/gi;
@@ -107,6 +121,9 @@ const numbersIn = (s: string) =>
  */
 export function validAction(a: Action, question: string): boolean {
   if (!(a.type in ACTION_TARGETS)) return false;
+  if (a.type === "query")
+    return !a.values && !a.address && validQuery(a.target, a.filter, question);
+  if (a.filter !== undefined) return false;
   const targets = ACTION_TARGETS[a.type];
   const q = question.toLowerCase();
   const said = numbersIn(question);
@@ -290,8 +307,18 @@ export function intentsFor(question: string): Action[] {
   )
     push({ type: "show", target: "insights" });
 
+  // A question about live data with conditions ("my loans due this week",
+  // "offers over 50000 tUSDM"): the browser fetches and filters the rows.
+  const lendIntent =
+    /\b(i want to lend|lend (out )?\d+|lend (him|her|them|to)\b[^.?!]{0,30}\d+|create (an |a )?(lending )?offer|post (an |a )?offer|make (an |a )?offer|new offer|draft (an |a )?offer)\b/.test(
+      q,
+    );
+  const asked = lendIntent || has("repay") ? null : queryFor(question);
+  if (asked)
+    push({ type: "query", target: asked.subject, filter: asked.filter });
+
   // The user's own data (shown in the browser only).
-  if (has("show") || has("repay")) {
+  if (has("show") || has("repay") || has("query")) {
     // Already answered above.
   } else if (
     /\b(profile|credit|reputation|score|track record|upgrade (my ?self|me)|improve (my ?self|me|my))\b/.test(
@@ -313,10 +340,6 @@ export function intentsFor(question: string): Action[] {
     push({ type: "show", target: "portfolio" });
 
   // Offers: draft an offer to lend, or rank offers to borrow.
-  const lendIntent =
-    /\b(i want to lend|lend (out )?\d+|lend (him|her|them|to)\b[^.?!]{0,30}\d+|create (an |a )?(lending )?offer|post (an |a )?offer|make (an |a )?offer|new offer|draft (an |a )?offer)\b/.test(
-      q,
-    );
   if (lendIntent) {
     const weeks = numberNear(q, "weeks?");
     const values: Action["values"] = {
@@ -339,7 +362,7 @@ export function intentsFor(question: string): Action[] {
       values,
       ...(to ? { address: to } : {}),
     });
-  } else {
+  } else if (!has("query")) {
     const rank = rankFor(q);
     const offerWords =
       /\b(offers?|loans?|deals?|options?|borrow\w*|lenders?|choices?|rates?)\b/.test(
@@ -451,6 +474,8 @@ export function actionText(a: Action): string {
           : "Preparing the full repayment for you to review and sign.";
     case "wallet":
       return "Opening the wallet panel; choose your wallet there.";
+    case "query":
+      return `Filtering ${describeQuery(a.target as QuerySubject, a.filter ?? {})}. The app reads the matching rows from the chain index; the figures never pass through the AI.`;
   }
 }
 

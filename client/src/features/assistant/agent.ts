@@ -18,13 +18,16 @@ export type AgentAction = {
     | "rank"
     | "draft-offer"
     | "repay"
-    | "wallet";
+    | "wallet"
+    | "query";
   target: string;
   values?: Partial<
     Record<"amount" | "interest" | "collateral" | "days", string>
   >;
   /** draft-offer: the one borrower allowed (an address the user wrote). */
   address?: string;
+  /** query: conditions from a fixed list (checked again in query.ts). */
+  filter?: Record<string, string>;
 };
 
 /** The same colour table the server validates theme names against. */

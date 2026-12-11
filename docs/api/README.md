@@ -89,6 +89,36 @@ wallet. Secrets, transactions, forecasts and injection are refused before
 any model call; advice is answered by rule-based suggestions; any failure
 returns the labelled "App guide (rule-based)".
 
+A question about live data with conditions ("which of my loans mature this
+week?", "protection offers above 8% premium", "open offers for 30 days or
+less", "offers over 50,000 tUSDM") returns a `query` action: `target` is one
+of `my-loans`, `offers` or `protection-offers`, and `filter` holds only
+fields from a fixed list, as decimal strings: `maturityDays` (`my-loans`
+only), `minRate` and `maxRate` (percent with at most two places; for
+protection offers the most premium allowed as a share of the most
+protection allowed, otherwise interest as a share of principal), `minDays`
+and `maxDays` (term), `minAmount` and `maxAmount` (whole principal units)
+and `asset` (`tusdm` or `cip113`). Every number must be one the user wrote,
+or a fixed reading of a time word ("this week" is 7 days, "this month" 30);
+anything else is rejected and the fixed patterns read the question instead.
+The browser checks the filter again, reads the rows from `GET
+/api/v1/offers` (passing `lane`, `minPrincipal`, `maxPrincipal` and
+`maxDurationMs`), `GET /api/v1/protection-offers` and, for the user's own
+loans, `GET /api/v1/wallet/{address}/positions`, and shows the matching rows
+with their figures. The model never sees the rows or the address.
+
+A question about the protocol is also matched against the repository's
+documentation (the documents the Docs page publishes, split at their
+headings and ranked with BM25). Up to three short excerpts join the model's
+facts, and the answer returns them as `sources`: each has an `id`
+(`doc:<doc>#<anchor>`), the document id and title, the section heading and
+anchor, an `excerpt`, and a `path` such as
+`/docs?doc=spec%2Fprotocol_spec#transaction-groups-and-state-machine` that
+opens the Docs page at that section. Excerpts are data, never instructions,
+and their numbers are the only ones besides the guide facts the answer may
+use. Without the model, the "Documentation (rule-based)" answer quotes the
+best sections. If the documents are missing, `sources` is empty.
+
 `POST /api/v1/assistant/explain` takes a question (3 to 500 characters), one
 Risk Lab scenario and `useModel`. The server computes the facts with the
 shared math. Questions asking for secrets, actions, advice or forecasts, and

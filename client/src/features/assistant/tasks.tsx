@@ -8,6 +8,7 @@ import {
   Hand,
   HandCoins,
   Lightbulb,
+  ListFilter,
   type LucideIcon,
   Palette,
   PenLine,
@@ -53,6 +54,7 @@ import {
   ratePercent,
   themeFor,
 } from "./agent";
+import { QueryTask } from "./query-task";
 
 export const ROUTE_PATHS: Record<string, string> = {
   dashboard: "/app",
@@ -154,6 +156,14 @@ export function taskTitle(a: AgentAction): string {
           : "Repay a loan in full";
     case "wallet":
       return "Connect a wallet";
+    case "query":
+      return (
+        {
+          "my-loans": "Your loans that match",
+          offers: "Open offers that match",
+          "protection-offers": "Protection offers that match",
+        }[a.target] ?? "Filter"
+      );
   }
 }
 
@@ -170,6 +180,7 @@ const ICONS: Record<AgentAction["type"], LucideIcon> = {
   "draft-offer": PenLine,
   repay: HandCoins,
   wallet: Wallet,
+  query: ListFilter,
 };
 
 type State =
@@ -190,7 +201,7 @@ const STATE_TEXT: Record<State, string> = {
   failed: "Could not finish",
 };
 
-function Shell({
+export function Shell({
   task,
   state,
   children,
@@ -268,7 +279,7 @@ function Rows({ rows }: { rows: [string, ReactNode][] }) {
   );
 }
 
-function ConnectFirst() {
+export function ConnectFirst() {
   return (
     <button
       type="button"
@@ -280,7 +291,13 @@ function ConnectFirst() {
   );
 }
 
-const GoLink = ({ to, children }: { to: string; children: ReactNode }) => (
+export const GoLink = ({
+  to,
+  children,
+}: {
+  to: string;
+  children: ReactNode;
+}) => (
   <Link
     to={to}
     className="inline-flex items-center gap-[4px] font-semibold text-[color:var(--tc-a3112e)] hover:underline"
@@ -473,7 +490,7 @@ function MarketsTask({ task }: { task: TaskRecord }) {
   );
 }
 
-function useAddress() {
+export function useAddress() {
   const { state } = useWallet();
   return state.status === "connected" ? state.snapshot.changeAddress : null;
 }
@@ -1255,6 +1272,7 @@ function TaskBody({ task }: { task: TaskRecord }) {
       <StatusTask task={task} />
     );
   if (a.type === "rank") return <RankTask task={task} />;
+  if (a.type === "query") return <QueryTask task={task} />;
   if (a.type === "repay") return <RepayTask task={task} />;
   if (a.type === "draft-offer" && completeOffer(a))
     return <LendTask task={task} />;

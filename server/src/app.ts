@@ -2,6 +2,7 @@ import express from "express";
 import helmet from "helmet";
 import { readAiConfig } from "./ai/config.js";
 import { DescribeService } from "./ai/describe.js";
+import { DocsIndex } from "./ai/docs-index.js";
 import { GuideService } from "./ai/guide-service.js";
 import { AssistantService } from "./ai/service.js";
 import { analyticsRouter } from "./api/analytics.js";
@@ -188,6 +189,7 @@ export function createApp(config: ServerConfig, options: AppOptions) {
             };
           }
         : null,
+      DocsIndex.load(options.root),
     );
   for (const path of ["/api/v1/assistant/explain", "/api/v1/assistant/ask"])
     app.use(path, deadline(assistant.config.timeoutMs + 10_000));

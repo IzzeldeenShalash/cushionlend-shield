@@ -68,6 +68,11 @@ agreements settle in one transaction without double satisfaction
   ([indexer.md](../operations/indexer.md)).
 - The local AI Risk Assistant calls a loopback Ollama model with refusal
   and number-grounding guards, and falls back to a rule-based guide.
+  The Shield Assistant turns data questions into a filter from a fixed
+  list that the browser runs against the read API, and answers protocol
+  questions from a small BM25 index of the documentation, loaded at
+  startup and cited as Docs page links; without the files that index is
+  off.
 
 ## Client
 

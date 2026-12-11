@@ -335,7 +335,7 @@ export function guideAnswer(question: string, page: string | null) {
   if (!top.length) {
     const here = GUIDE.find((g) => g.id === `screen-${page}`);
     const pick = here ? [here] : [GUIDE[0] as GuideFact];
-    return { facts: pick, route: pick[0]?.route ?? null };
+    return { facts: pick, route: pick[0]?.route ?? null, matched: false };
   }
-  return { facts: top, route: top[0]?.route ?? null };
+  return { facts: top, route: top[0]?.route ?? null, matched: true };
 }

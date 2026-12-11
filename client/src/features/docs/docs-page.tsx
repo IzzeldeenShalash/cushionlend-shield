@@ -31,7 +31,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 import heroArt from "../../assets/dashboard/docs-hero.webp";
 import cardArt from "../../assets/dashboard/lend-hero.webp";
 import { ScrollRegion, Skeleton } from "../../components/ui/primitives";
@@ -182,6 +182,20 @@ export default function DocsPage() {
     pending.current = anchor;
   };
   const pending = useRef<string | null>(null);
+  // A link to a section (`/docs?doc=<id>#<heading id>`, as the assistant
+  // cites them) opens the document at that heading.
+  const { hash } = useLocation();
+  const shown = useRef(current.id);
+  useEffect(() => {
+    const same = shown.current === current.id;
+    shown.current = current.id;
+    const anchor = decodeURIComponent(hash.replace(/^#/, ""));
+    if (!/^[a-z0-9-]{1,120}$/.test(anchor)) return;
+    // The same document already on screen scrolls now; another one scrolls
+    // once its text has loaded.
+    if (same && document.getElementById(`doc-${anchor}`)) scrollTo(anchor);
+    else pending.current = anchor;
+  }, [hash, current.id]);
 
   const stat = "px-[16px] pt-[12px] 2xl:h-[130px]";
   const plus = (n: number) => (

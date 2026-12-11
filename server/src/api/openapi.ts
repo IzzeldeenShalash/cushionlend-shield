@@ -494,7 +494,7 @@ export function openApiDocument() {
       "/api/v1/assistant/ask": {
         post: {
           summary:
-            "Shield Assistant: answers questions about the app's screens and the protocol from public guide facts and live index figures; a read-only local-model answer validated against them, or the labelled rule-based app guide; secrets, actions, advice, forecasts and injection are refused",
+            "Shield Assistant: answers questions about the app's screens and the protocol from public guide facts, live index figures and cited documentation sections (sources); a read-only local-model answer validated against them, or the labelled rule-based app guide; data questions become a validated query filter the browser runs against the read API; secrets, actions, advice, forecasts and injection are refused",
           requestBody: {
             required: true,
             content: {

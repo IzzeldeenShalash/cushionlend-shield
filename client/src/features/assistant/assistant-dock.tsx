@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   ArrowUp,
+  BookOpen,
   ListChecks,
   Maximize2,
   MessageCircle,
@@ -34,11 +35,62 @@ type GuideAnswer = {
   route: { id: string; path: string; label: string } | null;
   actions: AgentAction[];
   followUps: string[];
+  /** Documentation sections the answer draws on; `path` opens the Docs page. */
+  sources?: DocSource[];
   supported: boolean;
   fallbackReason: string | null;
   elapsedMs: number;
   disclaimer: string;
 };
+
+type DocSource = {
+  id: string;
+  doc: string;
+  title: string;
+  section: string;
+  anchor: string | null;
+  path: string;
+  excerpt: string;
+};
+
+/** Only Docs page links are opened from a cited source. */
+const docsLink = (path: string) =>
+  /^\/docs\?doc=[a-z0-9_%.-]+(#[a-z0-9-]+)?$/i.test(path) ? path : null;
+
+function Sources({ sources }: { sources: DocSource[] }) {
+  const links = sources.flatMap((s) => {
+    const to = docsLink(s.path);
+    return to ? [{ ...s, to }] : [];
+  });
+  if (!links.length) return null;
+  return (
+    <div className="mt-[9px]" data-testid="assistant-sources">
+      <p className="flex items-center gap-[5px] text-[12.5px] font-semibold text-[color:var(--tc-5a464e)]">
+        <BookOpen aria-hidden className="size-[13px]" />
+        From the documentation
+      </p>
+      <ul className="mt-[5px] flex flex-col gap-[5px]">
+        {links.map((s) => (
+          <li key={s.id}>
+            <Link
+              to={s.to}
+              title={s.excerpt}
+              data-source={s.id}
+              className="flex flex-col rounded-[10px] bg-[color:var(--tc-f7eef2)] px-[9px] py-[6px] text-[13px] hover:bg-white"
+            >
+              <span className="font-semibold text-[color:var(--tc-a3112e)]">
+                {s.title} › {s.section}
+              </span>
+              <span className="line-clamp-2 text-[12px] text-[color:var(--tc-3a2a31)]">
+                {s.excerpt}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 type AssistantMessage = {
   id: number;
@@ -83,6 +135,8 @@ const STARTERS = [
   "Is everything working?",
   "Make the app purple",
   "Lend 500 tUSDM with 25 interest for 14 days",
+  "Which of my loans mature this week?",
+  "How does refinancing work in the spec?",
   "What can you do?",
 ];
 
@@ -164,6 +218,7 @@ function Answer({
             </ul>
           </details>
         ) : null}
+        {answer.sources?.length ? <Sources sources={answer.sources} /> : null}
       </div>
       {tasks.map((t) => (
         <AgentTask key={t.id} task={t} />
