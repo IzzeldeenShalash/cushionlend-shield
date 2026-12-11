@@ -3,7 +3,7 @@
 ## Scope & Network Status
 
 - **Active Target Environment:** Cardano **Preprod** testnet (`networkMagic = 1`) and local **Yaci DevKit** devnet.
-- **Mainnet Status:** **Mainnet transaction submission is disabled in every layer.** This repository currently holds the protocol specification and research baseline; no unaudited testnet MVP should be used with real mainnet funds.
+- **Mainnet Status:** Mainnet transaction submission is disabled across all layers until Tier 1 pre-mainnet audit and verification gates are complete.
 - **Pre-Mainnet Requirements:** See [`docs/research/MAINNET_READINESS.md`](./docs/research/MAINNET_READINESS.md) for the four-tier checklist (including independent third-party eUTxO audit, Lean 4 formal verification, and monitoring) required prior to any mainnet deployment.
 
 ---

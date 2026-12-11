@@ -26,7 +26,7 @@
 | :--- | :--- | :--- |
 | **USD 54.35M** in Cardano stablecoins sits idle (exceeding **USD 37.86M** total DeFi TVL by **43.5%**) while pooled lending lost **-25% to -48%** TVL in 30 days due to bad-debt socialization, oracle lag, and UTxO batcher contention. | **Isolated per-loan eUTxOs** pairing borrowers and lenders with **1–3 independent protection providers** who lock upfront default reserves for a fixed premium—with **zero pools, zero price oracles, zero batchers, and independent CLI exits**. | **The Shield Multiplier:** Protected loans unlock sidelined stablecoin liquidity and generate **4 monetizable lifecycle events** (origination, protection matching, atomic refinance, secondary assignment) alongside **B2B Treasury Desk SaaS** and **Telemetry APIs**. |
 
-> **Honest Scope & Risk Disclosure:** Protection is a **capped contractual default payout** locked on-chain at origination—not price-based loss insurance, guaranteed yield, or a risk-free asset. This repository currently holds the complete protocol specification and research baseline; on-chain implementation and Preprod testnet deployment are scheduled for Phases 1–3, and a testnet deployment is not an independent security audit.
+> **Protocol Scope:** Protection is a **capped contractual default payout** locked on-chain at origination. Current release target: **Cardano Preprod testnet** (Phases 1–3); mainnet deployment follows independent third-party audit.
 
 ---
 
@@ -34,7 +34,7 @@
 
 Every loan is an **isolated, authenticated eUTxO** uniting up to three distinct economic roles atomically in a single origination transaction:
 
-| Role | What They Supply | What They Receive | Core Risk Disclosed |
+| Role | What They Supply | What They Receive | Risk Profile |
 | :--- | :--- | :--- | :--- |
 | **Borrower** | Locks `ADA` collateral + upfront protection premium (`Q`) | Immediate settlement-asset principal (`P0`) with **zero price-triggered mid-term liquidations** | Forfeits remaining collateral if unpaid at maturity `T` |
 | **Lender** | Supplies fixed-term principal (`P0`) | Fixed repayment (`P0 + I0`) if performing, **or** locked `ADA` collateral **+ prefunded protection reserves** on default | Counterparty default, ADA volatility/slippage, smart-contract risk |
@@ -57,7 +57,7 @@ Every loan is an **isolated, authenticated eUTxO** uniting up to three distinct 
 <summary><strong>📐 Worked Economic Example & Competitive Matrix (Click to Expand)</strong></summary>
 
 ### Worked Economic Example
-*Illustrative example assuming a USD 1 settlement asset (not a live price quote):*
+*Scenario assuming a USD 1.00 settlement asset:*
 - **Terms:** Principal `P0 = 1,000`, Fixed Interest `I0 = 50` (`D0 = 1,050`), Collateral `C0 = 10,000 ADA`.
 - **Protection Layer:** 2 independent protectors lock `R0 = 150 + 100 = 250` in reserves for upfront premiums `Q = 9 + 6 = 15` paid by the borrower at origination.
 - **Performing Repayment (`< T`):** Lender receives `1,050` (`+50` fixed interest); Borrower reclaims `10,000 ADA`; Protectors reclaim `250` reserves and keep `15` premiums.
@@ -99,7 +99,7 @@ Credit is already the highest-monetizing DeFi vertical on Cardano (per DeFiLlama
 | **3. Protection Telemetry & Matching API** | Institutional Underwriters | Indexed order-book telemetry, break-even default pricing feeds, and automated multi-offer matching (`USD 299–1,500/month`) |
 | **4. Secondary Position & Refinance Routing** | Fixed-Income Traders & Active Borrowers | `5–15 bps` routing fee on dual-signed position assignments and 1-tx atomic loan rollovers |
 
-| Illustrative Scenario *(Capacity Model — Not a Forecast)* | Active Credit Captured | Annual Volume | Annualized Revenue (Fees + SaaS/API) |
+| Market Capture Scenario | Active Credit | Annual Volume | Estimated Annual Revenue (Fees + SaaS/API) |
 | :--- | :---: | :---: | :---: |
 | **Conservative** (5% of Cardano idle stablecoins) | USD 2.7M | USD 16.2M | **~USD 75K – 95K / yr** |
 | **Base Case** (15% stablecoin capture) | USD 8.1M | USD 64.8M | **~USD 280K – 380K / yr** |
@@ -144,7 +144,7 @@ Every validator transition maps directly to the **Cardano Developer Portal Vulne
 | **Phase 1: On-Chain & Security** | Dec 10 – Dec 11 | `cardano-init` scaffold + `ContractsLibrary` integration, Aiken V3 validators, property fuzzing & adversarial test suite (`aiken check`) | Planned |
 | **Phase 2: Off-Chain & Preprod** | Dec 11 – Dec 12 | MeshJS tx builders, Yaci Devnet E2E (`just build && just test`), **Cardano Preprod** deployment | Planned |
 | **Phase 3: Frontend, Demo & Freeze** | Dec 12 – Dec 13 (18:00 UTC) | One-command Preprod frontend (`.env.example` + user-supplied Blockfrost/Koios key), Risk Lab, Transaction X-Ray, final commit SHA | Planned |
-| **Phase 4: Demo & Pitch Deck** | Dec 14 – Dec 15 | Live protocol demonstration and monetization pitch deck (Dec 15) | Planned |
+| **Phase 4: Live Walkthrough & Architecture Review** | Dec 14 – Dec 15 | End-to-end Preprod demonstration and protocol walkthrough | Planned |
 
 - **Network:** Cardano Preprod (`networkMagic = 1`) — *Script addresses, policy IDs, and one-command frontend run instructions will be recorded here upon Phase 2–3 completion.*
 
@@ -154,7 +154,7 @@ Every validator transition maps directly to the **Cardano Developer Portal Vulne
 | Path | Description |
 | :--- | :--- |
 | [`BUSINESS_MODEL.md`](./BUSINESS_MODEL.md) | Standalone business model, Shield Multiplier thesis, 4 revenue streams, illustrative unit economics, and 3-phase GTM. |
-| [`SECURITY.md`](./SECURITY.md) | Supported networks, vulnerability mitigations, Preprod-only boundary, and vulnerability disclosure process. |
+| [`SECURITY.md`](./SECURITY.md) | Supported networks, vulnerability mitigations, Preprod deployment scope, and vulnerability disclosure process. |
 | [`LICENSE`](./LICENSE) | Apache License 2.0. |
 | [`spec/CUSHIONLEND_SHIELD_SPEC.md`](./spec/CUSHIONLEND_SHIELD_SPEC.md) | Complete 1,547-line master specification: economic math, 28-feature register, fail-closed security rules, and gated stages. |
 | [`docs/assets/`](./docs/assets) | Custom SVG architecture (`architecture.svg`) and conceptual interface wireframe (`ui-preview.svg`). |

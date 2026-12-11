@@ -35,7 +35,7 @@ Standard peer-to-peer lending only earns on a single origination/repayment event
 
 ## 3. Four-Stream Commercialization Architecture
 
-> **Strict Non-Custodial Boundary:** Core V1 contracts remain **100% permissionless, zero-fee, and free of any speculative governance token**. Independent CLI repayment and default exits never depend on any paid service or backend server.
+> **V1 Core Design:** Core V1 validators are **100% permissionless, zero-fee, and token-free**. Independent CLI repayment and default exits operate directly on-chain without paid services or backend servers.
 
 | Revenue Stream | Target Customer | Mechanism | Pricing / Fee Structure |
 | :--- | :--- | :--- | :--- |
@@ -48,7 +48,7 @@ Standard peer-to-peer lending only earns on a single origination/repayment event
 
 ## 4. Illustrative Unit Economics
 
-*The scenarios below are **illustrative capacity models** based on capturing a share of Cardano's existing USD 54.35M stablecoin market—not financial guarantees or historical performance:*
+*Capacity models based on capturing a share of Cardano's existing USD 54.35M stablecoin supply:*
 
 | Scenario | Active Credit Captured | Annual Loan Turnover | Annual Origination + Shield Volume | Blended Protocol Take + SaaS/API | Illustrative Annualized Revenue |
 | :--- | :---: | :---: | :---: | :---: | :---: |

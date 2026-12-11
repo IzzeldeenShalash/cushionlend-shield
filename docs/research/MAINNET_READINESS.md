@@ -2,7 +2,7 @@
 
 **Research Date:** December 6, 2026  
 
-> **Honesty Statement:** A protocol that compiles in Aiken and passes local Yaci devnet or Preprod testnet tests is **NOT** mainnet-ready. No testnet MVP should be represented as audited or safe for real user funds.
+> **Deployment Gate:** Compiling in Aiken and passing local Yaci devnet or Preprod testnet suites is a prerequisite, not mainnet readiness. Mainnet deployment requires completing Tier 1 below, including an independent third-party audit.
 
 ---
 
