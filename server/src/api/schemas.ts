@@ -917,3 +917,43 @@ export const CreditWordingView = z.object({
   elapsedMs: z.number(),
   disclaimer: z.string(),
 });
+
+/** The X-Ray's learned anomaly check for one transaction (experimental). */
+export const AnomalyView = z.object({
+  txHash: Hash32,
+  /**
+   * insufficient-data below the minimum training size; not-indexed when the
+   * index holds no protocol event of the transaction.
+   */
+  status: z.enum(["scored", "insufficient-data", "not-indexed"]),
+  minimumTrainingSize: z.number().int(),
+  /** Indexed protocol transactions the model was trained on. */
+  trainingSize: z.number().int(),
+  trainedAt: z.string().nullable(),
+  /** True when training read only the latest transitions. */
+  truncated: z.boolean(),
+  model: z.object({
+    method: z.literal("isolation-forest"),
+    trees: z.number().int(),
+    sampleSize: z.number().int(),
+    seed: z.number().int(),
+    features: z.array(z.string()),
+  }),
+  /** Isolation-forest score in (0, 1]; about 0.5 or below is ordinary. */
+  score: z.number().min(0).max(1).nullable(),
+  /** Share of training transactions scoring lower, 0 to 100. */
+  percentile: z.number().int().min(0).max(100).nullable(),
+  verdict: z.enum(["typical", "unusual"]).nullable(),
+  /** The features that set it apart most, in plain words (at most three). */
+  contributions: z
+    .array(
+      z.object({
+        feature: z.string(),
+        detail: z.string(),
+        weight: z.number(),
+      }),
+    )
+    .max(3),
+  coverage: CoverageView,
+  note: z.string(),
+});

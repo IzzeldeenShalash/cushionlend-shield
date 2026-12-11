@@ -3,6 +3,7 @@ import { DescribeBody } from "../ai/describe.js";
 import { API_ERROR_CODES } from "../middleware/envelope.js";
 import {
   AnalyticsView,
+  AnomalyView,
   AssistantBody,
   AssistantStatus,
   AssistantView,
@@ -358,6 +359,11 @@ export function openApiDocument() {
         "Pricing history: interest rates and protector premium rates of indexed agreements with the same principal asset and term bucket, split by outcome (repaid, defaulted, refinanced, open), as 25th percentile, median and 75th percentile with the sample size; no range below three samples. A record of past agreements, not a quote or recommendation.",
         PricingView,
         query(PricingQuery),
+      ),
+      "/api/v1/analytics/anomaly/{hash}": read(
+        "Learned anomaly check (experimental) for one indexed transaction: an isolation forest trained lazily on this deployment's indexed transactions and cached, with the score, its percentile among the training set, the training size and the features that set it apart in plain words. Below the minimum training size it answers insufficient-data. Informational only; the X-Ray's rule-based score remains the primary explanation.",
+        AnomalyView,
+        [path("hash", TxHash)],
       ),
       "/api/v1/build/assign": {
         post: {

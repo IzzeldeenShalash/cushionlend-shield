@@ -1294,6 +1294,38 @@ test("transaction x-ray: a real transaction's flow, details, checks and score", 
     ],
   };
   const txs = [borrow, repay, lend, protect];
+  // The learned check: scored for the opened agreement, and not enough
+  // indexed history for the repayment.
+  const learnedCheck = (hash: string, scored: boolean) => ({
+    txHash: hash,
+    status: scored ? "scored" : "insufficient-data",
+    minimumTrainingSize: 50,
+    trainingSize: scored ? 64 : 12,
+    trainedAt: new Date().toISOString(),
+    truncated: false,
+    model: {
+      method: "isolation-forest",
+      trees: 100,
+      sampleSize: scored ? 64 : 0,
+      seed: 24301,
+      features: [],
+    },
+    score: scored ? 0.43 : null,
+    percentile: scored ? 41 : null,
+    verdict: scored ? "typical" : null,
+    contributions: scored
+      ? [
+          {
+            feature: "events",
+            detail:
+              "3 protocol events in one transaction, against a median of 1.",
+            weight: 1.6,
+          },
+        ]
+      : [],
+    coverage,
+    note: "Experimental and informational.",
+  });
   await setup(page, {
     assets: [
       {
@@ -1336,6 +1368,8 @@ test("transaction x-ray: a real transaction's flow, details, checks and score", 
           };
         if (path === `/api/v1/explorer/tx/${t.txHash}`)
           return { txHash: t.txHash, events: events[t.txHash], coverage };
+        if (path === `/api/v1/analytics/anomaly/${t.txHash}`)
+          return learnedCheck(t.txHash, t !== repay);
       }
       return null;
     },
@@ -1391,6 +1425,29 @@ test("transaction x-ray: a real transaction's flow, details, checks and score", 
   await expect(signals).toContainText("Amount within historical range (+7.4%)");
   await expect(signals.locator("[data-signal=bad]")).toHaveCount(0);
 
+  // The learned check is a separate, labelled item; the score stays 18.
+  const learned = page.getByTestId("xray-learned");
+  await expect(learned).toHaveAttribute("data-status", "scored");
+  await expect(learned.getByRole("heading", { level: 2 })).toHaveText(
+    "Learned anomaly check (experimental)",
+  );
+  await expect(learned.locator("[data-verdict]")).toHaveText("Typical");
+  await expect(learned).toContainText("41st percentile");
+  await expect(learned).toContainText(
+    "Scores higher than 41% of the 64 indexed transactions it was trained on (anomaly score 0.43).",
+  );
+  await expect(learned.locator("[data-feature=events]")).toHaveText(
+    "3 protocol events in one transaction, against a median of 1.",
+  );
+  await expect(learned).toContainText("Preprod has limited history");
+  await expect(learned).toContainText(
+    "the rule-based Risk Score and its reasons remain the primary explanation",
+  );
+  await expect(page.getByTestId("xray-risk")).toHaveAttribute(
+    "data-score",
+    "18",
+  );
+
   // Related: the same agreement's repayment first, then the latest others.
   const rows = page.locator("[data-related]");
   await expect(rows).toHaveCount(3);
@@ -1417,6 +1474,12 @@ test("transaction x-ray: a real transaction's flow, details, checks and score", 
   await expect(result).toHaveAttribute("data-tx", repay.txHash);
   await expect(result.locator("[data-field=Type]")).toContainText("Repay");
   await expect(flow).toContainText("(Lender)");
+  // Too little indexed history: the learned check says so plainly.
+  await expect(learned).toHaveAttribute("data-status", "insufficient-data");
+  await expect(learned).toContainText(
+    "Not enough data yet: the model needs at least 50 indexed protocol transactions and the index holds 12.",
+  );
+  await expect(learned.locator("[data-verdict]")).toHaveCount(0);
   await page.goBack();
   await expect(result.locator("[data-field=Type]")).toContainText("Borrow");
   await expect(rows).toHaveCount(3);

@@ -7,6 +7,7 @@ import { DocsIndex } from "./ai/docs-index.js";
 import { GuideService } from "./ai/guide-service.js";
 import { AssistantService } from "./ai/service.js";
 import { analyticsRouter } from "./api/analytics.js";
+import { anomalyRouter } from "./api/anomaly.js";
 import { assistantRouter } from "./api/assistant.js";
 import { buildRouter } from "./api/build.js";
 import { chainRouter } from "./api/chain.js";
@@ -221,6 +222,7 @@ export function createApp(config: ServerConfig, options: AppOptions) {
       new CreditWordingService(assistant.config),
     ),
   );
+  app.use(anomalyRouter(config.network, analytics));
   app.use(notFound);
   app.use(errorHandler(options.log ?? (() => undefined)));
   return app;

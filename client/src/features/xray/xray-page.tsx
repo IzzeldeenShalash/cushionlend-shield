@@ -37,6 +37,7 @@ import { explorerLink, useAnalytics } from "../analytics/model";
 import { ago, Panel, percent, StatCard, slotMs } from "../dashboard/parts";
 import { useChainNow, useLoanPositions } from "../loans/model";
 import { useWallet } from "../wallet/wallet-context";
+import { LearnedCheckPanel } from "./learned-check";
 import {
   type Analysis,
   analyze,
@@ -1116,6 +1117,11 @@ export default function XRayPage() {
             </p>
           )}
         </Panel>
+      </div>
+
+      {/* ------------------------------ learned check (apart from the score) */}
+      <div className="mt-[14px]">
+        <LearnedCheckPanel hash={hash} empty={empty} />
       </div>
     </div>
   );

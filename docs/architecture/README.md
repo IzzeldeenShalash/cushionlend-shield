@@ -73,6 +73,15 @@ agreements settle in one transaction without double satisfaction
   questions from a small BM25 index of the documentation, loaded at
   startup and cited as Docs page links; without the files that index is
   off.
+- The X-Ray's learned anomaly check is an isolation forest (in
+  `packages/shared`, seeded and bounded) that the server trains lazily on
+  the indexed protocol transactions and caches for ten minutes. It shows
+  whether one transaction looks typical or unusual among them, with its
+  percentile and the training size, beside the rule-based risk score, which
+  stays the primary explanation and is never changed by it. Below 50
+  indexed transactions it answers that there is not enough data. Preprod has
+  limited history, so the check is experimental and informational
+  ([API](../api/README.md#learned-anomaly-check)).
 
 ## Client
 

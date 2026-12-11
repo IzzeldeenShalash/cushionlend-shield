@@ -45,6 +45,7 @@ from `PROVIDER_RATE_LIMIT`, which reports the chain provider's limit).
 | `GET /api/v1/credit/{address}` | Index: credit passport, the agreement history of one payment credential by role, with window, transaction links and limitations; not an identity or rating |
 | `GET /api/v1/explorer/tx/{hash}` | Index: the protocol events in one transaction, with coverage |
 | `GET /api/v1/analytics/pricing?unit=&termDays=` | Index: pricing history, the interest and premium rates of agreements with the same principal asset and term bucket, by outcome, with sample sizes and coverage; history, not a quote |
+| `GET /api/v1/analytics/anomaly/{hash}` | Index: the X-Ray's learned anomaly check (experimental): an isolation-forest score for one indexed transaction, its percentile among the training set, the training size and the features that set it apart; `insufficient-data` below 50 indexed transactions |
 | `GET /api/v1/listings` | Nonbinding listed positions with their validity against the indexed agreement; listings hold no funds |
 | `GET /api/v1/listings/{id}` | One listing and its current validity |
 | `POST /api/v1/listings` | Publish a nonbinding listing with the seller's CIP-8 proof over the canonical statement; nothing on chain changes |
@@ -185,6 +186,37 @@ recent 5,000 agreements (`truncated` says when more exist) and carries the
 index coverage; without the index it answers `STALE_INDEX`. The figures are
 a record of past agreements, not a quote or a recommendation, and the
 clients never copy them into a form.
+
+## Learned anomaly check
+
+`GET /api/v1/analytics/anomaly/{hash}` complements the X-Ray's rule-based
+risk score; it never changes that score. The server trains an isolation
+forest (100 trees, 256 transactions sampled per tree, depth at most 8, a
+fixed seed, so the same index always gives the same model) on the latest
+indexed protocol transactions of this deployment, at most 5,000 transitions.
+Each transaction becomes one row of simple numeric features computed from
+what the index stores: the amount the X-Ray shows (log scale), the ADA in
+its new protocol outputs (log scale), its number of protocol events, the
+time since the same agreement's previous transition (log scale), that
+agreement's transitions in the previous day, whether an event carries an
+unclassified settlement tag, and the action type (one-hot). Fee, size and
+input counts are not indexed, so they are not used.
+
+Training is lazy: the first request trains and caches the model, which is
+served for ten minutes; after that one refresh runs in the background while
+the cached model keeps answering. The requested transaction's features are
+read from its own events and its agreements' earlier transitions.
+
+The answer's `status` is `scored`, `insufficient-data` while the index holds
+fewer than 50 protocol transactions (the minimum training size, also in
+`minimumTrainingSize`), or `not-indexed` when the index holds no protocol
+event for the hash. A scored answer has the `score` (in (0, 1]; about 0.5 or
+below is ordinary), the `percentile` (the share of training transactions
+scoring lower), `trainingSize`, a `verdict` (`unusual` at the 95th
+percentile or above with a score over 0.5, otherwise `typical`) and up to
+three `contributions`: the features that isolate it more than they isolate
+a typical training transaction, in plain words. Preprod has limited
+history, so the check is experimental and informational only.
 
 ## Unsigned marketplace and agreement bodies
 

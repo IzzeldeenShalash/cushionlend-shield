@@ -1975,6 +1975,8 @@ export function demoResponse(
     }
 
     case "analytics":
+      // The learned anomaly check is not trained on demo data.
+      if (a) return null;
       return ok({ coverage: coverage(d), ...d.analytics });
 
     case "listings": {
