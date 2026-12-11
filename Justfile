@@ -119,7 +119,7 @@ test-ui suite: build-app
 
 # AI Risk Assistant: deterministic fallback and security cases, then the real local model (needs Ollama on loopback)
 test-ai: build-app
-    cd server && node --test ../tests/ai/assistant.test.mjs ../tests/ai/guide.test.mjs ../tests/ai/query-docs.test.mjs
+    cd server && node --test ../tests/ai/assistant.test.mjs ../tests/ai/guide.test.mjs ../tests/ai/query-docs.test.mjs ../tests/ai/credit-summary.test.mjs
     cd server && SHIELD_AI_REAL=1 node --test ../tests/ai/inference.test.mjs
 
 # Sanitized, hash-linked security report and manifest from a regression log; fails on absent required proof

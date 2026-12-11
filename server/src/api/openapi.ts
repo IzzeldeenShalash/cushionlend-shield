@@ -17,6 +17,8 @@ import {
   BuildView,
   CreateListingBody,
   CreditView,
+  CreditWordingBody,
+  CreditWordingView,
   DeleteListingBody,
   DescribeView,
   EmptyQuery,
@@ -44,6 +46,8 @@ import {
   OffersQuery,
   OutputRef,
   PositionsView,
+  PricingQuery,
+  PricingView,
   ProtectionPage,
   ProtectionQuery,
   ProtocolParametersView,
@@ -350,6 +354,11 @@ export function openApiDocument() {
         ExplorerTxView,
         [path("hash", TxHash)],
       ),
+      "/api/v1/analytics/pricing": read(
+        "Pricing history: interest rates and protector premium rates of indexed agreements with the same principal asset and term bucket, split by outcome (repaid, defaulted, refinanced, open), as 25th percentile, median and 75th percentile with the sample size; no range below three samples. A record of past agreements, not a quote or recommendation.",
+        PricingView,
+        query(PricingQuery),
+      ),
       "/api/v1/build/assign": {
         post: {
           summary:
@@ -536,6 +545,24 @@ export function openApiDocument() {
           responses: {
             "200": ok(AssistantView, "Assistant answer"),
             ...errors(400, 413, 422, 429, 503),
+          },
+        },
+      },
+      "/api/v1/assistant/explain/credit-summary": {
+        post: {
+          summary:
+            "Word a credit passport summary with the local model, only on the user's explicit choice: the body carries aggregate counts, amounts and asset names (never an address, hash or per-loan history); the wording must use only those numbers and add no judgement, advice or prediction, otherwise the labelled rule-based sentences are returned",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: json(CreditWordingBody, "input"),
+              },
+            },
+          },
+          responses: {
+            "200": ok(CreditWordingView, "Summary wording"),
+            ...errors(400, 413, 429, 503),
           },
         },
       },

@@ -60,6 +60,7 @@ import {
   useOffers,
   walletPlan,
 } from "./model";
+import { PricingHistoryPanel } from "./pricing-history";
 
 /*
  * Lend (design/lend-reference.png): post a lending offer, priced against
@@ -902,6 +903,10 @@ export default function NewOfferPage() {
       ? rate(fields.interest, fields.principal)
       : "—";
   const avg = lent > 0n ? percent(due, lent, 1) : null;
+  // The entered term, for the pricing history only; never written back.
+  const termMs = /^\d{1,15}$/.test(fields.term)
+    ? BigInt(fields.term) * UNIT_MS[fields.termUnit]
+    : null;
 
   return (
     <div className="flex flex-col">
@@ -1040,180 +1045,187 @@ export default function NewOfferPage() {
           )}
         </div>
 
-        <Panel
-          aria-labelledby="create-title"
-          className="flex flex-col px-[20px] pt-[14px] pb-[16px]"
-        >
-          <Title id="create-title">
-            <Layers
-              aria-hidden="true"
-              strokeWidth={1.8}
-              className="size-[24px] text-[color:var(--tc-b3123a)]"
-            />
-            Create Lending Offer
-          </Title>
-          {drafted ? (
-            <p
-              data-testid="assistant-draft"
-              className="mt-[6px] rounded-[12px] bg-[color:var(--tc-fde8ec)] px-[12px] py-[8px] text-[13.5px] text-[color:var(--tc-8a0f2a)]"
-            >
-              Filled in by the Shield Assistant from your words.
-              {borrowerPkh
-                ? ` Private offer: only the borrower ${borrowerPkh.slice(0, 8)}…${borrowerPkh.slice(-6)} can accept it.`
-                : ""}{" "}
-              Check every field; nothing is sent until you review and sign in
-              your wallet.
-            </p>
-          ) : null}
-          <form
-            ref={formRef}
-            onSubmit={submit}
-            aria-label="Offer terms"
-            className="mt-[8px] grid grid-cols-2 gap-x-[12px] gap-y-[7px]"
+        <div className="flex min-w-0 flex-col gap-[22px]">
+          <Panel
+            aria-labelledby="create-title"
+            className="flex flex-col px-[20px] pt-[14px] pb-[16px]"
           >
-            {input(
-              "principal",
-              `Principal (${NATIVE_LANE.ticker})`,
-              `You hold ${units(balance.toString())}.`,
-            )}
-            {input(
-              "interest",
-              `Interest (${NATIVE_LANE.ticker})`,
-              "Fixed amount the borrower adds to the principal.",
-              liveRate,
-            )}
-            {input(
-              "collateralAda",
-              "Collateral (ADA)",
-              "ADA the borrower must lock.",
-            )}
-            <div className="flex min-w-0 items-start gap-[6px]">
-              <div className="min-w-0 flex-1">
-                {input("term", "Term", "Time from acceptance to maturity.")}
-              </div>
-              <label className="flex w-[78px] flex-col gap-[4px] text-[12.5px]">
-                <span className="font-medium text-[color:var(--tc-2a1218)]">
-                  Unit
-                </span>
-                <span className="dash-tile relative flex h-[36px] items-center rounded-[10px]">
-                  <select
-                    name="termUnit"
-                    value={fields.termUnit}
-                    onChange={(e) =>
-                      setFields({
-                        ...fields,
-                        termUnit: e.target.value as TermUnit,
-                      })
-                    }
-                    className="w-full cursor-pointer appearance-none bg-transparent pr-[18px] pl-[9px] text-[14px] font-medium text-[color:var(--tc-1e0a10)] outline-none"
-                  >
-                    <option value="minutes">min</option>
-                    <option value="hours">hours</option>
-                    <option value="days">days</option>
-                  </select>
-                  <ChevronDown
-                    aria-hidden="true"
-                    strokeWidth={2}
-                    className="pointer-events-none absolute right-[6px] size-[14px]"
-                  />
-                </span>
-              </label>
-            </div>
-            {input(
-              "expiryHours",
-              "Offer lifetime (hours)",
-              "After this, nobody can accept; you can still cancel.",
-            )}
-            {input(
-              "depositAda",
-              "Locked ADA",
-              `Returned on cancel or settlement. At least ${MIN_DEPOSIT_ADA} ADA.`,
-            )}
-            <p className="col-span-2 mt-[2px] flex items-center gap-[8px] text-[13.5px] font-semibold text-[color:var(--tc-1e0a10)]">
-              <ShieldCheck
+            <Title id="create-title">
+              <Layers
                 aria-hidden="true"
                 strokeWidth={1.8}
-                className="size-[19px] text-[color:var(--tc-b3123a)]"
+                className="size-[24px] text-[color:var(--tc-b3123a)]"
               />
-              Protection
-              <span className="font-normal text-[color:var(--tc-3a2a31)]">
-                (0 means not required)
-              </span>
-            </p>
-            {input(
-              "minProtection",
-              "Minimum protection",
-              "Reserve the borrower must bring.",
-            )}
-            {input(
-              "maxProtection",
-              "Maximum protection",
-              "At most the principal.",
-            )}
-            {input(
-              "maxPremium",
-              "Maximum premium",
-              "Most the borrower pays protectors in total.",
-            )}
-            <div className="col-span-2 mt-[2px]">
-              {preview ? (
-                <p
-                  className="text-[12.5px] leading-[17px] text-[color:var(--tc-2a1218)]"
-                  data-testid="offer-summary"
-                >
-                  You lend {units(String(preview.principal))} for{" "}
-                  {duration(String(preview.durationMs))} at{" "}
-                  {rate(String(preview.interest), String(preview.principal))}
-                  {"; "}
-                  the borrower repays{" "}
-                  {units(
-                    String(
-                      (preview.principal as bigint) +
-                        (preview.interest as bigint),
-                    ),
-                  )}{" "}
-                  or forfeits{" "}
-                  {wholeAda(
-                    String((preview.collateral as bigint) * 1_000_000n),
-                  )}
-                  . Network fee cap {wholeAda(DEFAULT_MAX_FEE.toString())}.
-                </p>
-              ) : null}
-              <button
-                type="submit"
-                disabled={!ready || busy || !matches}
-                className="dash-accent relative mt-[10px] flex h-[46px] w-full items-center justify-center gap-[10px] rounded-[14px] text-[16.5px] font-semibold text-white disabled:opacity-55"
+              Create Lending Offer
+            </Title>
+            {drafted ? (
+              <p
+                data-testid="assistant-draft"
+                className="mt-[6px] rounded-[12px] bg-[color:var(--tc-fde8ec)] px-[12px] py-[8px] text-[13.5px] text-[color:var(--tc-8a0f2a)]"
               >
-                Build and review
-                <ArrowRight
+                Filled in by the Shield Assistant from your words.
+                {borrowerPkh
+                  ? ` Private offer: only the borrower ${borrowerPkh.slice(0, 8)}…${borrowerPkh.slice(-6)} can accept it.`
+                  : ""}{" "}
+                Check every field; nothing is sent until you review and sign in
+                your wallet.
+              </p>
+            ) : null}
+            <form
+              ref={formRef}
+              onSubmit={submit}
+              aria-label="Offer terms"
+              className="mt-[8px] grid grid-cols-2 gap-x-[12px] gap-y-[7px]"
+            >
+              {input(
+                "principal",
+                `Principal (${NATIVE_LANE.ticker})`,
+                `You hold ${units(balance.toString())}.`,
+              )}
+              {input(
+                "interest",
+                `Interest (${NATIVE_LANE.ticker})`,
+                "Fixed amount the borrower adds to the principal.",
+                liveRate,
+              )}
+              {input(
+                "collateralAda",
+                "Collateral (ADA)",
+                "ADA the borrower must lock.",
+              )}
+              <div className="flex min-w-0 items-start gap-[6px]">
+                <div className="min-w-0 flex-1">
+                  {input("term", "Term", "Time from acceptance to maturity.")}
+                </div>
+                <label className="flex w-[78px] flex-col gap-[4px] text-[12.5px]">
+                  <span className="font-medium text-[color:var(--tc-2a1218)]">
+                    Unit
+                  </span>
+                  <span className="dash-tile relative flex h-[36px] items-center rounded-[10px]">
+                    <select
+                      name="termUnit"
+                      value={fields.termUnit}
+                      onChange={(e) =>
+                        setFields({
+                          ...fields,
+                          termUnit: e.target.value as TermUnit,
+                        })
+                      }
+                      className="w-full cursor-pointer appearance-none bg-transparent pr-[18px] pl-[9px] text-[14px] font-medium text-[color:var(--tc-1e0a10)] outline-none"
+                    >
+                      <option value="minutes">min</option>
+                      <option value="hours">hours</option>
+                      <option value="days">days</option>
+                    </select>
+                    <ChevronDown
+                      aria-hidden="true"
+                      strokeWidth={2}
+                      className="pointer-events-none absolute right-[6px] size-[14px]"
+                    />
+                  </span>
+                </label>
+              </div>
+              {input(
+                "expiryHours",
+                "Offer lifetime (hours)",
+                "After this, nobody can accept; you can still cancel.",
+              )}
+              {input(
+                "depositAda",
+                "Locked ADA",
+                `Returned on cancel or settlement. At least ${MIN_DEPOSIT_ADA} ADA.`,
+              )}
+              <p className="col-span-2 mt-[2px] flex items-center gap-[8px] text-[13.5px] font-semibold text-[color:var(--tc-1e0a10)]">
+                <ShieldCheck
                   aria-hidden="true"
-                  strokeWidth={2.2}
-                  className="size-[19px]"
+                  strokeWidth={1.8}
+                  className="size-[19px] text-[color:var(--tc-b3123a)]"
                 />
-              </button>
-              {!ready ? (
-                <p className="mt-[8px] text-[12.5px] text-[color:var(--tc-3a2a31)]">
-                  Connect a verified Preprod wallet to continue.
-                </p>
-              ) : null}
-            </div>
-          </form>
-          {wallet.status === "connected" ? (
-            <div className="mt-[12px] empty:hidden">
-              <TxPanel
-                state={flow.state}
-                ownAddress={wallet.snapshot.changeAddress}
-                onApprove={() => void flow.approveAndSign()}
-                onReset={flow.reset}
-                confirmedNote={
-                  posted
-                    ? `Your offer ${posted.slice(0, 12)}… is on chain. It appears in the market once the index reaches its block.`
-                    : undefined
-                }
-              />
-            </div>
-          ) : null}
-        </Panel>
+                Protection
+                <span className="font-normal text-[color:var(--tc-3a2a31)]">
+                  (0 means not required)
+                </span>
+              </p>
+              {input(
+                "minProtection",
+                "Minimum protection",
+                "Reserve the borrower must bring.",
+              )}
+              {input(
+                "maxProtection",
+                "Maximum protection",
+                "At most the principal.",
+              )}
+              {input(
+                "maxPremium",
+                "Maximum premium",
+                "Most the borrower pays protectors in total.",
+              )}
+              <div className="col-span-2 mt-[2px]">
+                {preview ? (
+                  <p
+                    className="text-[12.5px] leading-[17px] text-[color:var(--tc-2a1218)]"
+                    data-testid="offer-summary"
+                  >
+                    You lend {units(String(preview.principal))} for{" "}
+                    {duration(String(preview.durationMs))} at{" "}
+                    {rate(String(preview.interest), String(preview.principal))}
+                    {"; "}
+                    the borrower repays{" "}
+                    {units(
+                      String(
+                        (preview.principal as bigint) +
+                          (preview.interest as bigint),
+                      ),
+                    )}{" "}
+                    or forfeits{" "}
+                    {wholeAda(
+                      String((preview.collateral as bigint) * 1_000_000n),
+                    )}
+                    . Network fee cap {wholeAda(DEFAULT_MAX_FEE.toString())}.
+                  </p>
+                ) : null}
+                <button
+                  type="submit"
+                  disabled={!ready || busy || !matches}
+                  className="dash-accent relative mt-[10px] flex h-[46px] w-full items-center justify-center gap-[10px] rounded-[14px] text-[16.5px] font-semibold text-white disabled:opacity-55"
+                >
+                  Build and review
+                  <ArrowRight
+                    aria-hidden="true"
+                    strokeWidth={2.2}
+                    className="size-[19px]"
+                  />
+                </button>
+                {!ready ? (
+                  <p className="mt-[8px] text-[12.5px] text-[color:var(--tc-3a2a31)]">
+                    Connect a verified Preprod wallet to continue.
+                  </p>
+                ) : null}
+              </div>
+            </form>
+            {wallet.status === "connected" ? (
+              <div className="mt-[12px] empty:hidden">
+                <TxPanel
+                  state={flow.state}
+                  ownAddress={wallet.snapshot.changeAddress}
+                  onApprove={() => void flow.approveAndSign()}
+                  onReset={flow.reset}
+                  confirmedNote={
+                    posted
+                      ? `Your offer ${posted.slice(0, 12)}… is on chain. It appears in the market once the index reaches its block.`
+                      : undefined
+                  }
+                />
+              </div>
+            ) : null}
+          </Panel>
+          <PricingHistoryPanel
+            unit={NATIVE_LANE.principalUnit}
+            termMs={termMs}
+            kinds={["interest"]}
+          />
+        </div>
       </div>
     </div>
   );

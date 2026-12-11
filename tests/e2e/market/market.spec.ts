@@ -74,6 +74,7 @@ type Mock = {
   positions?: unknown;
   build?: (path: string, body: unknown) => { status?: number; body: unknown };
   utxoRefs?: string[];
+  pricing?: (url: URL) => unknown;
 };
 
 async function mockApi(page: Page, m: Mock) {
@@ -158,6 +159,8 @@ async function mockApi(page: Page, m: Mock) {
           tip: { height: 5_510_002, slot: "112000000", hash: "e".repeat(64) },
         }),
       );
+    if (p === "/api/v1/analytics/pricing" && m.pricing)
+      return json(200, ok(m.pricing(url)));
     if (p.startsWith("/api/v1/build/") && m.build) {
       const r = m.build(p, route.request().postDataJSON());
       return json(r.status ?? 200, r.body);
@@ -535,4 +538,154 @@ test("invalid offer terms are refused in the form", async ({ page }) => {
   await expect(page.locator("#principal-hint")).toContainText(
     "Your wallet holds 5,000 tUSDM",
   );
+});
+
+/** Pricing history as the server computes it: history, never a suggestion. */
+function pricing(url: URL) {
+  const group = (
+    outcome: string,
+    n: number,
+    range: [string, string, string] | null,
+  ) => ({
+    outcome,
+    n,
+    p25: range?.[0] ?? null,
+    median: range?.[1] ?? null,
+    p75: range?.[2] ?? null,
+  });
+  return {
+    unit: url.searchParams.get("unit"),
+    termDays: url.searchParams.get("termDays"),
+    bucket: { id: "week", label: "Terms over 1 day, up to 7 days" },
+    minSample: 3,
+    agreements: 11,
+    interest: {
+      groups: [
+        group("repaid", 5, ["4.00", "5.00", "6.50"]),
+        group("defaulted", 2, null),
+        group("refinanced", 0, null),
+        group("open", 3, ["3.25", "4.10", "4.80"]),
+      ],
+      unclassified: 1,
+    },
+    premium: {
+      groups: [
+        group("repaid", 4, ["1.75", "2.50", "3.25"]),
+        group("defaulted", 1, null),
+        group("refinanced", 0, null),
+        group("open", 1, null),
+      ],
+      unclassified: 0,
+    },
+    truncated: false,
+    coverage: {
+      ...freshness(),
+      complete: true,
+      rollbacks: 0,
+      lastRollback: null,
+      label: "Complete for this deployment over blocks 5506381–5510000.",
+    },
+    basis:
+      "Interest rate is the fixed interest over the principal for the whole term.",
+    note: "A record of past agreements, not a quote, a recommendation or a forecast.",
+  };
+}
+
+async function panelAccessible(page: Page) {
+  const result = await new AxeBuilder({ page })
+    .include('[data-testid="pricing-history"]')
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(result.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual(
+    [],
+  );
+}
+
+test("a lender sees past interest rates by outcome beside the form, never filled in", async ({
+  page,
+}) => {
+  const requests = await mockApi(page, { pricing });
+  await page.goto("/app/market/new");
+  const panel = page.getByTestId("pricing-history");
+  const interest = panel.locator('[data-pricing="interest"]');
+  const repaid = interest.locator('[data-outcome="repaid"]');
+  await expect(repaid).toContainText("5.00%");
+  await expect(repaid).toContainText("4.00% – 6.50%");
+  await expect(repaid).toHaveAttribute("data-n", "5");
+  // Fewer than three agreements: no range.
+  await expect(interest.locator('[data-outcome="defaulted"]')).toContainText(
+    "Not enough history",
+  );
+  await expect(interest.locator('[data-outcome="refinanced"]')).toContainText(
+    "Not enough history",
+  );
+  await expect(panel.locator('[data-pricing="premium"]')).toHaveCount(0);
+  await expect(panel.getByTestId("pricing-bucket")).toContainText(
+    "11 indexed agreements",
+  );
+  await expect(panel).not.toContainText(/you should|suggest/i);
+  // Nothing is copied into the form.
+  await expect(page.locator('input[name="interest"]')).toHaveValue("50");
+  await expect(page.locator('input[name="principal"]')).toHaveValue("1000");
+  expect(
+    requests.some(
+      (r) =>
+        r.startsWith("/api/v1/analytics/pricing?") &&
+        r.includes(`unit=${UNIT}`) &&
+        r.includes("termDays=7"),
+    ),
+  ).toBe(true);
+  // A new term asks for that term's history once typing settles.
+  await page.locator('input[name="term"]').fill("45");
+  await expect
+    .poll(() => requests.some((r) => r.includes("termDays=45")))
+    .toBe(true);
+  await page.locator('select[name="termUnit"]').selectOption("minutes");
+  await page.locator('input[name="term"]').fill("30");
+  await expect
+    .poll(() => requests.some((r) => r.includes("termDays=0.020833")))
+    .toBe(true);
+  await panelAccessible(page);
+  await page.screenshot({ path: `${shots}pricing-lend.png`, fullPage: true });
+});
+
+test("a protector sees past premium and interest rates for the offer's term", async ({
+  page,
+}) => {
+  const o = offer();
+  const requests = await mockApi(page, {
+    pricing,
+    offers: () => ({
+      body: ok({ items: [o], nextCursor: null, freshness: freshness() }),
+    }),
+    offer: { offer: o, live: true, freshness: freshness() },
+  });
+  await page.goto(`/app/protection?offer=${encodeURIComponent(o.ref)}`);
+  const panel = page.getByTestId("pricing-history");
+  const premium = panel.locator('[data-pricing="premium"]');
+  await expect(premium.locator('[data-outcome="repaid"]')).toContainText(
+    "1.75% – 3.25%",
+  );
+  await expect(premium.locator('[data-outcome="open"]')).toContainText(
+    "Not enough history",
+  );
+  await expect(
+    panel.locator('[data-pricing="interest"] [data-outcome="open"]'),
+  ).toContainText("4.10%");
+  await expect(page.getByTestId("commit-form")).toBeVisible();
+  // The commitment form keeps the offer's own terms.
+  await expect(page.locator('input[name="premium"]')).toHaveValue(
+    o.maxPremium as string,
+  );
+  expect(
+    requests.some(
+      (r) =>
+        r.startsWith("/api/v1/analytics/pricing?") && r.includes("termDays=7"),
+    ),
+  ).toBe(true);
+  await panelAccessible(page);
+  await page.screenshot({
+    path: `${shots}pricing-protection.png`,
+    fullPage: true,
+  });
 });

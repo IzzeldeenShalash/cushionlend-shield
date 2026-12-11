@@ -378,6 +378,43 @@ test("a credit passport counts one credential's agreements by role and outcome",
           );
         }
       }
+      // The summary counts the same record, over every agreement.
+      const s = d.summary;
+      assert.equal(s.borrowed, d.borrower.agreements);
+      assert.equal(s.repaid, d.borrower.repaid);
+      assert.equal(s.defaulted, d.borrower.defaulted);
+      assert.equal(s.refinanced, d.borrower.refinanced);
+      assert.equal(s.open, d.borrower.active);
+      assert.equal(s.unclassified, d.borrower.unclassified);
+      assert.equal(s.lent, d.lender.agreements);
+      assert.equal(s.protected, d.protector.agreements);
+      assert.equal(
+        s.partialRepayments,
+        d.borrower.loans.reduce((n, l) => n + l.partialRepayments, 0),
+      );
+      assert.equal(
+        s.principal.reduce((n, p) => n + p.loans, 0),
+        d.borrower.agreements,
+      );
+      const principals = d.borrower.loans.map((l) => BigInt(l.principal));
+      const largest = (xs) =>
+        [...xs].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)).at(-1);
+      if (principals.length)
+        assert.equal(
+          largest(s.principal.map((p) => BigInt(p.largest))),
+          largest(principals),
+        );
+      const ids = ["borrower", "lender", "protector"].flatMap((r) =>
+        d[r].loans.map((l) => l.loanId),
+      );
+      const heights = (
+        await full.db
+          .collection("transitions")
+          .find({ ...scope, loanId: { $in: ids } })
+          .toArray()
+      ).map((t) => t.blockHeight);
+      assert.equal(s.firstBlock, Math.min(...heights));
+      assert.equal(s.lastBlock, Math.max(...heights));
       assert.ok(d.limitations.some((l) => /not an identity/.test(l)));
       assert.ok(d.limitations.some((l) => /not a credit score/.test(l)));
     }
@@ -387,6 +424,9 @@ test("a credit passport counts one credential's agreements by role and outcome",
     );
     assert.equal(empty.body.data.borrower.agreements, 0);
     assert.equal(empty.body.data.borrower.firstSlot, null);
+    assert.equal(empty.body.data.summary.borrowed, 0);
+    assert.equal(empty.body.data.summary.firstBlock, null);
+    assert.deepEqual(empty.body.data.summary.principal, []);
     // Script addresses and other networks are refused.
     assert.equal(
       (await get(`${url}/api/v1/credit/${deployment.lanes[0].custodyAddress}`))

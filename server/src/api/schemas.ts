@@ -635,6 +635,40 @@ const RoleHistory = z.object({
     }),
   ),
 });
+/** Aggregate counts and amounts of one key's record; no hash or address. */
+const Count = z.number().int().min(0).max(1_000_000);
+const AssetLabel = z
+  .string()
+  .min(1)
+  .max(40)
+  .regex(/^[A-Za-z0-9._ -]+$/)
+  // A display name, never an address, credential or hash.
+  .refine((v) => !/^(?:addr|stake)/i.test(v) && !/[a-f0-9]{16}/i.test(v));
+const BaseUnits = z.string().regex(/^(?:0|[1-9]\d{0,19})$/);
+export const CreditSummaryView = z.strictObject({
+  borrowed: Count,
+  repaid: Count,
+  defaulted: Count,
+  refinanced: Count,
+  open: Count,
+  unclassified: Count,
+  partialRepayments: Count,
+  loansWithPartials: Count,
+  principal: z
+    .array(
+      z.strictObject({
+        asset: AssetLabel,
+        loans: Count,
+        average: BaseUnits,
+        largest: BaseUnits,
+      }),
+    )
+    .max(4),
+  lent: Count,
+  protected: Count,
+  firstBlock: z.number().int().min(0).max(1_000_000_000).nullable(),
+  lastBlock: z.number().int().min(0).max(1_000_000_000).nullable(),
+});
 export const CreditView = z.object({
   address: TestAddress,
   paymentKeyHash: Hash28,
@@ -643,6 +677,7 @@ export const CreditView = z.object({
   borrower: RoleHistory,
   lender: RoleHistory,
   protector: RoleHistory,
+  summary: CreditSummaryView,
   limitations: z.array(z.string()),
 });
 export const ExplorerTxView = z.object({
@@ -809,6 +844,75 @@ export const DescribeView = z.object({
   label: z.string(),
   text: z.string(),
   fallbackReason: AssistantView.shape.fallbackReason,
+  model: z.object({ name: z.string(), digest: z.string() }).nullable(),
+  elapsedMs: z.number(),
+  disclaimer: z.string(),
+});
+
+/** Pricing history: one principal asset and a term in days (up to 365). */
+export const PricingQuery = z.strictObject({
+  unit: Unit,
+  termDays: z
+    .string()
+    .regex(/^(?:0|[1-9]\d{0,2})(?:\.\d{1,6})?$/, "days, up to six decimals")
+    .refine((v) => Number(v) > 0 && Number(v) <= 365, "0 to 365 days"),
+});
+const PriceRange = z.object({
+  outcome: z.enum(["repaid", "defaulted", "refinanced", "open"]),
+  n: z.number().int(),
+  /** Two-decimal percentages; null below the minimum sample. */
+  p25: z.string().nullable(),
+  median: z.string().nullable(),
+  p75: z.string().nullable(),
+});
+export const PricingView = z.object({
+  unit: Unit,
+  termDays: z.string(),
+  bucket: z.object({
+    id: z.enum(["day", "week", "month", "quarter", "long"]),
+    label: z.string(),
+  }),
+  minSample: z.number().int(),
+  agreements: z.number().int(),
+  interest: z.object({
+    groups: z.array(PriceRange),
+    unclassified: z.number().int(),
+  }),
+  premium: z.object({
+    groups: z.array(PriceRange),
+    unclassified: z.number().int(),
+  }),
+  truncated: z.boolean(),
+  coverage: CoverageView,
+  basis: z.string(),
+  note: z.string(),
+});
+
+/** Opt-in wording of a credit summary by the local model: aggregates only. */
+export const CreditWordingBody = z.strictObject({
+  summary: CreditSummaryView,
+  useModel: z.boolean(),
+});
+export const CreditWordingView = z.object({
+  source: z.enum(["model", "rules"]),
+  label: z.string(),
+  text: z.string(),
+  /** The deterministic sentences the wording is checked against. */
+  sentences: z.array(z.string()),
+  fallbackReason: z
+    .enum([
+      "disabled",
+      "user-disabled",
+      "unavailable",
+      "model-unavailable",
+      "digest-mismatch",
+      "timeout",
+      "busy",
+      "invalid-output",
+      "unverified-number",
+      "unsafe-output",
+    ])
+    .nullable(),
   model: z.object({ name: z.string(), digest: z.string() }).nullable(),
   elapsedMs: z.number(),
   disclaimer: z.string(),

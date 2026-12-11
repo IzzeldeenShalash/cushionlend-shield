@@ -1,3 +1,4 @@
+import type { CreditSummary } from "@cushionlend/shared/math";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "../../lib/api";
 import { type Freshness, useChainScope } from "../../lib/chain";
@@ -118,6 +119,8 @@ export type Credit = {
   borrower: RoleHistory;
   lender: RoleHistory;
   protector: RoleHistory;
+  /** Aggregate counts and amounts of the record (older servers omit it). */
+  summary?: CreditSummary;
   limitations: string[];
 };
 

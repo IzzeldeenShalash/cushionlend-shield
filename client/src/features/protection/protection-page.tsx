@@ -59,6 +59,7 @@ import {
   walletPlan,
   when,
 } from "../market/model";
+import { PricingHistoryPanel } from "../market/pricing-history";
 import { Onboarding, principalBalance } from "../onboarding/onboarding";
 import { ConsolidatePayouts } from "../transactions/consolidate";
 import { useReviewedFlow } from "../transactions/flow";
@@ -450,7 +451,15 @@ function SelectedOffer({ refText }: { refText: string }) {
                     CLI in this release.
                   </p>
                 ) : (
-                  <CommitForm offer={o} />
+                  <>
+                    <PricingHistoryPanel
+                      embedded
+                      unit={o.asset}
+                      termMs={BigInt(o.durationMs)}
+                      kinds={["premium", "interest"]}
+                    />
+                    <CommitForm offer={o} />
+                  </>
                 )}
               </>
             );

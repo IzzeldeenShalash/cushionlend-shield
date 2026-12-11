@@ -119,6 +119,27 @@ const history = (o: Record<string, unknown> = {}) => ({
   ...o,
 });
 
+/** The record's aggregates, as the server computes them. */
+const SUMMARY = {
+  borrowed: 2,
+  repaid: 1,
+  defaulted: 1,
+  refinanced: 0,
+  open: 0,
+  unclassified: 0,
+  partialRepayments: 1,
+  loansWithPartials: 1,
+  principal: [{ asset: "tUSDM", loans: 2, average: "100", largest: "100" }],
+  lent: 0,
+  protected: 0,
+  firstBlock: 5_510_000,
+  lastBlock: 5_510_090,
+};
+const RULE_TEXT =
+  "Took 2 loans as a borrower: 1 repaid, 1 defaulted, 0 refinanced and 0 still open. Made 1 partial repayment on 1 loan. Principal across 2 tUSDM loans averaged 100 tUSDM; the largest was 100 tUSDM. Indexed activity runs from block 5510000 to block 5510090.";
+const MODEL_TEXT =
+  "This key borrowed 2 times: 1 loan was repaid and 1 defaulted. It made 1 partial repayment. Each loan was 100 tUSDM. Activity spans block 5510000 to block 5510090.";
+
 const credit = () => ({
   address: ADDRESS,
   paymentKeyHash: KEY,
@@ -159,6 +180,7 @@ const credit = () => ({
   }),
   lender: history(),
   protector: history(),
+  summary: SUMMARY,
   limitations: [
     "An address or payment key is not an identity: one person can use many keys, and a key can be shared.",
     "This is a record of past chain events, not a credit score, rating or prediction.",
@@ -170,11 +192,14 @@ async function routes(
   o: {
     analytics?: () => { status?: number; body: unknown };
     loans?: Record<string, unknown>;
+    wording?: (body: unknown) => { status?: number; body: unknown };
   } = {},
 ) {
   return mockApi(page, {
     loans: o.loans,
-    extra: (_method, path) => {
+    extra: (_method, path, body) => {
+      if (path === "/api/v1/assistant/explain/credit-summary" && o.wording)
+        return o.wording(body);
       if (path === "/api/v1/analytics")
         return o.analytics?.() ?? { body: ok(analytics()) };
       if (path.startsWith("/api/v1/credit/")) return { body: ok(credit()) };
@@ -378,6 +403,98 @@ test("the credit passport counts by role, links Preprod and disclaims rating", a
   expect(hrefs).toContain(`${PREPROD}transaction/${TX}`);
   await accessible(page);
   await page.screenshot({ path: `${shots}credit.png`, fullPage: true });
+});
+
+test("the record summary states the figures and uses the local AI only when asked", async ({
+  page,
+}) => {
+  const sent: unknown[] = [];
+  let reply: "model" | "fallback" = "model";
+  await routes(page, {
+    wording: (body) => {
+      sent.push(body);
+      return {
+        body: ok({
+          source: reply === "model" ? "model" : "rules",
+          label:
+            reply === "model"
+              ? "Local AI (qwen3.5:4b-q4_K_M)"
+              : "Record summary (rule-based)",
+          text: reply === "model" ? MODEL_TEXT : RULE_TEXT,
+          sentences: [RULE_TEXT],
+          fallbackReason: reply === "model" ? null : "unverified-number",
+          model:
+            reply === "model"
+              ? { name: "qwen3.5:4b-q4_K_M", digest: "f".repeat(64) }
+              : null,
+          elapsedMs: 1200,
+          disclaimer:
+            "Worded from this record's counts and amounts only. Not a credit score, a rating, advice or a prediction.",
+        }),
+      };
+    },
+  });
+  await page.goto(`/app/credit/${ADDRESS}`);
+  const card = page.getByTestId("record-summary");
+  // Deterministic by default: figures and sentences come from the record.
+  await expect(card.getByTestId("summary-text")).toHaveText(RULE_TEXT);
+  await expect(card.getByTestId("summary-source")).toHaveAttribute(
+    "data-source",
+    "rules",
+  );
+  await expect(
+    card.locator('[data-figure="Largest principal (tUSDM)"] dd'),
+  ).toHaveText("100");
+  await expect(
+    card.locator('[data-figure="Latest activity block"] dd'),
+  ).toHaveText("5510090");
+  const toggle = card.getByRole("switch", {
+    name: "Word this with the local AI",
+  });
+  await expect(toggle).not.toBeChecked();
+  expect(sent).toHaveLength(0);
+
+  // An explicit choice sends the aggregates only, never the address or hashes.
+  await toggle.check();
+  await expect(card.getByTestId("summary-text")).toHaveText(MODEL_TEXT);
+  await expect(card.getByTestId("summary-source")).toHaveAttribute(
+    "data-source",
+    "model",
+  );
+  await expect(card).toContainText("AI wording can be wrong");
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toEqual({ summary: SUMMARY, useModel: true });
+  const body = JSON.stringify(sent[0]);
+  for (const secret of [ADDRESS, KEY, TX, "ab".repeat(32), "8".repeat(64)])
+    expect(body).not.toContain(secret);
+  await accessible(page);
+  await page.screenshot({
+    path: `${shots}credit-summary-ai.png`,
+    fullPage: true,
+  });
+
+  // Turning it off goes back to the record's own wording.
+  await toggle.uncheck();
+  await expect(card.getByTestId("summary-text")).toHaveText(RULE_TEXT);
+
+  // A rejected wording shows the rule-based summary with its label and reason.
+  reply = "fallback";
+  await toggle.check();
+  await expect(card.getByTestId("summary-source")).toHaveText(
+    "Record summary (rule-based)",
+  );
+  await expect(card.getByTestId("summary-text")).toHaveText(RULE_TEXT);
+  await expect(card.getByTestId("summary-fallback")).toContainText(
+    "a number that is not a fact",
+  );
+
+  // The choice is not remembered: a new visit starts with it off.
+  await page.reload();
+  await expect(
+    page.getByRole("switch", { name: "Word this with the local AI" }),
+  ).not.toBeChecked();
+  await expect(page.getByTestId("summary-text")).toHaveText(RULE_TEXT);
+  expect(sent).toHaveLength(2);
 });
 
 test("the explorer finds agreements, transactions and addresses", async ({

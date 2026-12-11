@@ -19,6 +19,7 @@ import { Panel } from "../dashboard/parts";
 import { short, useChainNow } from "../loans/model";
 import { units } from "../market/model";
 import { PassportPanels, PassportStats, SECTIONS } from "./credit-view";
+import { RecordSummary } from "./summary-card";
 
 /** The record's detailed cards, in the designed frame's glass. */
 function Card({
@@ -227,6 +228,11 @@ export default function CreditPage() {
             ))}
           </nav>
           <PassportPanels c={c} address={address ?? c.address} nowMs={nowMs} />
+          {c.summary ? (
+            <div className="mt-[17px]">
+              <RecordSummary key={c.address} summary={c.summary} />
+            </div>
+          ) : null}
           <Card className="mt-[22px]">
             <p
               className="text-[14.5px] text-[color:var(--tc-2a1218)]"

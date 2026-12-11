@@ -44,6 +44,7 @@ from `PROVIDER_RATE_LIMIT`, which reports the chain provider's limit).
 | `GET /api/v1/analytics` | Index: aggregates recomputed per request (agreements by outcome, volume, outstanding debt, reserve coverage, recent confirmations, daily protocol transactions), with coverage and rollback labels; no estimates |
 | `GET /api/v1/credit/{address}` | Index: credit passport, the agreement history of one payment credential by role, with window, transaction links and limitations; not an identity or rating |
 | `GET /api/v1/explorer/tx/{hash}` | Index: the protocol events in one transaction, with coverage |
+| `GET /api/v1/analytics/pricing?unit=&termDays=` | Index: pricing history, the interest and premium rates of agreements with the same principal asset and term bucket, by outcome, with sample sizes and coverage; history, not a quote |
 | `GET /api/v1/listings` | Nonbinding listed positions with their validity against the indexed agreement; listings hold no funds |
 | `GET /api/v1/listings/{id}` | One listing and its current validity |
 | `POST /api/v1/listings` | Publish a nonbinding listing with the seller's CIP-8 proof over the canonical statement; nothing on chain changes |
@@ -65,6 +66,7 @@ from `PROVIDER_RATE_LIMIT`, which reports the chain provider's limit).
 | `POST /api/v1/assistant/explain` | Local AI: explains one Risk Lab scenario from deterministic facts; read-only |
 | `POST /api/v1/assistant/ask` | Shield Assistant: answers questions about the app and protocol from public guide facts and live index figures; read-only |
 | `POST /api/v1/assistant/describe` | Local AI: rewords a pre-signing transaction summary written by the browser; read-only |
+| `POST /api/v1/assistant/explain/credit-summary` | Local AI, only on the user's explicit choice: words a credit passport summary from its aggregate counts and amounts; read-only |
 
 Lists use opaque cursors over a stable `slot:txIndex:outputIndex` order and
 return at most 100 items.
@@ -144,6 +146,45 @@ must match the schema, contain no link, advice or identifier, and use only
 numbers that appear in the given facts or sentences. Otherwise the response
 returns the browser's own sentences under "Summary (written by the app)"
 with a `fallbackReason`.
+
+`POST /api/v1/assistant/explain/credit-summary` takes `summary`, the
+aggregate block of a credit passport (`summary` in
+`GET /api/v1/credit/{address}`: loans taken, repaid, defaulted, refinanced
+and open, partial repayments, average and largest principal per asset by
+display name, lender and protector counts, first and latest activity block),
+and `useModel`. The body is a strict object of bounded integers and short
+asset names: an address, a credential, a transaction hash, a loan list or
+any other field is refused with `INVALID_INPUT` before anything runs. The
+client calls it only after the user turns on "Word this with the local AI",
+which is off on every visit. The model receives those values as labelled
+facts and nothing else. Its JSON wording must use only numbers that equal a
+fact (small counts and number words included, no percentages) and must not
+judge, score, grade, advise or predict. Otherwise, or when the model is off,
+busy, missing, mismatched or slow, the response is the deterministic
+sentences labelled "Record summary (rule-based)" with a `fallbackReason`.
+The client renders the figures from the passport, never from the wording.
+
+## Pricing history
+
+`GET /api/v1/analytics/pricing` takes `unit` (`lovelace` or policy ID plus
+asset name in hex) and `termDays` (more than 0 and at most 365, up to six
+decimals). The term selects one bucket: up to 1 day, over 1 to 7 days, over
+7 to 30 days, over 30 to 90 days, or over 90 days, measured from an
+agreement's start to its maturity. Among indexed agreements of this
+deployment with that principal asset and bucket, the response gives, for
+each outcome (repaid, defaulted, refinanced, still open), the sample size
+`n` and the 25th percentile, median and 75th percentile of the interest rate
+(fixed interest over principal for the whole term) and of the premium rate
+(premium paid over the reserve, one sample per protector share). Percentiles
+interpolate linearly between the closest ranks with exact integer
+arithmetic and are rounded once, half to even, to two decimals of a
+percent. A group with fewer than three samples carries `n` and no range.
+Closed agreements without a recorded settlement tag are counted in
+`unclassified` and left out of every group. The read is bounded to the most
+recent 5,000 agreements (`truncated` says when more exist) and carries the
+index coverage; without the index it answers `STALE_INDEX`. The figures are
+a record of past agreements, not a quote or a recommendation, and the
+clients never copy them into a form.
 
 ## Unsigned marketplace and agreement bodies
 

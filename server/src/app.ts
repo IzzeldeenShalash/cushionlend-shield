@@ -1,6 +1,7 @@
 import express from "express";
 import helmet from "helmet";
 import { readAiConfig } from "./ai/config.js";
+import { CreditWordingService } from "./ai/credit-summary.js";
 import { DescribeService } from "./ai/describe.js";
 import { DocsIndex } from "./ai/docs-index.js";
 import { GuideService } from "./ai/guide-service.js";
@@ -9,11 +10,13 @@ import { analyticsRouter } from "./api/analytics.js";
 import { assistantRouter } from "./api/assistant.js";
 import { buildRouter } from "./api/build.js";
 import { chainRouter } from "./api/chain.js";
+import { creditWordingRouter } from "./api/credit-wording.js";
 import { describeRouter } from "./api/describe.js";
 import { eventsRouter } from "./api/events.js";
 import { healthRouter } from "./api/health.js";
 import { listingsRouter } from "./api/listings.js";
 import { openApiDocument } from "./api/openapi.js";
+import { pricingRouter } from "./api/pricing.js";
 import {
   type PublicDeployment,
   publicDeployment,
@@ -30,6 +33,7 @@ import {
 } from "./middleware/guard.js";
 import { type ChainProvider, koiosSubsetProvider } from "./provider/preprod.js";
 import { AnalyticsService } from "./services/analytics/index.js";
+import { PricingService } from "./services/analytics/pricing.js";
 import type { BuilderService } from "./services/builder.js";
 import { ListingService } from "./services/listings.js";
 import type { ReadService } from "./services/read.js";
@@ -205,6 +209,18 @@ export function createApp(config: ServerConfig, options: AppOptions) {
     ),
   );
   app.use(analyticsRouter(config.network, analytics));
+  app.use(
+    pricingRouter(
+      config.network,
+      analytics ? new PricingService(analytics) : null,
+    ),
+  );
+  app.use(
+    creditWordingRouter(
+      config.network,
+      new CreditWordingService(assistant.config),
+    ),
+  );
   app.use(notFound);
   app.use(errorHandler(options.log ?? (() => undefined)));
   return app;

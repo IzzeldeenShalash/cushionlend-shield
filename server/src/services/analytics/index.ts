@@ -1,6 +1,7 @@
 import type { Db, Document } from "mongodb";
 import type { Freshness } from "../../api/schemas.js";
 import type { ReadScope, ReadService } from "../read.js";
+import { creditSummary } from "./credit-summary.js";
 
 /**
  * Aggregates recomputed from the derived index on every request (MCP F12,
@@ -422,14 +423,14 @@ export class AnalyticsService {
         .collection("transitions")
         .find(
           { ...this.scope, action: "agreement-created", loanId: { $in: ids } },
-          { projection: { loanId: 1, txHash: 1, slot: 1 } },
+          { projection: { loanId: 1, txHash: 1, slot: 1, blockHeight: 1 } },
         )
         .toArray(),
       this.db
         .collection("transitions")
         .find(
           { ...this.scope, action: "agreement-updated", loanId: { $in: ids } },
-          { projection: { loanId: 1, flows: 1 } },
+          { projection: { loanId: 1, flows: 1, blockHeight: 1 } },
         )
         .toArray(),
     ]);
@@ -507,6 +508,17 @@ export class AnalyticsService {
       borrower: role("borrower"),
       lender: role("lender"),
       protector: role("protector"),
+      summary: creditSummary({
+        credential,
+        docs: docs.slice(0, 500),
+        outcomes,
+        partials,
+        blocks: [
+          ...created.map((c) => Number(c.blockHeight)),
+          ...updates.map((u) => Number(u.blockHeight)),
+          ...[...outcomes.values()].map((c) => c.blockHeight),
+        ].filter(Number.isSafeInteger),
+      }),
       limitations: [
         "Counts only agreements of this deployment that the index holds since its coverage start.",
         "An address or payment key is not an identity: one person can use many keys, and a key can be shared.",
