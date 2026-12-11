@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" width="1100" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="centerGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A8A" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.95"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="420" rx="16" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1098" height="418" rx="16" fill="none" stroke="#1E293B" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="36" y="40" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="20" font-weight="700">CushionLend Shield — Isolated eUTxO Protocol Architecture</text>
+  <text x="36" y="62" fill="#94A3B8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13">Atomic 3-Role Origination · Zero Global Pools · Zero Price Oracles · Independent On-Chain Exits</text>
+
+  <!-- Left Column: Actors -->
+  <!-- Borrower -->
+  <rect x="36" y="92" width="270" height="86" rx="10" fill="#131C31" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="54" y="118" fill="#38BDF8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">BORROWER</text>
+  <text x="54" y="140" fill="#E2E8F0" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12.5">Locks ADA Collateral (C0)</text>
+  <text x="54" y="160" fill="#94A3B8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12">+ Pays Upfront Premiums (Q[1..3])</text>
+
+  <!-- Lender -->
+  <rect x="36" y="196" width="270" height="86" rx="10" fill="#131C31" stroke="#34D399" stroke-width="1.5"/>
+  <text x="54" y="222" fill="#34D399" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">LENDER OFFER UTxO</text>
+  <text x="54" y="244" fill="#E2E8F0" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12.5">Supplies Principal (P0) &amp; Fixed Terms</text>
+  <text x="54" y="264" fill="#94A3B8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12">Cancelable anytime before origination</text>
+
+  <!-- Protection Providers -->
+  <rect x="36" y="300" width="270" height="86" rx="10" fill="#131C31" stroke="#A78BFA" stroke-width="1.5"/>
+  <text x="54" y="326" fill="#A78BFA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700">1–3 PROTECTION PROVIDERS</text>
+  <text x="54" y="348" fill="#E2E8F0" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12.5">Lock Bounded Reserves (R0[1..3])</text>
+  <text x="54" y="368" fill="#94A3B8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12">Earn non-refundable upfront premium Q[i]</text>
+
+  <!-- Arrows Left -> Center -->
+  <path d="M 306 135 L 382 195" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <path d="M 306 239 L 380 239" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <path d="M 306 343 L 382 282" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+  <!-- Center Card: Atomic Loan UTxO -->
+  <rect x="390" y="96" width="320" height="288" rx="14" fill="url(#centerGlow)" stroke="#60A5FA" stroke-width="2"/>
+  <rect x="410" y="114" width="280" height="28" rx="6" fill="#1D4ED8" fill-opacity="0.35" stroke="#3B82F6" stroke-width="1"/>
+  <text x="550" y="133" text-anchor="middle" fill="#93C5FD" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12" font-weight="700">ATOMIC ORIGINATION (1 TX)</text>
+
+  <text x="550" y="172" text-anchor="middle" fill="#F8FAFC" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">Isolated Active Loan UTxO</text>
+  <text x="550" y="194" text-anchor="middle" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12.5">Authenticated by Unique LoanAuth NFT</text>
+
+  <rect x="414" y="212" width="272" height="106" rx="8" fill="#0B1120" fill-opacity="0.85" stroke="#334155" stroke-width="1"/>
+  <text x="430" y="236" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">• Collateral: C ADA + Refund Deposit A</text>
+  <text x="430" y="258" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">• Reserves:   R[1..3] (sum R &lt;= D)</text>
+  <text x="430" y="280" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">• Auth:       ContractsLibrary Creds</text>
+  <text x="430" y="302" fill="#34D399" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">• State:      Zero Pools / Oracles</text>
+
+  <text x="550" y="346" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11.5">P0 delivered to Borrower · Q[i] to Protectors</text>
+  <text x="550" y="366" text-anchor="middle" fill="#38BDF8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600">Independent CLI Exit · Zero Admin Keys</text>
+
+  <!-- Arrows Center -> Right -->
+  <path d="M 710 155 L 782 126" fill="none" stroke="#34D399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <path d="M 710 212 L 782 206" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <path d="M 710 268 L 782 282" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <path d="M 710 325 L 782 356" fill="none" stroke="#FBBF24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+  <!-- Right Column: Settlement Paths -->
+  <rect x="790" y="90" width="274" height="64" rx="9" fill="#131C31" stroke="#34D399" stroke-width="1.5"/>
+  <text x="808" y="114" fill="#34D399" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">FULL REPAY (&lt; T)</text>
+  <text x="808" y="136" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12">D → Lender · C → Borrower · R → Protectors</text>
+
+  <rect x="790" y="168" width="274" height="64" rx="9" fill="#131C31" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="808" y="192" fill="#38BDF8" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">PARTIAL REPAY (&lt; T)</text>
+  <text x="808" y="214" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12">Cumulative ceil(C) / floor(R) release</text>
+
+  <rect x="790" y="246" width="274" height="64" rx="9" fill="#131C31" stroke="#60A5FA" stroke-width="1.5"/>
+  <text x="808" y="270" fill="#60A5FA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">REFINANCE / ASSIGN</text>
+  <text x="808" y="292" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12">1-Tx rollover or dual-signed transfer</text>
+
+  <rect x="790" y="324" width="274" height="64" rx="9" fill="#131C31" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="808" y="348" fill="#FBBF24" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">DEFAULT CLAIM (&gt;= T)</text>
+  <text x="808" y="370" fill="#CBD5E1" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="12">C + R[i] → Lender · Burn LoanAuth</text>
+</svg>
