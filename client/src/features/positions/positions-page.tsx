@@ -21,6 +21,7 @@ import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import heroArt from "../../assets/dashboard/secondary-hero.webp";
 import { RetryPanel } from "../../components/status";
+import { Term } from "../../components/term";
 import { Skeleton } from "../../components/ui/primitives";
 import { apiGet } from "../../lib/api";
 import { useChainScope } from "../../lib/chain";
@@ -1196,8 +1197,9 @@ export default function PositionsPage() {
             </h1>
             <p className="mt-[4px] text-[16px] text-[color:var(--tc-3a2a31)]">
               Buy or sell lender positions and protector slots. A listing holds
-              no funds; a sale is one transaction the borrower, seller and buyer
-              all sign.
+              no funds; a sale
+              <Term id="position-sale" /> is one transaction the borrower,
+              seller and buyer all sign.
             </p>
           </header>
           <div className="stat-grid mt-[14px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[318fr_210fr_216fr_216fr]">
@@ -1598,7 +1600,8 @@ export default function PositionsPage() {
                 <p className="mt-[8px] px-[4px] text-[12.5px] text-[color:var(--tc-3a2a31)]">
                   Payoff and return assume the loan is repaid in full by
                   maturity. *Annualized is a simple 365-day figure if repaid,
-                  not guaranteed. On default a lender position receives the
+                  not guaranteed. On default
+                  <Term id="default" /> a lender position receives the
                   collateral and reserves in kind, and a protector slot loses
                   its reserve.
                 </p>

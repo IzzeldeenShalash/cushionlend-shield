@@ -17,6 +17,7 @@ import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import heroArt from "../../assets/dashboard/protection-hero.webp";
 import { RetryPanel } from "../../components/status";
+import { Term } from "../../components/term";
 import { Skeleton } from "../../components/ui/primitives";
 import { useChainScope } from "../../lib/chain";
 import { cn } from "../../lib/cn";
@@ -1091,8 +1092,10 @@ export default function ProtectionPage() {
               />
             </h1>
             <p className="mt-[4px] text-[16px] text-[color:var(--tc-3a2a31)]">
-              Commit a tUSDM reserve to an open offer, earn its premium, and
-              follow the loans you cover until they settle.
+              Commit a tUSDM reserve
+              <Term id="reserve" /> to an open offer, earn its premium
+              <Term id="premium" />, and follow the loans you cover until they
+              settle.
             </p>
           </header>
           <div className="stat-grid mt-[16px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[318fr_216fr_216fr_212fr]">

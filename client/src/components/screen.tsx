@@ -109,12 +109,15 @@ export function Figure({
   label,
   value,
   sub,
+  tip,
   className,
 }: {
   icon: LucideIcon;
   label: string;
   value: ReactNode;
   sub?: ReactNode;
+  /** An "Explain this" button beside the label (components/term.tsx). */
+  tip?: ReactNode;
   className?: string;
 }) {
   return (
@@ -131,6 +134,7 @@ export function Figure({
           className="size-[20px] shrink-0 text-[color:var(--tc-c4142f)] max-sm:size-[16px]"
         />
         <span className="truncate">{label}</span>
+        {tip}
       </p>
       <p className="figures mt-[10px] truncate text-[26px] leading-[32px] font-bold tracking-[-0.01em] text-[color:var(--tc-2a0d14)] max-sm:mt-[6px] max-sm:text-[19px] max-sm:leading-[24px]">
         {value}

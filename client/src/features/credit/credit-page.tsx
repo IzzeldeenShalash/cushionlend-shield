@@ -3,6 +3,7 @@ import { type HTMLAttributes, type ReactNode, useState } from "react";
 import { Link, useParams } from "react-router";
 import heroArt from "../../assets/dashboard/credit-hero.webp";
 import { RetryPanel } from "../../components/status";
+import { Term } from "../../components/term";
 import { ScrollRegion, Skeleton } from "../../components/ui/primitives";
 import { useNetworkInfo } from "../../lib/chain";
 import { cn } from "../../lib/cn";
@@ -169,7 +170,8 @@ export default function CreditPage() {
               />
             </h1>
             <p className="mt-[2px] text-[16px] text-[color:var(--tc-3a2a31)]">
-              Your verifiable, on-chain record across lending, borrowing and
+              Your verifiable, on-chain record
+              <Term id="credit-passport" /> across lending, borrowing and
               protection on this protocol.
             </p>
             {c ? (

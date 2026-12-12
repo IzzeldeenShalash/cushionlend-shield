@@ -20,6 +20,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import heroArt from "../../assets/dashboard/borrow-hero.webp";
 import { RetryPanel } from "../../components/status";
+import { Term as Explain } from "../../components/term";
 import { Button } from "../../components/ui/button";
 import { Badge, Card, Skeleton } from "../../components/ui/primitives";
 import { type Freshness, useChainScope, useNetworkInfo } from "../../lib/chain";
@@ -266,8 +267,8 @@ function OfferDetail({ refText, mine }: { refText: string; mine: boolean }) {
           collateral plus reserves may be worth less than the debt.
         </li>
         <li>
-          Protectors lose up to their whole reserve on default and earn only the
-          premium otherwise.
+          Protectors lose up to their whole reserve on default
+          <Explain id="default" /> and earn only the premium otherwise.
         </li>
       </ul>
       <h3 className="mt-[12px] text-[15px] font-semibold text-[color:var(--tc-2a0d14)]">
@@ -623,8 +624,8 @@ function MaturityHealth({ loans, now }: { loans: LoanView[]; now: number }) {
         ))}
       </ul>
       <p className="mt-[8px] text-[12.5px] text-[color:var(--tc-3a2a31)]">
-        Collateral is not liquidated on price moves; the deadline is maturity.
-        Repay before it to get your ADA back.
+        Collateral is not liquidated on price moves; the deadline is maturity
+        <Explain id="maturity" />. Repay before it to get your ADA back.
       </p>
     </Panel>
   );
@@ -800,8 +801,9 @@ export default function MarketPage() {
               />
             </h1>
             <p className="mt-[4px] text-[16px] text-[color:var(--tc-3a2a31)]">
-              Borrow {NATIVE_LANE.ticker} against ADA collateral by accepting an
-              open offer, with its full cost shown up front.
+              Borrow {NATIVE_LANE.ticker} against ADA collateral
+              <Explain id="collateral" /> by accepting an open offer, with its
+              full cost shown up front.
             </p>
           </header>
           <div className="stat-grid mt-[16px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[316fr_207fr_222fr_208fr]">

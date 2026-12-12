@@ -18,6 +18,7 @@ import {
   YAxis,
 } from "recharts";
 import heroArt from "../../assets/dashboard/risk-hero.webp";
+import { Term } from "../../components/term";
 import { Button } from "../../components/ui/button";
 import { ScrollRegion } from "../../components/ui/primitives";
 import { cn } from "../../lib/cn";
@@ -133,15 +134,21 @@ function Out({
   label,
   value,
   format = shown,
+  tip,
 }: {
   id: string;
   label: string;
   value: string | null;
   format?: (v: string | null) => string;
+  /** An "Explain this" button beside the label (components/term.tsx). */
+  tip?: ReactNode;
 }) {
   return (
     <div className="flex justify-between gap-4 border-b border-line py-1 text-sm">
-      <dt>{label}</dt>
+      <dt>
+        {label}
+        {tip}
+      </dt>
       <dd className="figures" data-out={id} data-value={value ?? "null"}>
         {format(value)}
       </dd>
@@ -657,6 +664,7 @@ function Results({ r, i }: { r: LabResult; i: Inputs }) {
                   <Out
                     id={`protectors.${n}.breakEvenDefaultProbability`}
                     label="Break-even probability"
+                    tip={n === 0 ? <Term id="break-even" /> : undefined}
                     value={x.breakEvenDefaultProbability}
                     format={asPercent}
                   />
