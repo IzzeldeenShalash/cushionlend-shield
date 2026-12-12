@@ -109,6 +109,23 @@ const DEFAULTS: Fields = {
   depositAda: String(MIN_DEPOSIT_ADA),
 };
 
+/**
+ * Prefilled terms keep the default maximum protection only while it fits:
+ * on a smaller principal (from a draft, a ladder rung or a loan request) it
+ * starts at the principal, unless the prefill set it.
+ */
+export function fitProtection(
+  f: Fields,
+  given?: Partial<Fields> | null,
+): Fields {
+  if (given?.maxProtection !== undefined) return f;
+  if (!/^[0-9]+$/.test(f.principal) || !/^[0-9]+$/.test(f.maxProtection))
+    return f;
+  return BigInt(f.maxProtection) > BigInt(f.principal)
+    ? { ...f, maxProtection: f.principal }
+    : f;
+}
+
 /** Validate the form into exact integers; every rule mirrors the validator's. */
 export function validate(f: Fields): {
   errors: Partial<Record<keyof Fields, string>>;
@@ -710,9 +727,9 @@ export default function NewOfferPage() {
   const repeat = readRepeat(params);
   const [fields, setFields] = useState<Fields>(() => {
     const again = readRepeat(params);
-    return again
-      ? { ...DEFAULTS, ...again.fields }
-      : { ...DEFAULTS, ...draftFields(params) };
+    if (again) return { ...DEFAULTS, ...again.fields };
+    const draft = draftFields(params);
+    return fitProtection({ ...DEFAULTS, ...draft }, draft);
   });
   // A ladder rung or a loan request fills the same fields but has its own note.
   const drafted =
@@ -730,7 +747,7 @@ export default function NewOfferPage() {
       return;
     }
     const draft = draftFields(q);
-    if (draft) setFields((f) => ({ ...f, ...draft }));
+    if (draft) setFields((f) => fitProtection({ ...f, ...draft }, draft));
   }, [draftKey]);
   const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>(
     {},
