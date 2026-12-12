@@ -52,6 +52,10 @@ from `PROVIDER_RATE_LIMIT`, which reports the chain provider's limit).
 | `POST /api/v1/listings` | Publish a nonbinding listing with the seller's CIP-8 proof over the canonical statement; nothing on chain changes |
 | `DELETE /api/v1/listings/{id}` | Withdraw a listing with the seller's proof over a delete statement; metadata only |
 | `POST /api/v1/listing-challenges` | A short-lived, single-use nonce for one wallet and one listing action, signed with CIP-30 signData |
+| `GET /api/v1/requests` | Loan request board: open, unexpired borrower requests, newest first; filters `minPrincipal`, `maxPrincipal`, `maxTermDays`, `minRateBps`, `protection`, `borrower`; nonbinding, hold no funds |
+| `POST /api/v1/requests/challenges` | A short-lived, single-use nonce for one address and one request action (`post` with its exact terms, or `cancel` with the request ID), and the exact text to sign with CIP-30 signData |
+| `POST /api/v1/requests` | Post a request with the borrower's CIP-8 proof over the post text; at most 3 open per wallet, open for at most 30 days |
+| `DELETE /api/v1/requests/{id}` | Cancel one of the wallet's open requests with its proof over the cancel text; the request is deleted |
 | `GET /api/v1/events` | Server-sent index notices |
 | `GET /api/v1/events/since` | Polling fallback with the same notices |
 | `POST /api/v1/build/offer` | Builder: unsigned body posting a lending offer from the caller's wallet outputs |

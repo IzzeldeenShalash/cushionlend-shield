@@ -24,6 +24,7 @@ import {
   publicDeployment,
   readRouter,
 } from "./api/read.js";
+import { requestsRouter } from "./api/requests.js";
 import { simulateRouter } from "./api/simulate.js";
 import type { ServerConfig } from "./config.js";
 import { errorHandler, notFound, requestId } from "./middleware/envelope.js";
@@ -40,6 +41,7 @@ import type { BuilderService } from "./services/builder.js";
 import { LeaderboardService } from "./services/leaderboard.js";
 import { ListingService } from "./services/listings.js";
 import type { ReadService } from "./services/read.js";
+import { RequestService } from "./services/requests.js";
 
 export type AppOptions = {
   /** Repository root used to resolve the deployment manifest. */
@@ -63,6 +65,8 @@ export type AppOptions = {
   listings?: ListingService | null;
   /** Opt-in public leaderboard; by default on the read index's database. */
   leaderboard?: LeaderboardService | null;
+  /** Loan request board; by default on the read index's database. */
+  requests?: RequestService | null;
   /** Local AI assistant; defaults to the configured (or disabled) model. */
   assistant?: AssistantService;
   guide?: GuideService;
@@ -142,6 +146,18 @@ export function createApp(config: ServerConfig, options: AppOptions) {
     windowMs: 60_000,
   });
 
+  const requests =
+    options.requests !== undefined
+      ? options.requests
+      : read
+        ? new RequestService(read.db, read.scope)
+        : null;
+  const requestWrites = rateLimit({
+    name: "requests",
+    limit: limits.evaluate,
+    windowMs: 60_000,
+  });
+
   app.use("/api/v1", boundedQuery());
   // Long-lived streams first: they are limited by connection attempts and
   // open streams, not by the request deadline.
@@ -167,6 +183,9 @@ export function createApp(config: ServerConfig, options: AppOptions) {
       ? next()
       : leaderboardWrites(request, response, next),
   );
+  app.use("/api/v1/requests", (request, response, next) =>
+    request.method === "GET" ? next() : requestWrites(request, response, next),
+  );
   app.use(
     "/api/v1",
     rateLimit({ name: "read", limit: limits.read, windowMs: 60_000 }),
@@ -186,6 +205,7 @@ export function createApp(config: ServerConfig, options: AppOptions) {
   app.use(buildRouter(config.network, options.builder ?? null));
   app.use(listingsRouter(config.network, listings));
   app.use(leaderboardRouter(config.network, leaderboard));
+  app.use(requestsRouter(config.network, requests));
   app.use(simulateRouter(config.network));
   const assistant =
     options.assistant ??

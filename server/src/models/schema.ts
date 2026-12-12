@@ -330,6 +330,51 @@ export const COLLECTIONS: readonly Spec[] = [
     ],
   },
   {
+    // Loan request board: nonbinding off-chain requests, each posted with a
+    // verified CIP-8 proof by the borrower's payment key. They expire by
+    // themselves (at most 30 days); no key, signature or nonce is stored.
+    name: "loanRequests",
+    properties: {
+      requestId: HEX(16),
+      borrower: HEX(28),
+      borrowerAddress: STR(200),
+      principal: AMOUNT,
+      // The principal zero-padded to 13 digits, so a range filter on the
+      // string is exact (principals are at most 10^12).
+      principalKey: { bsonType: "string", pattern: "^[0-9]{13}$" },
+      maxRateBps: { bsonType: "int", minimum: 1, maximum: 10_000 },
+      termDays: { bsonType: "int", minimum: 1, maximum: 365 },
+      maxCollateralLovelace: AMOUNT,
+      wantsProtection: { bsonType: "bool" },
+      expiresAt: DATE,
+      verifiedProofDigest: HEX(32),
+    },
+    required: [
+      "requestId",
+      "borrower",
+      "borrowerAddress",
+      "principal",
+      "principalKey",
+      "maxRateBps",
+      "termDays",
+      "maxCollateralLovelace",
+      "wantsProtection",
+      "expiresAt",
+      "verifiedProofDigest",
+    ],
+    indexes: [
+      unique("request_id", { requestId: 1 }),
+      index("request_borrower_expiry", { borrower: 1, expiresAt: 1 }),
+      index("request_newest", { createdAt: -1, requestId: -1 }),
+      index("request_principal", { principalKey: 1 }),
+      {
+        name: "request_expiry_ttl",
+        key: { expiresAt: 1 },
+        expireAfterSeconds: 0,
+      },
+    ],
+  },
+  {
     name: "indexerCheckpoints",
     properties: {
       source: STR(64),

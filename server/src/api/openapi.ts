@@ -16,7 +16,9 @@ import {
   BuildProtectionBody,
   BuildRefinanceBody,
   BuildView,
+  CancelRequestBody,
   CreateListingBody,
+  CreateRequestBody,
   CreditView,
   CreditWordingBody,
   CreditWordingView,
@@ -58,6 +60,13 @@ import {
   ProtectionPage,
   ProtectionQuery,
   ProtocolParametersView,
+  RequestCancelledView,
+  RequestChallengeBody,
+  RequestChallengeView,
+  RequestId,
+  RequestsQuery,
+  RequestsView,
+  RequestView,
   SimulateBody,
   SimulateView,
   TestAddress,
@@ -534,6 +543,66 @@ export function openApiDocument() {
           responses: {
             "200": ok(LeaderboardStatusView, "Opted out"),
             ...errors(400, 403, 409, 429, 503),
+          },
+        },
+      },
+      "/api/v1/requests": {
+        get: {
+          summary:
+            "Open loan requests, newest first: nonbinding, off-chain requests a borrower signed for (amount, term, most interest for the term, most collateral, protection wanted). Filters by amount, term, rate, protection and borrower; paged by cursor. Expired requests are never listed.",
+          parameters: query(RequestsQuery),
+          responses: {
+            "200": ok(RequestsView, "Open loan requests"),
+            ...errors(400, 429, 503),
+          },
+        },
+        post: {
+          summary:
+            "Post a loan request. Requires the CIP-8 proof by the address's payment key over the post message with an unused, unexpired post nonce issued for this address and these exact terms. At most 3 open requests per payment key; a request expires after its open days (at most 30). No key, signature or nonce is stored.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": { schema: json(CreateRequestBody, "input") },
+            },
+          },
+          responses: {
+            "201": ok(RequestView, "Posted"),
+            ...errors(400, 403, 409, 429, 503),
+          },
+        },
+      },
+      "/api/v1/requests/challenges": {
+        post: {
+          summary:
+            'A short-lived, single-use nonce for one address and one action, bound to the terms to post or the request to cancel, and the exact message the wallet signs with CIP-30 signData: "Post my CushionLend loan request: <amount> tUSDM for <n> days, up to <rate>% interest for the term, up to <ada> ADA collateral, protection wanted|not needed, open for <n> days. One-time code: <nonce>" or "Cancel my CushionLend loan request <id>. One-time code: <nonce>".',
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: json(RequestChallengeBody, "input"),
+              },
+            },
+          },
+          responses: {
+            "200": ok(RequestChallengeView, "Challenge"),
+            ...errors(400, 404, 409, 429, 503),
+          },
+        },
+      },
+      "/api/v1/requests/{id}": {
+        delete: {
+          summary:
+            "Cancel one of the wallet's open requests, with the same kind of proof over the cancel message and a cancel nonce for this request. The request is deleted.",
+          parameters: [path("id", RequestId)],
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": { schema: json(CancelRequestBody, "input") },
+            },
+          },
+          responses: {
+            "200": ok(RequestCancelledView, "Cancelled"),
+            ...errors(400, 403, 404, 409, 429, 503),
           },
         },
       },
