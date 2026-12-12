@@ -15,3 +15,5 @@ MCP.md -text
 # Server configuration for Linux hosts keeps Linux line endings everywhere.
 deploy/oracle/* text eol=lf
 deploy/oracle/pc/* text eol=crlf
+deploy/cloudflare/*.ps1 text eol=crlf
+deploy/cloudflare/*.cmd text eol=crlf

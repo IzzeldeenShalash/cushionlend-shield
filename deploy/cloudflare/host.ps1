@@ -1,0 +1,177 @@
+# Hosts CushionLend Shield for a demo, with the website on Cloudflare Pages
+# (https://<project>.pages.dev) and the API, MongoDB, the indexer and the AI
+# model on this PC:
+#
+#   browser -> Pages (static client) -> Pages Function /api, /health
+#           -> quick tunnel -> origin proxy 127.0.0.1:8787 (shared secret)
+#           -> API 127.0.0.1:4000 -> MongoDB, Ollama, Koios (Preprod)
+#
+# Nothing on this PC listens beyond loopback: cloudflared connects out.
+# Keep this window open (and the PC awake) while the site should be up;
+# Ctrl+C or closing it stops everything this script started.
+#
+#   powershell -ExecutionPolicy Bypass -File deploy\cloudflare\host.ps1 [-Project cushionlend] [-SkipBuild]
+param(
+  [string]$Project = "cushionlend",
+  [switch]$SkipBuild
+)
+$ErrorActionPreference = "Stop"
+$Repo = (Resolve-Path "$PSScriptRoot\..\..").Path
+$Tools = "D:\Projects\.cushionlend-shield-tools"
+$Cf = "$Tools\cloudflare"
+$Node = "$Tools\node-v22.23.5-win-x64\node.exe"
+$Npm = "$Tools\node-v22.23.5-win-x64\npm.cmd"
+$Cloudflared = "$Cf\cloudflared.exe"
+$Wrangler = "$Cf\wrangler\node_modules\.bin\wrangler.cmd"
+$Logs = "$Cf\logs"
+New-Item -ItemType Directory -Force $Logs | Out-Null
+foreach ($f in $Node, $Cloudflared, $Wrangler) { if (-not (Test-Path $f)) { throw "Missing $f" } }
+
+# Wrangler keeps its login on D:, and sends no usage data.
+$env:XDG_CONFIG_HOME = "$Cf\config"
+$env:WRANGLER_SEND_METRICS = "false"
+$env:PATH = "$Tools\node-v22.23.5-win-x64;$env:PATH"
+
+function Step($text) { Write-Host "`n== $text" -ForegroundColor Magenta }
+function Wait-Port($port, $seconds) {
+  for ($i = 0; $i -lt $seconds; $i++) {
+    if (Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue) { return $true }
+    Start-Sleep -Seconds 1
+  }
+  return $false
+}
+function Invoke-Wrangler {
+  & $Wrangler @args
+  if ($LASTEXITCODE -ne 0) { throw "wrangler $($args -join ' ') failed" }
+}
+
+Step "Cloudflare login"
+& $Wrangler whoami 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0 -or ((& $Wrangler whoami 2>&1) -match "not authenticated")) {
+  Write-Host "A browser tab opens: sign in to Cloudflare and click Allow."
+  Invoke-Wrangler login
+}
+
+Step "Pages project '$Project'"
+$list = (& $Wrangler pages project list 2>&1) -join "`n"
+if ($list -notmatch "(?m)^\W*$([regex]::Escape($Project))\W") {
+  Invoke-Wrangler pages project create $Project --production-branch main
+  $list = (& $Wrangler pages project list 2>&1) -join "`n"
+}
+$domain = [regex]::Match($list, "$([regex]::Escape($Project))[a-z0-9-]*\.pages\.dev").Value
+if (-not $domain) { $domain = "$Project.pages.dev" }
+$Site = "https://$domain"
+Write-Host "Site: $Site"
+
+if (-not $SkipBuild) {
+  Step "build"
+  Push-Location $Repo
+  try {
+    $env:VITE_APP_NETWORK = "preprod"; $env:VITE_API_BASE = "/api/v1"
+    & $Npm run --silent build:app; if ($LASTEXITCODE -ne 0) { throw "build failed" }
+    & $Npm run --silent build -w cushionlend-shield-off-chain; if ($LASTEXITCODE -ne 0) { throw "off-chain build failed" }
+  } finally {
+    Remove-Item Env:VITE_APP_NETWORK, Env:VITE_API_BASE -ErrorAction SilentlyContinue
+    Pop-Location
+  }
+}
+
+$started = @()
+try {
+  Step "MongoDB and the model"
+  if (-not (Wait-Port 27017 0)) {
+    $started += Start-Process "$Tools\mongodb-9.0.9\bin\mongod.exe" -ArgumentList "--config", "$Tools\mongodb-data\mongod.yaml" -WindowStyle Hidden -PassThru
+    if (-not (Wait-Port 27017 30)) { throw "MongoDB did not start" }
+  }
+  Write-Host "MongoDB on 127.0.0.1:27017"
+  if (Wait-Port 11434 0) { Write-Host "Ollama on 127.0.0.1:11434" } else { Write-Warning "Ollama is not running: the AI features will say the model is unavailable." }
+
+  # Settings for the API and the indexer, in this process only (the children
+  # inherit them). The model settings come from the root .env.
+  $dotenv = @{}
+  Get-Content "$Repo\.env" -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_ -match '^(OLLAMA_MODEL|OLLAMA_MODEL_DIGEST|OLLAMA_BASE_URL|AI_ENABLED|AI_TIMEOUT_MS)=(.*)$') { $dotenv[$Matches[1]] = $Matches[2].Trim() }
+  }
+  $settings = @{
+    APP_NETWORK = "preprod"; PROVIDER = "koios"; PORT = "4000"; TRUST_PROXY = "loopback"
+    CLIENT_ORIGIN = $Site; DEPLOYMENT_MANIFEST = "deployments/preprod.json"
+    MONGODB_URI = "mongodb://127.0.0.1:27017/?replicaSet=rs0"; MONGODB_DB = "cushionlend_shield"
+    LOG_LEVEL = "info"; NODE_ENV = "production"
+  }
+  foreach ($k in $dotenv.Keys) { $settings[$k] = $dotenv[$k] }
+  foreach ($k in $settings.Keys) { Set-Item "Env:$k" $settings[$k] }
+  # Optional Koios account token, kept DPAPI-encrypted on D: (koios.dpapi).
+  if (Test-Path "$Cf\koios.dpapi") {
+    Add-Type -AssemblyName System.Security
+    $bytes = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes("$Cf\koios.dpapi"), $null, "CurrentUser")
+    $env:KOIOS_API_TOKEN = [Text.Encoding]::UTF8.GetString($bytes).Trim()
+    Write-Host "Koios: account token"
+  } else { Write-Host "Koios: public tier (5,000 requests a day)" }
+
+  Step "API, indexer and origin proxy"
+  $started += Start-Process $Node -ArgumentList "dist/index.js" -WorkingDirectory "$Repo\server" -WindowStyle Hidden -PassThru `
+    -RedirectStandardOutput "$Logs\api.log" -RedirectStandardError "$Logs\api.err.log"
+  $started += Start-Process $Node -ArgumentList "dist/indexer/main.js" -WorkingDirectory "$Repo\server" -WindowStyle Hidden -PassThru `
+    -RedirectStandardOutput "$Logs\indexer.log" -RedirectStandardError "$Logs\indexer.err.log"
+  Remove-Item Env:KOIOS_API_TOKEN -ErrorAction SilentlyContinue
+  if (-not (Wait-Port 4000 60)) { throw "The API did not start; see $Logs\api.log" }
+  $secret = -join ((1..48) | ForEach-Object { "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[(Get-Random -Maximum 57)] })
+  $env:ORIGIN_SECRET = $secret
+  $started += Start-Process $Node -ArgumentList "`"$PSScriptRoot\origin-proxy.mjs`"", "8787", "4000" -WindowStyle Hidden -PassThru `
+    -RedirectStandardOutput "$Logs\proxy.log" -RedirectStandardError "$Logs\proxy.err.log"
+  Remove-Item Env:ORIGIN_SECRET
+  if (-not (Wait-Port 8787 20)) { throw "The origin proxy did not start; see $Logs\proxy.err.log" }
+
+  Step "tunnel"
+  Remove-Item "$Logs\tunnel.log" -ErrorAction SilentlyContinue
+  $started += Start-Process $Cloudflared -ArgumentList "tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:8787" -WindowStyle Hidden -PassThru `
+    -RedirectStandardOutput "$Logs\tunnel.out.log" -RedirectStandardError "$Logs\tunnel.log"
+  $origin = $null
+  for ($i = 0; $i -lt 60 -and -not $origin; $i++) {
+    Start-Sleep -Seconds 1
+    $m = Select-String -Path "$Logs\tunnel.log" -Pattern "https://[a-z0-9-]+\.trycloudflare\.com" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($m) { $origin = $m.Matches[0].Value }
+  }
+  if (-not $origin) { throw "The tunnel did not start; see $Logs\tunnel.log" }
+  Write-Host "Tunnel: $origin"
+  for ($i = 0; $i -lt 30; $i++) {
+    try { $r = Invoke-WebRequest "$origin/health" -Headers @{ "x-shield-origin" = $secret } -UseBasicParsing -TimeoutSec 10; if ($r.StatusCode -eq 200) { break } } catch { Start-Sleep -Seconds 2 }
+  }
+
+  Step "publish the site"
+  $stage = "$Cf\stage"
+  if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+  New-Item -ItemType Directory -Force "$stage\site" | Out-Null
+  Copy-Item -Recurse "$Repo\client\dist\app\*" "$stage\site"
+  Copy-Item "$PSScriptRoot\_routes.json", "$PSScriptRoot\_headers" "$stage\site"
+  Copy-Item -Recurse "$PSScriptRoot\functions" "$stage\functions"
+  @"
+name = "$Project"
+pages_build_output_dir = "./site"
+compatibility_date = "2026-11-01"
+
+[vars]
+ORIGIN_URL = "$origin"
+"@ | Set-Content -Encoding ascii "$stage\wrangler.toml"
+  Push-Location $stage
+  try {
+    $secret | & $Wrangler pages secret put ORIGIN_SECRET --project-name $Project | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "could not store the origin secret" }
+    Invoke-Wrangler pages deploy --project-name $Project --branch main --commit-dirty=true
+  } finally { Pop-Location }
+
+  Step "check"
+  $ok = $false
+  for ($i = 0; $i -lt 30 -and -not $ok; $i++) {
+    try { $ok = (Invoke-WebRequest "$Site/health" -UseBasicParsing -TimeoutSec 15).StatusCode -eq 200 } catch { Start-Sleep -Seconds 3 }
+  }
+  if ($ok) { Write-Host "`nLIVE: $Site" -ForegroundColor Green } else { Write-Warning "The site is published but $Site/health does not answer yet." }
+  Write-Host "Logs: $Logs. Keep this window open; Ctrl+C stops the site's server side."
+  while ($true) {
+    Start-Sleep -Seconds 30
+    foreach ($p in $started) { if ($p.HasExited) { Write-Warning "$($p.ProcessName) (pid $($p.Id)) stopped; see $Logs" } }
+  }
+} finally {
+  foreach ($p in $started) { if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } }
+  Write-Host "Stopped."
+}
