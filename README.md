@@ -20,7 +20,7 @@
 [![Oracles](https://img.shields.io/badge/Oracles-0-c2264d?style=for-the-badge&labelColor=2a0710)](#the-math)
 
 [![Scripts](https://img.shields.io/badge/Scripts-16%2F16_verified-3d0613?style=for-the-badge&labelColor=2a0710)](./on-chain/validators)
-[![API](https://img.shields.io/badge/API-41_operations-5c0a1c?style=for-the-badge&labelColor=2a0710)](#api-surface)
+[![API](https://img.shields.io/badge/API-62_operations-5c0a1c?style=for-the-badge&labelColor=2a0710)](#api-surface)
 [![Local AI](https://img.shields.io/badge/Local_AI-Ollama_%7C_loopback_only-c2264d?style=for-the-badge&labelColor=2a0710&logo=ollama&logoColor=white)](#ai-layer)
 [![AI Agent](https://img.shields.io/badge/AI_Agent-13_checked_actions-9e0f2c?style=for-the-badge&labelColor=2a0710)](#the-ai-agent-shield-assistant)
 [![Cardano DevX](https://img.shields.io/badge/Cardano_DevX-Hackathon_2026-3d0613?style=for-the-badge&labelColor=2a0710)](https://alwaystrue.io/hackathon)
@@ -39,6 +39,13 @@
 [![PWA](https://img.shields.io/badge/PWA-installable-d13f63?style=for-the-badge&labelColor=2a0710&logo=pwa&logoColor=white)](#product-tour)
 [![Standards](https://img.shields.io/badge/Standards-CIP--30_%7C_CIP--57_%7C_CIP--113-5c0a1c?style=for-the-badge&labelColor=2a0710)](#architecture)
 
+[![Features](https://img.shields.io/badge/Features-46_new-9e0f2c?style=for-the-badge&labelColor=2a0710)](./FEATURES.md)
+[![Languages](https://img.shields.io/badge/Languages-20_%2B_on--device-7c0a22?style=for-the-badge&labelColor=2a0710)](#languages)
+[![Right to left](https://img.shields.io/badge/RTL-Arabic_%7C_Persian_%7C_Hebrew_%7C_Urdu-b3123a?style=for-the-badge&labelColor=2a0710)](#languages)
+[![Browser tests](https://img.shields.io/badge/Browser_tests-258_pass-c2264d?style=for-the-badge&labelColor=2a0710&logo=playwright&logoColor=white)](#testing)
+[![Unit tests](https://img.shields.io/badge/Unit_tests-558_pass-5c0a1c?style=for-the-badge&labelColor=2a0710)](#testing)
+[![Demo](https://img.shields.io/badge/Demo-guided_tour-d13f63?style=for-the-badge&labelColor=2a0710)](#features)
+
 [![CI](https://img.shields.io/github/actions/workflow/status/IzzeldeenShalash/cushionlend-shield/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=2a0710&logo=githubactions&logoColor=white)](https://github.com/IzzeldeenShalash/cushionlend-shield/actions/workflows/ci.yml)
 [![Last commit](https://img.shields.io/github/last-commit/IzzeldeenShalash/cushionlend-shield?style=for-the-badge&labelColor=2a0710&color=9e0f2c&label=Last_commit)](https://github.com/IzzeldeenShalash/cushionlend-shield/commits/main)
 [![Code size](https://img.shields.io/github/languages/code-size/IzzeldeenShalash/cushionlend-shield?style=for-the-badge&labelColor=2a0710&color=7c0a22&label=Code_size)](https://github.com/IzzeldeenShalash/cushionlend-shield)
@@ -46,7 +53,7 @@
 
 *Built by **Team SOLUS** for the **Cardano DevX Hackathon ("Build DeFi on Cardano")**, on [`cardano-init`](https://github.com/input-output-hk/cardano-init) and [`input-output-hk/contracts-library`](https://github.com/input-output-hk/contracts-library).*
 
-[TL;DR](#tldr) · [Overview](#overview) · [How it works](#how-it-works) · [The math](#the-math) · [Product tour](#product-tour) · [AI layer](#ai-layer) · [Architecture](#architecture) · [Network](#network-topology) · [Security](#security) · [Testing](#testing) · [Business](#business-model) · [Team](#team-solus) · [Developer guide](#developer-guide)
+[TL;DR](#tldr) · [Overview](#overview) · [How it works](#how-it-works) · [The math](#the-math) · [Product tour](#product-tour) · [Features](#features) · [AI layer](#ai-layer) · [Architecture](#architecture) · [Network](#network-topology) · [Security](#security) · [Testing](#testing) · [Business](#business-model) · [Team](#team-solus) · [Developer guide](#developer-guide)
 
 </div>
 
@@ -297,6 +304,37 @@ The screens below use the browser suite's recorded test data, so the figures are
 </table>
 
 <p align="center"><img src="./docs/images/screens/mobile-home.png" alt="Dashboard on a phone" width="30%"/>&nbsp;&nbsp;<img src="./docs/images/screens/mobile-borrow.png" alt="Borrowing on a phone" width="30%"/><br/><sub>Installable PWA: the same app on a phone.</sub></p>
+
+---
+
+<a id="features"></a>
+## Features
+
+On top of the core protocol, the app has **46 features** for borrowers, lenders and protectors, and its interface comes in **20 languages**. [FEATURES.md](./FEATURES.md) explains each one: what it is, how it works, why it matters and where to try it. Every feature has unit tests and desktop and mobile browser tests, works on Preprod with test assets, and none of them changes the on-chain validators.
+
+<img src="./docs/images/chart-features.png" alt="The 46 features by area" width="100%"/>
+
+The images below are from the demo account (made-up data on Preprod; open the app with `?demo=1` and press **Tour**).
+
+<table>
+<tr><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/share-passport.png" alt="Shareable credit passport"/></a><br/><b>Shareable credit passport</b><br/><sub>A repayment record as an image card, a link, a QR code and an embeddable badge.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/rate-curve.png" alt="Rate curve"/></a><br/><b>Rate curve</b><br/><sub>Every open offer by term and price, with the best rate per term range.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/protection-basket.png" alt="Protection basket"/></a><br/><b>Protection basket</b><br/><sub>Spread a reserve across several loans in one plan.</sub></td></tr>
+<tr><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/explain-loan.png" alt="Explain my loan"/></a><br/><b>Explain my loan</b><br/><sub>The agreement in plain words: what is owed, by when, and the options.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/repayment-plan.png" alt="Repayment planner"/></a><br/><b>Repayment planner</b><br/><sub>Plan partial repayments up to maturity, with exact totals.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/timeline.png" alt="Agreement timeline"/></a><br/><b>Agreement timeline</b><br/><sub>Every step of a loan from the chain, with a printable receipt.</sub></td></tr>
+<tr><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/request-board.png" alt="Loan request board"/></a><br/><b>Loan request board</b><br/><sub>Borrowers post signed requests; lenders answer with a private offer.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/offer-ladder.png" alt="Offer ladder"/></a><br/><b>Offer ladder</b><br/><sub>Split capital into offers of different terms in one plan.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/exposure.png" alt="Protector exposure"/></a><br/><b>Protector exposure</b><br/><sub>What a protector could lose, by borrower and by maturity.</sub></td></tr>
+<tr><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/monthly-flows.png" alt="Income by month"/></a><br/><b>Income by month</b><br/><sub>Interest, premiums and principal flows month by month.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/treasury-desk.png" alt="Treasury Desk report"/></a><br/><b>Treasury Desk report</b><br/><sub>A printable report with a stress test, and CSV for accounting.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/reserves.png" alt="Proof of reserves"/></a><br/><b>Proof of reserves</b><br/><sub>Every output the scripts hold, public and read from the chain.</sub></td></tr>
+<tr><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/leaderboard.png" alt="Public leaderboard"/></a><br/><b>Public leaderboard</b><br/><sub>Opt-in, wallet-signed rankings of borrowers and protectors.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/command-palette.png" alt="Command palette"/></a><br/><b>Command palette</b><br/><sub>Ctrl+K to jump to any screen, agreement or action.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/demo-tour.png" alt="Guided demo tour"/></a><br/><b>Guided demo tour</b><br/><sub>Two minutes through the product on a made-up account.</sub></td></tr>
+<tr><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/business-simulator.png" alt="Revenue simulator"/></a><br/><b>Revenue simulator</b><br/><sub>The fee model at any volume, stream by stream.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/status.png" alt="Service status"/></a><br/><b>Service status</b><br/><sub>API, chain index, network and scripts, checked live.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/tx-checker.png" alt="Transaction checker"/></a><br/><b>Transaction checker</b><br/><sub>Paste any transaction and see whether it is a valid protocol step.</sub></td></tr>
+</table>
+
+<p align="center"><b><a href="./FEATURES.md">All 46 features, explained →</a></b></p>
+
+<a id="languages"></a>
+### Languages
+
+<table>
+<tr><td width="50%" valign="top"><img src="./docs/images/pie-languages.png" alt="The app in 20 languages"/></td><td width="50%" valign="top"><img src="./docs/images/features/languages.png" alt="The portfolio in Arabic, right to left"/><br/><sub>The portfolio in Arabic. The layout mirrors right to left, and amounts, tickers and addresses keep their exact form.</sub></td></tr>
+</table>
+
+Pick a language in the header. English and 19 curated translations ship with the app (Arabic, Chinese, French, German, Hebrew, Hindi, Indonesian, Italian, Japanese, Korean, Persian, Portuguese, Russian, Spanish, Swahili, Thai, Turkish, Urdu and Vietnamese). For any other language, the browser's built-in translator translates the interface on the device, and the app labels it machine-translated. The choice is kept between visits.
 
 ---
 
@@ -626,6 +664,8 @@ flowchart BT
 ```
 
 [CI](.github/workflows/ci.yml) runs two profiles on every push: **ledger** (Aiken, contract checks, every unit and API suite, the indexer with MongoDB, and every real Yaci lifecycle) and **browser** (the app suites, contract checks and the Preprod deployment check). The real-wallet, Preprod-attack and walkthrough runs need the operator's test wallets and relay; their results feed the security report.
+
+The browser layer has **258 tests in 13 suites**, across desktop and phone viewports, with axe accessibility checks (WCAG 2.1 A and AA). CI runs 12 of the suites on every push; the dashboard suite (167 tests, covering most of the 46 features) runs with `just test-ui dashboard`. The unit layer adds **363 client** and **195 server and API** tests (`node:test`).
 
 ---
 

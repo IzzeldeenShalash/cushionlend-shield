@@ -354,10 +354,62 @@ function securityChart() {
   });
 }
 
+/** The 46 product features by area, as FEATURES.md groups them. */
+function featureAreasChart() {
+  const rows = [
+    { label: "Sharing, alerts and growth", values: [9] },
+    { label: "Portfolio and accounting", values: [7] },
+    { label: "AI assistant and help", values: [7] },
+    { label: "Borrowing", values: [6] },
+    { label: "Lending and the market", values: [6] },
+    { label: "Credit and reputation", values: [4] },
+    { label: "Trust and transparency", values: [4] },
+    { label: "Protection", values: [3] },
+  ];
+  return chartCard({
+    eyebrow: "Product",
+    title: "46 features on top of the protocol",
+    sub: "By area, as FEATURES.md groups them. Each has unit tests, desktop and mobile browser tests, and none changes the validators.",
+    svg: hbar({
+      rows,
+      series: [
+        { name: "Features", color: "linear-gradient(90deg,#7c0a22,#c2264d)" },
+      ],
+      barH: 22,
+    }),
+    note: "Plus the interface in 20 languages, with on-device translation for any other.",
+  });
+}
+
+/** The interface languages: curated translations by script direction. */
+function languagesPie() {
+  return donutCard(
+    "Languages",
+    "The app in 20 languages",
+    "English plus 19 curated translations; any other language is translated on the device by the browser and labelled machine-translated.",
+    donut({
+      center: "20",
+      caption: "languages",
+      slices: [
+        {
+          label: "Left to right (English, Spanish, Chinese, Hindi and 12 more)",
+          value: 16,
+        },
+        { label: "Right to left (Arabic, Persian, Hebrew, Urdu)", value: 4 },
+      ],
+    }),
+    "Amounts, tickers, addresses and hashes are never translated: a figure reads the same in every language.",
+  );
+}
+
 function testsChart() {
   const rows = [
-    { label: "Browser journeys (Playwright, 13 suites)", values: [123] },
-    { label: "Server and API (node:test)", values: [123] },
+    {
+      label: "Browser tests (Playwright, 13 suites, desktop and mobile)",
+      values: [258],
+    },
+    { label: "Client feature logic (node:test)", values: [363] },
+    { label: "Server and API (node:test)", values: [195] },
     { label: "Shared math, ABI and X-Ray (Vitest)", values: [117] },
     { label: "Aiken validator tests", values: [manifest.sources.aikenTests] },
     { label: "Malicious transactions on Preprod", values: [attacks] },
@@ -2356,6 +2408,8 @@ const jobs = [
   ["chart-security.png", securityChart, 1.5, 0],
   ["chart-budgets.png", budgetChart, 1.5, 0],
   ["chart-tests.png", testsChart, 1.5, 0],
+  ["chart-features.png", featureAreasChart, 1.5, 0],
+  ["pie-languages.png", languagesPie, 1.5, 0],
   ["chart-codebase.png", codebaseChart, 1.5, 0],
   ["pie-activity.png", activityPie, 1.5, 0],
   ["pie-attacks.png", attackPie, 1.5, 0],

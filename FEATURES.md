@@ -574,7 +574,6 @@ None of these features changes the on-chain validators. They read the same chain
 ## AI assistant and help
 
 <a id="loan-coach"></a>
-![Loan coach](docs/images/features/loan-coach.png)
 
 ### 4. Loan coach in the Shield Assistant
 

@@ -1,7 +1,8 @@
 // `node scripts/readme-screens.mjs`: the README screenshots in
-// docs/images/screens/, from the built client (`npm run build:app`) over the
-// dashboard suite's mocked API. Extra arguments go to Playwright, e.g.
-// `--project desktop` or `-g visualizer`.
+// docs/images/screens/ and the FEATURES.md images in docs/images/features/,
+// from the built client (`npm run build:app`) over the dashboard suite's
+// mocked API or the demo account. Extra arguments go to Playwright, e.g.
+// `--project desktop` or `-g features`.
 //
 // The captures are then reduced to a 256-colour palette with Pillow (Python
 // from PYTHON, else `python` on the PATH) so each stays a few hundred KB;
@@ -35,7 +36,7 @@ if (captured !== 0) process.exit(captured);
 const OPTIMIZE = `
 import glob, os, sys
 from PIL import Image
-for path in sorted(glob.glob(os.path.join(sys.argv[1], "*.png"))):
+for path in sorted(p for d in sys.argv[1:] for p in glob.glob(os.path.join(d, "*.png"))):
     im = Image.open(path)
     if im.mode == "P":
         continue
@@ -47,9 +48,13 @@ for path in sorted(glob.glob(os.path.join(sys.argv[1], "*.png"))):
     print(f"{os.path.basename(path)}: {os.path.getsize(path) // 1024} KB")
 `;
 const python = process.env.PYTHON ?? "python";
-const optimized = spawnSync(python, ["-I", "-c", OPTIMIZE, screens], {
-  stdio: "inherit",
-});
+const optimized = spawnSync(
+  python,
+  ["-I", "-c", OPTIMIZE, screens, `${root}docs/images/features`],
+  {
+    stdio: "inherit",
+  },
+);
 if (optimized.status !== 0)
   console.warn(
     `Not optimized (${python} with Pillow is needed): the PNGs are full-colour.`,

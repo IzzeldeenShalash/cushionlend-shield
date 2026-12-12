@@ -8,7 +8,7 @@ const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 // API and test wallet, on a laptop-sized window and on a phone.
 export default defineConfig({
   testDir: ".",
-  testMatch: /screens\.spec\.ts$/,
+  testMatch: /(screens|features|explore)\.spec\.ts$/,
   outputDir: "../../../node_modules/.cache/readme-screens",
   fullyParallel: false,
   workers: 1,

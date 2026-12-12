@@ -657,3 +657,14 @@
     grid-column: span 3;
   }
 }
+
+/*
+ * Right-to-left languages: each line of text takes its direction from its
+ * own first letter. Arabic, Persian, Hebrew and Urdu lines read right to
+ * left; English left untranslated, amounts with their units ("1,500 ADA",
+ * "7 days"), addresses and hashes keep their left-to-right order and
+ * punctuation. The page layout stays mirrored.
+ */
+[dir="rtl"] :is(p, span, td, th, li, dt, dd, h1, h2, h3, h4, label, a, button, strong, em, small, figcaption, legend, summary, option) {
+  unicode-bidi: plaintext;
+}
