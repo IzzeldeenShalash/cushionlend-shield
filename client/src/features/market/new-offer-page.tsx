@@ -24,6 +24,7 @@ import {
 import { Link, useSearchParams } from "react-router";
 import heroArt from "../../assets/dashboard/lend-hero.webp";
 import { RetryPanel } from "../../components/status";
+import { Term } from "../../components/term";
 import { Skeleton } from "../../components/ui/primitives";
 import { useChainScope } from "../../lib/chain";
 import { cn } from "../../lib/cn";
@@ -947,8 +948,10 @@ export default function NewOfferPage() {
               />
             </h1>
             <p className="mt-[4px] text-[16px] text-[color:var(--tc-3a2a31)]">
-              Lock {NATIVE_LANE.ticker} principal in an offer, earn its fixed
-              interest, and choose how much protection a borrower brings.
+              Lock {NATIVE_LANE.ticker} principal
+              <Term id="principal" /> in an offer, earn its fixed interest
+              <Term id="interest" />, and choose how much protection
+              <Term id="protector" /> a borrower brings.
             </p>
           </header>
           <div className="stat-grid mt-[18px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[315fr_213fr_223fr_204fr]">
@@ -1242,7 +1245,8 @@ export default function NewOfferPage() {
                 </button>
                 {!ready ? (
                   <p className="mt-[8px] text-[12.5px] text-[color:var(--tc-3a2a31)]">
-                    Connect a verified Preprod wallet to continue.
+                    Connect a verified Preprod
+                    <Term id="preprod" /> wallet to continue.
                   </p>
                 ) : null}
               </div>

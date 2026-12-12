@@ -1,5 +1,6 @@
 import { FileSearch, Hammer, PenLine, Radio } from "lucide-react";
 import { GlassPanel, PanelHead } from "../../components/screen";
+import { Term } from "../../components/term";
 import { cn } from "../../lib/cn";
 import type { FlowState } from "./flow";
 
@@ -68,6 +69,7 @@ export function ReviewSteps({ step }: { step?: FlowState["step"] }) {
                 </p>
                 <p className="text-[14px] leading-[19px] text-[color:var(--tc-5a464e)]">
                   {s.body}
+                  {s.title === "Review" ? <Term id="xray" /> : null}
                 </p>
               </div>
             </li>

@@ -23,10 +23,12 @@ import {
   StatusPill,
 } from "../../components/screen";
 import { RetryPanel } from "../../components/status";
+import { Term } from "../../components/term";
 import { Skeleton } from "../../components/ui/primitives";
 import { cn } from "../../lib/cn";
 import { ada } from "../../lib/format";
 import { MaturityStatus } from "../default/maturity";
+import type { GlossaryId } from "../glossary/glossary";
 import { FreshnessNote } from "../market/market-page";
 import { duration, ownerOf, units, when } from "../market/model";
 import { useWallet } from "../wallet/wallet-context";
@@ -42,6 +44,13 @@ import {
   useLoan,
 } from "./model";
 import { RepaymentPlanner } from "./repayment-planner";
+
+/** The protocol term each action explains beside its button. */
+const ACTION_TERM: Partial<Record<Action["id"], GlossaryId>> = {
+  partial: "partial-repayment",
+  refinance: "refinance",
+  claim: "default",
+};
 
 export type Action = {
   id: "repay" | "partial" | "claim" | "refinance";
@@ -180,23 +189,37 @@ export default function LoanPage() {
             icon={Coins}
             label="Remaining Debt"
             value={units(loan.remainingDebt)}
-            sub={`of ${units(loan.originalPrincipal)} principal`}
+            sub={
+              <>
+                of {units(loan.originalPrincipal)} principal
+                <Term id="principal" />
+              </>
+            }
           />
           <Figure
             icon={LockKeyhole}
             label="Collateral Locked"
+            tip={<Term id="collateral" />}
             value={adaShort(loan.remainingCollateralLovelace)}
             sub="Under the validator"
           />
           <Figure
             icon={ShieldCheck}
             label="Reserve Remaining"
+            tip={<Term id="reserve" />}
             value={units(reserve.toString())}
-            sub={`${loan.protectors.length} ${loan.protectors.length === 1 ? "protector" : "protectors"}`}
+            sub={
+              <>
+                {loan.protectors.length}{" "}
+                {loan.protectors.length === 1 ? "protector" : "protectors"}
+                <Term id="protector" />
+              </>
+            }
           />
           <Figure
             icon={CalendarClock}
             label="Matures"
+            tip={<Term id="maturity" />}
             value={when(loan.maturityMs).slice(0, 10)}
             sub={`Term ${term}`}
           />
@@ -320,20 +343,25 @@ export default function LoanPage() {
                   data-allowed={a.allowed}
                   className="flex flex-col gap-[4px]"
                 >
-                  {a.allowed ? (
-                    <Link to={a.to} className={cn(accentAction, "w-full")}>
-                      {a.label}
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled
-                      aria-describedby={`why-${a.id}`}
-                      className={cn(accentAction, "w-full")}
-                    >
-                      {a.label}
-                    </button>
-                  )}
+                  <span className="flex items-center gap-[6px]">
+                    {a.allowed ? (
+                      <Link to={a.to} className={cn(accentAction, "w-full")}>
+                        {a.label}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        aria-describedby={`why-${a.id}`}
+                        className={cn(accentAction, "w-full")}
+                      >
+                        {a.label}
+                      </button>
+                    )}
+                    {ACTION_TERM[a.id] ? (
+                      <Term id={ACTION_TERM[a.id] as GlossaryId} />
+                    ) : null}
+                  </span>
                   {a.reason ? (
                     <span
                       id={`why-${a.id}`}
