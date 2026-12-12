@@ -10,7 +10,8 @@ import { createServer, request as forward } from "node:http";
 import { isIP } from "node:net";
 
 const secret = Buffer.from(process.env.ORIGIN_SECRET ?? "");
-if (secret.length < 32) throw new Error("ORIGIN_SECRET must be at least 32 characters.");
+if (secret.length < 32)
+  throw new Error("ORIGIN_SECRET must be at least 32 characters.");
 const listen = Number(process.argv[2] ?? 8787);
 const api = Number(process.argv[3] ?? 4000);
 
@@ -27,11 +28,21 @@ createServer((req, res) => {
   const client = String(req.headers["x-shield-client"] ?? "");
   const headers = { ...req.headers };
   for (const name of Object.keys(headers))
-    if (name.startsWith("x-shield-") || name.startsWith("cf-") || name === "x-forwarded-for")
+    if (
+      name.startsWith("x-shield-") ||
+      name.startsWith("cf-") ||
+      name === "x-forwarded-for"
+    )
       delete headers[name];
   if (isIP(client)) headers["x-forwarded-for"] = client;
   const out = forward(
-    { host: "127.0.0.1", port: api, method: req.method, path: req.url, headers },
+    {
+      host: "127.0.0.1",
+      port: api,
+      method: req.method,
+      path: req.url,
+      headers,
+    },
     (answer) => {
       res.writeHead(answer.statusCode ?? 502, answer.headers);
       answer.pipe(res);
@@ -42,4 +53,6 @@ createServer((req, res) => {
     res.end("the API is not running");
   });
   req.pipe(out);
-}).listen(listen, "127.0.0.1", () => console.log(`origin proxy on 127.0.0.1:${listen} -> API :${api}`));
+}).listen(listen, "127.0.0.1", () =>
+  console.log(`origin proxy on 127.0.0.1:${listen} -> API :${api}`),
+);

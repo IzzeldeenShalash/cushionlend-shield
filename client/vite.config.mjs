@@ -21,7 +21,9 @@ const proxy = {
 function sitePreview() {
   const raw = (process.env.SHIELD_SITE_URL ?? "").trim().replace(/\/+$/, "");
   if (raw && !/^https:\/\/[\w.-]+(:\d+)?$/.test(raw))
-    throw new Error("SHIELD_SITE_URL must be an https origin, such as https://example.pages.dev");
+    throw new Error(
+      "SHIELD_SITE_URL must be an https origin, such as https://example.pages.dev",
+    );
   return {
     name: "shield-site-preview",
     transformIndexHtml: {

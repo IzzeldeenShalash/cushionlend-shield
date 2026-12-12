@@ -22,13 +22,39 @@ const shots = fileURLToPath(
   new URL("../../evidence/stages/23/screenshots", import.meta.url),
 );
 
+// Colours are read once the app's finite motion has finished: text halfway
+// through a fade would read as low contrast. Endless decoration is ignored.
+async function settled(page: Page) {
+  await page
+    .waitForFunction(
+      () =>
+        document
+          .getAnimations()
+          .every(
+            (a) =>
+              a.playState !== "running" ||
+              a.effect?.getComputedTiming().iterations ===
+                Number.POSITIVE_INFINITY,
+          ) &&
+        Array.from(document.querySelectorAll(".route-enter")).every(
+          (e) => Number(getComputedStyle(e).opacity) === 1,
+        ),
+      undefined,
+      { timeout: 5_000 },
+    )
+    .catch(() => {});
+}
+
 async function expectAccessible(page: Page) {
+  await settled(page);
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
-  expect(result.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual(
-    [],
-  );
+  expect(
+    result.violations.map(
+      (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+    ),
+  ).toEqual([]);
 }
 
 test("landing page renders the thesis, roles, risks and testnet badge", async ({
