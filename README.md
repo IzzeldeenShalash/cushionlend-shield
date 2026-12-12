@@ -11,12 +11,38 @@
 [![Cardano](https://img.shields.io/badge/Cardano-Preprod_%7C_Plutus_V3-9e0f2c?style=for-the-badge&labelColor=2a0710&logo=cardano&logoColor=white)](./deployments/preprod.json)
 [![On-Chain](https://img.shields.io/badge/On--Chain-Aiken_v1.1.24-7c0a22?style=for-the-badge&labelColor=2a0710)](https://aiken-lang.org/)
 [![Off-Chain](https://img.shields.io/badge/Off--Chain-MeshJS_%2B_TypeScript-b3123a?style=for-the-badge&labelColor=2a0710&logo=typescript&logoColor=white)](https://meshjs.dev/)
-[![Threat Checks](https://img.shields.io/badge/Threat_Checks-50%2F50_pass-5c0a1c?style=for-the-badge&labelColor=2a0710)](./client/public/security-manifest.json)
-[![Local AI](https://img.shields.io/badge/Local_AI-Ollama_%7C_loopback_only-c2264d?style=for-the-badge&labelColor=2a0710&logo=ollama&logoColor=white)](#ai-layer)
-[![Cardano DevX](https://img.shields.io/badge/Cardano_DevX-Hackathon_2026-3d0613?style=for-the-badge&labelColor=2a0710)](https://alwaystrue.io/hackathon)
 [![License](https://img.shields.io/badge/License-Apache_2.0-d13f63?style=for-the-badge&labelColor=2a0710)](./LICENSE)
 
-[![CI](https://github.com/IzzeldeenShalash/cushionlend-shield/actions/workflows/ci.yml/badge.svg)](https://github.com/IzzeldeenShalash/cushionlend-shield/actions/workflows/ci.yml)
+[![Threat Checks](https://img.shields.io/badge/Threat_Checks-50%2F50_pass-5c0a1c?style=for-the-badge&labelColor=2a0710)](./client/public/security-manifest.json)
+[![Critical on Ledger](https://img.shields.io/badge/Critical_on_Ledger-35%2F35_rejected-7c0a22?style=for-the-badge&labelColor=2a0710)](#security)
+[![Preprod Attacks](https://img.shields.io/badge/Preprod_Attacks-47%2F47_refused-9e0f2c?style=for-the-badge&labelColor=2a0710)](#security)
+[![Lifecycle Txs](https://img.shields.io/badge/Lifecycle_Txs-60_confirmed-b3123a?style=for-the-badge&labelColor=2a0710)](#live-on-preprod)
+[![Oracles](https://img.shields.io/badge/Oracles-0-c2264d?style=for-the-badge&labelColor=2a0710)](#the-math)
+
+[![Scripts](https://img.shields.io/badge/Scripts-16%2F16_verified-3d0613?style=for-the-badge&labelColor=2a0710)](./on-chain/validators)
+[![API](https://img.shields.io/badge/API-41_operations-5c0a1c?style=for-the-badge&labelColor=2a0710)](#api-surface)
+[![Local AI](https://img.shields.io/badge/Local_AI-Ollama_%7C_loopback_only-c2264d?style=for-the-badge&labelColor=2a0710&logo=ollama&logoColor=white)](#ai-layer)
+[![AI Agent](https://img.shields.io/badge/AI_Agent-13_checked_actions-9e0f2c?style=for-the-badge&labelColor=2a0710)](#the-ai-agent-shield-assistant)
+[![Cardano DevX](https://img.shields.io/badge/Cardano_DevX-Hackathon_2026-3d0613?style=for-the-badge&labelColor=2a0710)](https://alwaystrue.io/hackathon)
+
+[![React](https://img.shields.io/badge/React-19-7c0a22?style=for-the-badge&labelColor=2a0710&logo=react&logoColor=white)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-9e0f2c?style=for-the-badge&labelColor=2a0710&logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind](https://img.shields.io/badge/Tailwind-4-b3123a?style=for-the-badge&labelColor=2a0710&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Three.js](https://img.shields.io/badge/Three.js-3D_explorer-c2264d?style=for-the-badge&labelColor=2a0710&logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![Express](https://img.shields.io/badge/Express-5-5c0a1c?style=for-the-badge&labelColor=2a0710&logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-replica_set-7c0a22?style=for-the-badge&labelColor=2a0710&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-22-9e0f2c?style=for-the-badge&labelColor=2a0710&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+
+[![Yaci DevKit](https://img.shields.io/badge/Yaci_DevKit-devnet-3d0613?style=for-the-badge&labelColor=2a0710)](https://devkit.yaci.xyz/)
+[![Playwright](https://img.shields.io/badge/Playwright-5_browsers-b3123a?style=for-the-badge&labelColor=2a0710&logo=playwright&logoColor=white)](#testing)
+[![Biome](https://img.shields.io/badge/Biome-lint_%2B_format-c2264d?style=for-the-badge&labelColor=2a0710&logo=biome&logoColor=white)](https://biomejs.dev/)
+[![PWA](https://img.shields.io/badge/PWA-installable-d13f63?style=for-the-badge&labelColor=2a0710&logo=pwa&logoColor=white)](#product-tour)
+[![Standards](https://img.shields.io/badge/Standards-CIP--30_%7C_CIP--57_%7C_CIP--113-5c0a1c?style=for-the-badge&labelColor=2a0710)](#architecture)
+
+[![CI](https://img.shields.io/github/actions/workflow/status/IzzeldeenShalash/cushionlend-shield/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=2a0710&logo=githubactions&logoColor=white)](https://github.com/IzzeldeenShalash/cushionlend-shield/actions/workflows/ci.yml)
+[![Last commit](https://img.shields.io/github/last-commit/IzzeldeenShalash/cushionlend-shield?style=for-the-badge&labelColor=2a0710&color=9e0f2c&label=Last_commit)](https://github.com/IzzeldeenShalash/cushionlend-shield/commits/main)
+[![Code size](https://img.shields.io/github/languages/code-size/IzzeldeenShalash/cushionlend-shield?style=for-the-badge&labelColor=2a0710&color=7c0a22&label=Code_size)](https://github.com/IzzeldeenShalash/cushionlend-shield)
+[![Top language](https://img.shields.io/github/languages/top/IzzeldeenShalash/cushionlend-shield?style=for-the-badge&labelColor=2a0710&color=b3123a)](https://github.com/IzzeldeenShalash/cushionlend-shield)
 
 *Built by **Team SOLUS** for the **Cardano DevX Hackathon ("Build DeFi on Cardano")**, on [`cardano-init`](https://github.com/input-output-hk/cardano-init) and [`input-output-hk/contracts-library`](https://github.com/input-output-hk/contracts-library).*
 
