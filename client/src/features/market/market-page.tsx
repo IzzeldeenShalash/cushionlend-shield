@@ -63,6 +63,7 @@ import {
 } from "./model";
 import { OfferWatchPanel } from "./offer-watch-panel";
 import { ClosedOffers, RepeatOfferLink, useClosedOffers } from "./own-offers";
+import { RateCurve } from "./rate-curve-chart";
 
 /** Index freshness, always disclosed next to indexed figures. */
 export function FreshnessNote({ freshness }: { freshness?: Freshness }) {
@@ -884,6 +885,13 @@ export default function MarketPage() {
         ) : null}
         <Onboarding need="lend" />
       </div>
+
+      {/* Open offers by term and rate, the wallet's own left out like the list's facts. */}
+      {offers.isSuccess ? (
+        <div className="mt-[20px]">
+          <RateCurve offers={others} more={offers.hasNextPage} viewer={own} />
+        </div>
+      ) : null}
 
       <div className="mt-[20px] grid items-start gap-[22px] 2xl:grid-cols-[672fr_684fr]">
         <Panel

@@ -25,6 +25,8 @@
     "src/features/report/summary.ts",
     "src/features/demo/tour-steps.ts",
     "src/features/market/offer-watch.ts",
-    "src/features/market/repeat-offer.ts"
+    "src/features/market/repeat-offer.ts",
+    "src/features/market/rate-curve.ts",
+    "src/features/analytics/presenter.ts"
   ]
 }
