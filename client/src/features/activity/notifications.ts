@@ -25,7 +25,8 @@ export type ActivityLoan = {
 
 export type Notification = {
   id: string;
-  kind: "confirmed" | "maturity";
+  /** "offer": a new open offer matched one of the wallet's offer watches. */
+  kind: "confirmed" | "maturity" | "offer";
   loanId: string;
   role: Role;
   title: string;
@@ -35,6 +36,8 @@ export type Notification = {
   /** Ledger time in ms, for ordering; null when unknown. */
   atMs: number | null;
   rolledBack: boolean;
+  /** Where the notification leads, when not the agreement page. */
+  href?: string;
 };
 
 const SLOT_ZERO_MS = 1_655_683_200_000;

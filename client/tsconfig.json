@@ -8,6 +8,8 @@
   "include": [
     "src/config.ts",
     "src/query-keys.ts",
-    "src/features/activity/notifications.ts"
+    "src/features/activity/notifications.ts",
+    "src/features/market/offer-watch.ts",
+    "src/features/market/repeat-offer.ts"
   ]
 }
