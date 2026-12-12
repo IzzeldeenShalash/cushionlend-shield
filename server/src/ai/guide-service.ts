@@ -27,7 +27,13 @@ import {
   installedModel,
   OllamaError,
 } from "./ollama.js";
-import { FILTER_KEYS, impliedNumbers, type QueryFilter } from "./query.js";
+import {
+  FILTER_KEYS,
+  impliedNumbers,
+  type QueryFilter,
+  type QuerySubject,
+  SUBJECT_FIELDS,
+} from "./query.js";
 import type { FallbackReason } from "./service.js";
 
 export const GUIDE_LABEL = "App guide (rule-based)";
@@ -88,7 +94,7 @@ const ACTIONS_HELP = [
   "draft-offer | target: lend | prepares a lending offer; with all four numbers the app builds it for the user to approve and sign. amount (tUSDM principal), interest (tUSDM), collateral (ADA), days: numbers from the question, else empty. address: a borrower's addr_test1 address written in the question for a private offer, else empty",
   "repay | target: full, partial or claim | prepares a repayment of the user's loan (partial: amount = tUSDM from the question) or, for a lender, the claim on a loan past maturity; the app finds the loan and the user approves and signs",
   "wallet | target: connect | opens the wallet panel",
-  'query | target: my-loans, offers or protection-offers | filters live rows by conditions in the question; the app fetches them and shows the real figures. filter: maturityDays (my-loans only: matures within that many days), minRate and maxRate (percent: the premium as a share of the reserve for protection-offers, otherwise interest as a share of principal), minDays and maxDays (term in days), minAmount and maxAmount (whole tUSDM principal), asset (tusdm or cip113, only when named). Copy numbers from the question; "this week" is 7 days and "this month" 30. Leave unused filter fields "". For the user\'s loans or the offers with a condition (a date, rate, term or amount), use query rather than show or rank.',
+  'query | target: my-loans, offers or protection-offers | filters live rows by conditions in the question; the app fetches them and shows the real figures. filter: maturityDays (my-loans only: matures within that many days; leave it "" for offers and protection-offers, where a term such as "30 days or less" is maxDays), minRate and maxRate (percent: the premium as a share of the reserve for protection-offers, otherwise interest as a share of principal), minDays and maxDays (term in days), minAmount and maxAmount (whole tUSDM principal), asset (tusdm or cip113, only when named). Copy numbers from the question; "this week" is 7 days and "this month" 30. Leave unused filter fields "". For the user\'s loans or the offers with a condition (a date, rate, term or amount), use query rather than show or rank.',
   'When the user says "lend me", "loan me" or "I need" an amount, they want to BORROW: use rank (cheapest) with that amount, not draft-offer.',
   "Fields an action does not use must be empty strings.",
 ];
@@ -455,9 +461,17 @@ export class GuideService {
         // Only a query carries a filter; blank fields are dropped. Small
         // models wrap a number ("{8}", "8%"): a field holding exactly one
         // number is read as that number, which must still pass validation.
+        // Like the value fields above, a field the subject does not use
+        // (maturity on open offers) is one small models fill by habit: it is
+        // dropped, and every field that remains is still checked.
         const filter: QueryFilter = {};
+        const subject = target.toLowerCase();
+        const fields: readonly string[] = Object.hasOwn(SUBJECT_FIELDS, subject)
+          ? SUBJECT_FIELDS[subject as QuerySubject]
+          : FILTER_KEYS;
         if (a.type === "query")
           for (const k of FILTER_KEYS) {
+            if (!fields.includes(k)) continue;
             const v = (a.filter?.[k] ?? "").replace(/,/g, "").trim();
             if (!v) continue;
             const nums = v.match(/\d+(?:\.\d+)?/g) ?? [];

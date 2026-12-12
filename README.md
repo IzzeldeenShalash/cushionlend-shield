@@ -422,10 +422,12 @@ The stand-in suites check every guard without a model. `tests/ai/run-real.ps1` t
 
 | Feature | Model answered | Fell back to rules | Mean time | Why it fell back |
 | :--- | :---: | :---: | :---: | :--- |
-| Loan summary in plain words | 5 / 5 | 0 | 1.4 s | |
-| Answers from the docs | 5 / 5 | 0 | 2.4 s | |
-| Credit record summary | 5 / 5 | 0 | 1.9 s | |
-| Plain-language queries | 3 / 5 | 2 | 3.3 s | The model filled fields the schema forbids; the check rejected them and the grammar's own reading was used |
+| Loan summary in plain words | 5 / 5 | 0 | 1.5 s | |
+| Answers from the docs | 5 / 5 | 0 | 2.5 s | |
+| Credit record summary | 5 / 5 | 0 | 2.1 s | |
+| Plain-language queries | 5 / 5 | 0 | 3.2 s | |
+
+**20 of 20 answered by the model.** Queries used to answer 3 of 5: for "open offers for 30 days or less" the model also copied 30 into the loan-maturity field, which open offers do not have, and the check threw the whole answer away. That field is now dropped the same way unused value fields already were. Every field that remains is still checked against the question, and the filter read from your own words still wins.
 
 Every model answer carried the model's label and digest, passed the response schema, and contained no number the facts did not support, no link and no advice. On a smaller 4B model the number check caught a real invention: a total of "7,500" that appeared nowhere in the facts. It was refused and the rule-based text was shown instead.
 

@@ -328,6 +328,76 @@ test("query: the model's filter is validated; the words' own reading wins", asyn
   assert.equal(missed.result.source, "rules");
   assert.equal(missed.result.actions[0].type, "query");
 
+  // The real model's habit: a term copied into maturityDays as well as
+  // maxDays for open offers. The field offers do not use is dropped; the
+  // answer stands and the words' own filter is the one returned.
+  const habit = await ask(
+    reply({
+      supported: true,
+      answer: "I'll find open offers with a term of 30 days or less.",
+      citedFacts: [],
+      route: "lend",
+      actions: [
+        {
+          type: "query",
+          target: "offers",
+          ...blank,
+          amount: "30",
+          days: "30",
+          filter: { maturityDays: "30", maxDays: "30", minRate: "" },
+        },
+      ],
+    }),
+    "Open offers for 30 days or less",
+  );
+  assert.equal(habit.result.source, "model");
+  assert.deepEqual(habit.result.actions, [
+    { type: "query", target: "offers", filter: { maxDays: "30" } },
+  ]);
+
+  // Dropping it never lets an invented number through: what remains is
+  // still checked against the question.
+  const stray = await ask(
+    reply({
+      supported: true,
+      answer: "Here they are.",
+      citedFacts: [],
+      route: "",
+      actions: [
+        {
+          type: "query",
+          target: "offers",
+          ...blank,
+          filter: { maturityDays: "30", maxDays: "45" },
+        },
+      ],
+    }),
+    "Open offers for 30 days or less",
+  );
+  assert.equal(stray.result.source, "rules");
+  assert.equal(stray.result.fallbackReason, "invalid-output");
+
+  // With only the unused field there is no condition left: the rules answer.
+  const only = await ask(
+    reply({
+      supported: true,
+      answer: "Here they are.",
+      citedFacts: [],
+      route: "",
+      actions: [
+        {
+          type: "query",
+          target: "offers",
+          ...blank,
+          filter: { maturityDays: "30" },
+        },
+      ],
+    }),
+    "Open offers for 30 days or less",
+  );
+  assert.equal(only.result.source, "rules");
+  assert.equal(only.result.fallbackReason, "invalid-output");
+
   // A "this month" answer may say 30 days: a fixed reading of the words.
   const month = await ask(
     reply({
