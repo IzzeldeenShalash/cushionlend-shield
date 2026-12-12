@@ -1,3 +1,5 @@
+import type { Notification } from "./notifications";
+
 export {
   type ActivityLoan,
   buildNotifications,
@@ -9,6 +11,8 @@ export {
 export const STATE_KEY = "shield.activity.state.v1";
 export const WATCH_KEY = "shield.activity.watch.v1";
 export const REMINDERS_KEY = "shield.pref.reminders";
+export const ALERTS_KEY = "shield.activity.alerts.v1";
+const MAX_ALERTS = 20;
 const MAX_MARKS = 500;
 const MAX_WATCH = 20;
 const HEX64 = /^[a-f0-9]{64}$/;
@@ -73,3 +77,26 @@ export const loadReminders = () =>
     (v): v is boolean => typeof v === "boolean",
   );
 export const saveReminders = (on: boolean) => save(REMINDERS_KEY, on);
+
+/* Price alerts the user raised in the app (kind "alert"), newest last. */
+const isAlert = (v: unknown): v is Notification => {
+  const n = v as Notification;
+  return (
+    typeof v === "object" &&
+    v !== null &&
+    n.kind === "alert" &&
+    typeof n.id === "string" &&
+    n.id.length <= 300 &&
+    HEX64.test(n.loanId) &&
+    (n.role === "borrower" || n.role === "lender") &&
+    typeof n.title === "string" &&
+    typeof n.body === "string" &&
+    typeof n.atMs === "number"
+  );
+};
+export const loadAlerts = (): Notification[] =>
+  load<unknown[]>(ALERTS_KEY, [], (v): v is unknown[] => Array.isArray(v))
+    .filter(isAlert)
+    .map((n) => ({ ...n, txHash: null, blockHeight: null, rolledBack: false }));
+export const saveAlerts = (alerts: Notification[]) =>
+  save(ALERTS_KEY, alerts.slice(-MAX_ALERTS));

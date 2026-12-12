@@ -63,7 +63,7 @@ type GroupId = (typeof GROUPS)[number]["id"];
 
 function groupOf(n: Notification): GroupId {
   if (n.kind === "offer") return "offers";
-  if (n.kind === "maturity") return "reminders";
+  if (n.kind !== "confirmed") return "reminders";
   if (n.role === "watching") return "watched";
   if (categoryOf(n) === "repayment") return "repayments";
   if (n.role === "protector") return "protection";
@@ -99,7 +99,7 @@ const money = (a: Amount | undefined) =>
 /** One plain sentence about the step, from what the index states. */
 function sentence(n: Notification, amount: Amount | undefined): string {
   const ref = refOf(n);
-  if (n.kind === "maturity" || n.kind === "offer") return n.body;
+  if (n.kind !== "confirmed") return n.body;
   switch (categoryOf(n)) {
     case "opened":
       return n.role === "lender"

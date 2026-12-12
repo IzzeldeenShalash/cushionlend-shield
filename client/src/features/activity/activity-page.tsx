@@ -17,6 +17,7 @@ import {
   type LucideIcon,
   RefreshCw,
   ShieldPlus,
+  TriangleAlert,
   Wallet,
   X,
 } from "lucide-react";
@@ -415,7 +416,9 @@ function Details({
       ? Clock
       : n.kind === "maturity"
         ? AlarmClock
-        : CircleCheck;
+        : n.kind === "alert"
+          ? TriangleAlert
+          : CircleCheck;
   return (
     <Panel
       aria-labelledby="details-title"
@@ -452,7 +455,7 @@ function Details({
                 "grid size-[52px] shrink-0 place-items-center rounded-full",
                 n.rolledBack
                   ? "bg-[#fde8c8] text-[#7a4005]"
-                  : n.kind === "maturity"
+                  : n.kind !== "confirmed"
                     ? "bg-[color:var(--tc-f9dfe7)] text-[color:var(--tc-a3112e)]"
                     : "bg-[#dcf1e0] text-[#1b6e31]",
               )}
@@ -701,7 +704,7 @@ export default function ActivityPage() {
     (n) =>
       days === null ||
       n.atMs === null ||
-      n.kind === "maturity" ||
+      n.kind !== "confirmed" ||
       within(n, now - days * DAY, now),
   );
   const rows = shown.filter((n) => inTab(n, tab));

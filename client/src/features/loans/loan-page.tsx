@@ -30,6 +30,8 @@ import { MaturityStatus } from "../default/maturity";
 import { FreshnessNote } from "../market/market-page";
 import { duration, ownerOf, units, when } from "../market/model";
 import { useWallet } from "../wallet/wallet-context";
+import { ExtendLoan } from "./extend-card";
+import { CollateralHealth } from "./health-panel";
 import { MaturityReminder } from "./maturity-reminder";
 import {
   type LoanView,
@@ -337,6 +339,12 @@ export default function LoanPage() {
               ))}
             </ul>
           </GlassPanel>
+
+          {role === "borrower" ? (
+            <ExtendLoan loan={loan} nowMs={now.data ?? null} me={me} />
+          ) : null}
+
+          <CollateralHealth loan={loan} role={role} />
 
           {loan.protectors.length > 0 ? (
             <GlassPanel
