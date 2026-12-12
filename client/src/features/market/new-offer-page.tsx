@@ -60,6 +60,7 @@ import {
   useOffers,
   walletPlan,
 } from "./model";
+import { LadderRungNote, OfferLadder } from "./offer-ladder";
 import { PricingHistoryPanel } from "./pricing-history";
 
 /*
@@ -704,7 +705,9 @@ export default function NewOfferPage() {
     ...DEFAULTS,
     ...draftFields(params),
   }));
-  const drafted = draftFields(params) !== null;
+  // A ladder rung fills the same fields but has its own note.
+  const drafted =
+    draftFields(params) !== null && params.get("from") !== "ladder";
   const draftKey = params.toString();
   // A new draft from the assistant while this screen is open.
   useEffect(() => {
@@ -1071,6 +1074,7 @@ export default function NewOfferPage() {
                 your wallet.
               </p>
             ) : null}
+            <LadderRungNote params={params} />
             <form
               ref={formRef}
               onSubmit={submit}
@@ -1220,6 +1224,7 @@ export default function NewOfferPage() {
               </div>
             ) : null}
           </Panel>
+          <OfferLadder />
           <PricingHistoryPanel
             unit={NATIVE_LANE.principalUnit}
             termMs={termMs}
