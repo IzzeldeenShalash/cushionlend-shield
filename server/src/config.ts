@@ -1,5 +1,11 @@
 import { readAppNetwork } from "@cushionlend/shared";
 import { type AiConfig, readAiConfig } from "./ai/config.js";
+import {
+  type PushConfig,
+  readPushConfig,
+  readTelegramConfig,
+  type TelegramConfig,
+} from "./push/config.js";
 
 type Provider =
   | { network: "preprod"; provider: "koios"; koiosToken?: string }
@@ -16,6 +22,10 @@ export type ServerConfig = Provider & {
   mongodb: { uri: string; db: string } | null;
   /** Local AI assistant settings; absent means disabled. */
   ai?: AiConfig;
+  /** Phone push (VAPID keys); absent or null means disabled. */
+  push?: PushConfig | null;
+  /** Telegram digest bot; absent or null means disabled. */
+  telegram?: TelegramConfig | null;
 };
 
 /** Loopback MongoDB only; credentials or remote hosts are refused. */
@@ -127,5 +137,7 @@ export function readServerConfig(
     deploymentManifest,
     mongodb: readMongo(env),
     ai: readAiConfig(env),
+    push: readPushConfig(env),
+    telegram: readTelegramConfig(env),
   };
 }

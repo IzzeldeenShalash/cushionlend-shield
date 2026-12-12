@@ -3,7 +3,11 @@ import { MongoClient } from "mongodb";
 import { createApp, loadPublicDeployment } from "./app.js";
 import { readServerConfig } from "./config.js";
 import { createLogger } from "./logger.js";
+import { ensureSchema } from "./models/schema.js";
+import { Notifier } from "./push/notifier.js";
+import { TelegramClient } from "./push/telegram.js";
 import { BuilderService } from "./services/builder.js";
+import { PUSH_COLLECTIONS, PushService } from "./services/push.js";
 import { ReadService } from "./services/read.js";
 
 const log = createLogger();
@@ -30,11 +34,30 @@ try {
     (config.provider === "gateway" || config.provider === "koios")
       ? new BuilderService(root, config.deploymentManifest)
       : null;
+  // Phone push and the weekly digest: only with the index and their keys.
+  const push = read
+    ? new PushService(read.db, read.scope, {
+        vapid: config.push ?? null,
+        telegram: config.telegram
+          ? new TelegramClient(config.telegram.token)
+          : null,
+        origin: config.clientOrigin,
+      })
+    : null;
+  if (push && (push.vapid || push.telegram)) {
+    await ensureSchema(push.db, PUSH_COLLECTIONS).catch(() =>
+      log.warn("push collections could not be prepared"),
+    );
+    new Notifier(push, {
+      log: (message, detail) => log.warn(detail ?? {}, message),
+    }).start();
+  }
   const app = createApp(config, {
     root,
     deployment,
     read,
     builder,
+    push,
     log: (error, requestId) =>
       log.error(
         { requestId, err: error instanceof Error ? error.name : "unknown" },
@@ -50,6 +73,8 @@ try {
         provider: config.provider,
         index: read ? "mongodb" : "none",
         builder: builder ? "preprod" : "none",
+        push: push?.vapid ? "on" : "off",
+        telegram: push?.telegram ? "on" : "off",
       },
       "server listening",
     ),

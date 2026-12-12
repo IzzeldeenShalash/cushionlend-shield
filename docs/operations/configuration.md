@@ -30,6 +30,19 @@ Secrets are server-side only. The client bundle gets the two `VITE_` values and 
 | `OLLAMA_MODEL_DIGEST` | with `OLLAMA_MODEL` | 64-hex sha256 | A model whose digest differs is refused, so a different model is never used silently. |
 | `AI_TIMEOUT_MS` | no (90000) | Integer 1–120000 | A timeout answers with the rule-based guide, labelled as such. |
 
+## Phone notifications and weekly digest
+
+All optional; with none set the features are off and the app says "Not configured on this server". Both need the index (`MONGODB_URI`).
+
+| Variable | Required | Accepted values | Notes |
+| --- | --- | --- | --- |
+| `PUSH_VAPID_PUBLIC_KEY` | with the other two | 65-byte uncompressed P-256 point, base64url | Served to the browser to subscribe. Make a pair with `npm run push-keys -w server`, which prints the two lines and writes nothing. |
+| `PUSH_VAPID_PRIVATE_KEY` | with the other two | 32-byte P-256 scalar, base64url | Must be the public key's pair, or startup stops. Never logged or served. |
+| `PUSH_SUBJECT` | with the other two | `mailto:` or `https:` URL | The contact the push services see in the VAPID token. |
+| `TELEGRAM_BOT_TOKEN` | no | Bot token from @BotFather | Turns on Telegram delivery of the weekly digest. The server polls the bot for link codes (no webhook) and never logs the token or a chat ID. |
+
+Setting only some of the three push variables, or a pair that does not match, stops startup. See [Phone notifications and weekly digest](../api/README.md#phone-notifications-and-weekly-digest) for how a wallet subscribes and links a chat.
+
 ## Client (public)
 
 | Variable | Required | Notes |

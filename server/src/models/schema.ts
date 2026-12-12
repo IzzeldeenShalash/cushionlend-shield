@@ -330,6 +330,91 @@ export const COLLECTIONS: readonly Spec[] = [
     ],
   },
   {
+    // Phone push: one browser push subscription per device, bound to the
+    // wallet whose CIP-8 proof registered it. The endpoint is a capability,
+    // so it is kept for sending and looked up by its digest.
+    name: "pushSubscriptions",
+    properties: {
+      paymentKeyHash: HEX(28),
+      address: STR(200),
+      endpointHash: HEX(32),
+      endpoint: STR(1000),
+      p256dh: { bsonType: "string", pattern: "^[A-Za-z0-9_-]{87}$" },
+      auth: { bsonType: "string", pattern: "^[A-Za-z0-9_-]{22}$" },
+      verifiedProofDigest: HEX(32),
+      lastSentAt: NULLABLE(DATE),
+      failures: INT,
+    },
+    required: [
+      "paymentKeyHash",
+      "address",
+      "endpointHash",
+      "endpoint",
+      "p256dh",
+      "auth",
+      "verifiedProofDigest",
+      "failures",
+    ],
+    indexes: [
+      unique("push_endpoint", { endpointHash: 1 }),
+      index("push_key_updated", { paymentKeyHash: 1, updatedAt: 1 }),
+    ],
+  },
+  {
+    // Weekly digest opt-ins, one per payment key, after a CIP-8 proof; the
+    // last ISO week sent makes sending idempotent per wallet and week.
+    name: "digestSubscriptions",
+    properties: {
+      paymentKeyHash: HEX(28),
+      address: STR(200),
+      verifiedProofDigest: HEX(32),
+      telegramChatId: NULLABLE({
+        bsonType: "string",
+        pattern: "^-?[0-9]{1,20}$",
+      }),
+      lastWeek: NULLABLE({
+        bsonType: "string",
+        pattern: "^[0-9]{4}-W[0-9]{2}$",
+      }),
+      lastSentAt: NULLABLE(DATE),
+    },
+    required: ["paymentKeyHash", "address", "verifiedProofDigest"],
+    indexes: [
+      unique("digest_key", { paymentKeyHash: 1 }),
+      index("digest_week", { lastWeek: 1 }),
+      index("digest_chat", { telegramChatId: 1 }),
+    ],
+  },
+  {
+    // One record per wallet and message sent, so an event is pushed once;
+    // only a digest of the two is kept, and records expire.
+    name: "pushDeliveries",
+    properties: {
+      deliveryKey: HEX(32),
+      sentAt: DATE,
+      expiresAt: DATE,
+    },
+    required: ["deliveryKey", "sentAt", "expiresAt"],
+    indexes: [
+      unique("delivery_key", { deliveryKey: 1 }),
+      {
+        name: "delivery_expiry_ttl",
+        key: { expiresAt: 1 },
+        expireAfterSeconds: 0,
+      },
+    ],
+  },
+  {
+    // Where the push sender is in the index's transitions.
+    name: "notifierState",
+    properties: {
+      name: STR(64),
+      height: INT,
+    },
+    required: ["name", "height"],
+    indexes: [unique("notifier_name", { name: 1 })],
+  },
+  {
     name: "indexerCheckpoints",
     properties: {
       source: STR(64),
@@ -429,14 +514,18 @@ function validator(spec: Spec): Document {
   };
 }
 
-/** Create or update every collection's validator and indexes. Idempotent. */
-export async function ensureSchema(db: Db) {
+/**
+ * Create or update every collection's validator and indexes, or only the
+ * named ones. Idempotent.
+ */
+export async function ensureSchema(db: Db, only?: readonly string[]) {
   const existing = new Set(
     (await db.listCollections({}, { nameOnly: true }).toArray()).map(
       (c) => c.name,
     ),
   );
   for (const spec of COLLECTIONS) {
+    if (only && !only.includes(spec.name)) continue;
     if (existing.has(spec.name))
       await db.command({
         collMod: spec.name,

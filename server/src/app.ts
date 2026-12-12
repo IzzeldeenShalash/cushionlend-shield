@@ -19,6 +19,7 @@ import { leaderboardRouter } from "./api/leaderboard.js";
 import { listingsRouter } from "./api/listings.js";
 import { openApiDocument } from "./api/openapi.js";
 import { pricingRouter } from "./api/pricing.js";
+import { pushRouter } from "./api/push.js";
 import {
   type PublicDeployment,
   publicDeployment,
@@ -39,6 +40,7 @@ import { PricingService } from "./services/analytics/pricing.js";
 import type { BuilderService } from "./services/builder.js";
 import { LeaderboardService } from "./services/leaderboard.js";
 import { ListingService } from "./services/listings.js";
+import { PushService } from "./services/push.js";
 import type { ReadService } from "./services/read.js";
 
 export type AppOptions = {
@@ -63,6 +65,11 @@ export type AppOptions = {
   listings?: ListingService | null;
   /** Opt-in public leaderboard; by default on the read index's database. */
   leaderboard?: LeaderboardService | null;
+  /**
+   * Phone push and the weekly digest; by default on the read index's
+   * database, with the configured VAPID keys (none: push is off).
+   */
+  push?: PushService | null;
   /** Local AI assistant; defaults to the configured (or disabled) model. */
   assistant?: AssistantService;
   guide?: GuideService;
@@ -141,6 +148,20 @@ export function createApp(config: ServerConfig, options: AppOptions) {
     limit: limits.evaluate,
     windowMs: 60_000,
   });
+  const push =
+    options.push !== undefined
+      ? options.push
+      : read
+        ? new PushService(read.db, read.scope, {
+            vapid: config.push ?? null,
+            origin: config.clientOrigin,
+          })
+        : null;
+  const pushWrites = rateLimit({
+    name: "push",
+    limit: limits.evaluate,
+    windowMs: 60_000,
+  });
 
   app.use("/api/v1", boundedQuery());
   // Long-lived streams first: they are limited by connection attempts and
@@ -167,6 +188,9 @@ export function createApp(config: ServerConfig, options: AppOptions) {
       ? next()
       : leaderboardWrites(request, response, next),
   );
+  app.use(/^\/api\/v1\/(?:push|digest)/, (request, response, next) =>
+    request.method === "GET" ? next() : pushWrites(request, response, next),
+  );
   app.use(
     "/api/v1",
     rateLimit({ name: "read", limit: limits.read, windowMs: 60_000 }),
@@ -186,6 +210,12 @@ export function createApp(config: ServerConfig, options: AppOptions) {
   app.use(buildRouter(config.network, options.builder ?? null));
   app.use(listingsRouter(config.network, listings));
   app.use(leaderboardRouter(config.network, leaderboard));
+  app.use(
+    pushRouter(config.network, push, {
+      push: Boolean(config.push),
+      telegram: Boolean(config.telegram),
+    }),
+  );
   app.use(simulateRouter(config.network));
   const assistant =
     options.assistant ??

@@ -3,8 +3,10 @@
  * the user is party to or watches, and maturity reminders by ledger time.
  * Everything is derived from the index; only read/dismiss marks, the watch
  * list, preferences and the user's own price alerts (kind "alert", raised
- * in the app at a price the user assumed) are stored locally. Nothing is sent by email or push,
- * and delivery is not guaranteed.
+ * in the app at a price the user assumed) are stored locally. Nothing is
+ * sent by email; phone push, where the user turns it on, is sent by the
+ * server from the same indexed events (server/src/push/messages.ts).
+ * Delivery is not guaranteed.
  */
 export type Role = "borrower" | "lender" | "protector" | "watching";
 

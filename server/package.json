@@ -15,7 +15,8 @@
     "test": "node --test \"test/*.test.mjs\" \"../tests/indexer/*.test.mjs\" \"../tests/api/*.test.mjs\" \"../tests/analytics/*.test.mjs\" \"../tests/risk/*.test.mjs\" \"../tests/ai/*.test.mjs\"",
     "check:env": "node --env-file-if-exists=../.env dist/check-env.js",
     "start": "node --env-file-if-exists=../.env dist/index.js",
-    "openapi": "node ../scripts/write-openapi.mjs"
+    "openapi": "node ../scripts/write-openapi.mjs",
+    "push-keys": "node ../scripts/push-keys.mjs"
   },
   "dependencies": {
     "@cushionlend/shared": "0.0.0",
