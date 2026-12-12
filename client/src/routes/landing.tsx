@@ -13,13 +13,16 @@ import {
   LockKeyhole,
   type LucideIcon,
   Repeat,
+  ScanSearch,
+  Search,
   ShieldCheck,
   Signature,
   TriangleAlert,
   Wallet,
   Zap,
 } from "lucide-react";
-import { Link } from "react-router";
+import { type FormEvent, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import heroArt from "../assets/dashboard/home-hero.webp";
 import { CONTRACTS } from "../features/contracts/contracts-view";
 import { enterDemo, isDemo } from "../features/demo/demo-mode";
@@ -453,6 +456,74 @@ function Hero() {
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------- check a transaction */
+
+/** Paste a hash and go to the public checker, which validates it. */
+function CheckCallout() {
+  const navigate = useNavigate();
+  const [text, setText] = useState("");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const value = text.trim();
+    navigate(value ? `/check?tx=${encodeURIComponent(value)}` : "/check");
+  };
+  return (
+    <section
+      aria-labelledby="check-callout-title"
+      data-testid="home-check"
+      className="dash-glass relative grid items-center gap-x-[30px] gap-y-[16px] rounded-[28px] px-[30px] py-[26px] max-sm:px-[18px] xl:grid-cols-[minmax(0,520fr)_minmax(0,1000fr)]"
+    >
+      <div className="flex items-start gap-[18px]">
+        <span className="flex size-[56px] shrink-0 items-center justify-center rounded-[16px] bg-[color:var(--tc-fde6ec)]">
+          <ScanSearch
+            aria-hidden
+            className="size-[28px] text-[color:var(--tc-c8102e)]"
+          />
+        </span>
+        <div className="min-w-0">
+          <h2
+            id="check-callout-title"
+            className="text-[26px] leading-[32px] font-bold tracking-[-0.02em] text-[color:var(--tc-2a0d14)]"
+          >
+            <Link to="/check" className="hover:underline">
+              Check any transaction
+            </Link>
+          </h2>
+          <p className="mt-[4px] text-[16px] leading-[23px] text-[color:var(--tc-2a0d14)]">
+            Paste a Preprod transaction hash and read what it does in plain
+            words. No wallet needed.
+          </p>
+        </div>
+      </div>
+      <form
+        aria-label="Check a transaction from the home page"
+        onSubmit={submit}
+        className="relative flex flex-col gap-[12px] sm:flex-row"
+      >
+        <label htmlFor="home-check-hash" className="sr-only">
+          Transaction hash
+        </label>
+        <input
+          id="home-check-hash"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          spellCheck={false}
+          autoComplete="off"
+          placeholder="Paste a transaction hash"
+          className="figures h-[54px] min-w-0 flex-1 rounded-[16px] border border-white bg-white/85 px-[16px] text-[16px] text-[color:var(--tc-1e0a10)] outline-none placeholder:text-[color:var(--tc-5a464e)] focus:outline-2 focus:outline-[color:var(--tc-a3112e)]"
+        />
+        <button
+          type="submit"
+          className="dash-accent relative flex h-[54px] items-center justify-center gap-[10px] rounded-[16px] px-[24px] text-[16.5px] font-semibold whitespace-nowrap"
+        >
+          <Search aria-hidden className="size-[20px]" />
+          Check
+        </button>
+      </form>
     </section>
   );
 }
@@ -914,6 +985,7 @@ export default function Landing() {
   return (
     <HomeFrame>
       <Hero />
+      <CheckCallout />
       <Features />
       <Documentation />
       <Security />

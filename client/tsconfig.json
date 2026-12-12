@@ -12,6 +12,8 @@
     "src/features/credit/grade.ts",
     "src/features/credit/share-card.ts",
     "src/features/positions/yield.ts",
-    "src/features/protection/basket.ts"
+    "src/features/protection/basket.ts",
+    "src/features/check/reading.ts",
+    "src/features/loans/reminders.ts"
   ]
 }
