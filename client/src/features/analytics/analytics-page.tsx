@@ -11,6 +11,7 @@ import {
   Lightbulb,
   LockKeyhole,
   type LucideIcon,
+  MonitorPlay,
   ShieldCheck,
   Store,
   TriangleAlert,
@@ -1027,6 +1028,14 @@ export default function AnalyticsPage() {
             <Download aria-hidden className="size-[17px]" />
             Export Report
           </button>
+          <Link
+            to="/app/present"
+            data-testid="open-presenter"
+            className="dash-accent inline-flex h-[40px] items-center gap-[8px] rounded-full px-[16px] text-[14.5px] font-semibold"
+          >
+            <MonitorPlay aria-hidden className="size-[17px]" />
+            Presenter screen
+          </Link>
         </div>
       </div>
       <div className="flex flex-col gap-2">

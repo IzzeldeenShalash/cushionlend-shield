@@ -158,6 +158,13 @@ export const SCREENS: readonly ScreenRoute[] = [
     nav: { group: "Insight", label: "Analytics", icon: BarChart3 },
   },
   {
+    // Full screen, outside the dashboard frame, for a projector.
+    path: "/app/present",
+    title: "Presenter screen",
+    summary: "The protocol's live totals in large type.",
+    stage: 32,
+  },
+  {
     path: "/app/activity",
     title: "Activity",
     summary: "Transaction confirmations and reminders.",

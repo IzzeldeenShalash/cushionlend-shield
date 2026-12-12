@@ -61,6 +61,7 @@ const Contracts = lazy(() => import("./features/contracts/contracts-page"));
 const Status = lazy(() => import("./features/status/status-page"));
 // The guided demo tour loads only in demo mode, with the demo data.
 const DemoTour = lazy(() => import("./features/demo/demo-tour"));
+const Presenter = lazy(() => import("./features/analytics/presenter-page"));
 
 /**
  * Screens with no design reference of their own, restyled in the designs'
@@ -103,12 +104,21 @@ const DESIGNED: Record<string, React.ComponentType> = {
   "/app/status": Status,
 };
 
+/** Listed screens shown full screen, outside the dashboard frame. */
+const FRAMELESS: Record<string, React.ComponentType> = {
+  // The presenter screen: live protocol totals for a projector.
+  "/app/present": Presenter,
+};
+
 function buildRouter() {
   const screens = { ...DESIGNED, ...RESTYLED };
   // Any listed screen without a component yet shows its pending page.
   const pending = SCREENS.filter(
     (screen) =>
-      screen.path !== "/" && screen.path !== "*" && !(screen.path in screens),
+      screen.path !== "/" &&
+      screen.path !== "*" &&
+      !(screen.path in screens) &&
+      !(screen.path in FRAMELESS),
   );
   return createBrowserRouter([
     {
@@ -119,7 +129,7 @@ function buildRouter() {
         </Suspense>
       ),
     },
-    ...Object.entries(PUBLIC).map(([path, Page]) => ({
+    ...Object.entries({ ...PUBLIC, ...FRAMELESS }).map(([path, Page]) => ({
       path,
       element: (
         <Suspense fallback={null}>
