@@ -26,7 +26,8 @@ browser ─▶ Cloudflare Pages (static client)
    - It publishes the site and prints `LIVE: https://<project>.pages.dev`.
 5. Keep the window open and the PC awake. Ctrl+C stops the server side; while it is off, the site loads but says the demo server is offline.
 
-There are two optional settings:
+There are three optional settings:
 
-- **A free Koios account token** (50,000 requests a day instead of 5,000). Store it DPAPI-encrypted for the current user as `cloudflare\koios.dpapi`.
+- **A free Koios account token** (50,000 requests a day instead of 5,000). Store it DPAPI-encrypted for the current user as `cloudflare\koios.dpapi`. Without one, the indexer checks the tip once a minute so the public allowance lasts the day.
+- **Chain reads from this PC, with no daily limit:** double-click `Start-Hosting-Relay.cmd` (or pass `-Relay`). It starts the Preprod relay in the D: WSL instance ([docs/operations/preprod.md](../../docs/operations/preprod.md)) and waits until it has caught up with the network. That takes minutes after a day off and longer after weeks. Then it starts the gateway on `127.0.0.1:4888` and points the API and the indexer at it. Closing the window stops the relay cleanly.
 - **Starting again without rebuilding:** pass `-SkipBuild`.
