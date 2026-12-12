@@ -25,7 +25,6 @@
     "src/features/loans/repayment-plan.ts",
     "src/features/loans/explain.ts",
     "src/features/palette/palette.ts",
-    "src/features/assistant/voice.ts",
     "src/features/market/ladder.ts",
     "src/features/assistant/coach.ts",
     "src/features/report/accounting.ts",

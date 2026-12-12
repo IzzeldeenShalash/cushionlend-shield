@@ -41,6 +41,7 @@ import { type Translate, useT } from "../../i18n/context";
 import type { MessageKey } from "../../i18n/en";
 import { LanguagePicker } from "../../i18n/picker";
 import { cn } from "../../lib/cn";
+import { scrollAreaToTop, useSmoothScroll } from "../../lib/motion";
 
 /**
  * The public pages' frame (design/home-reference.png): the header with its
@@ -396,10 +397,12 @@ export function HomeFrame({ children }: { children: ReactNode }) {
   const t = useT();
   // Each page mounts its own frame, so this runs once per page and per hash.
   const { hash } = useLocation();
+  const scroller = useRef<HTMLDivElement>(null);
+  useSmoothScroll(scroller);
   useEffect(() => {
     const target = hash ? document.getElementById(hash.slice(1)) : null;
     if (target) target.scrollIntoView({ block: "start" });
-    else document.getElementById("main")?.parentElement?.scrollTo(0, 0);
+    else scrollAreaToTop(scroller.current);
   }, [hash]);
   return (
     <div className="cl-dash cl-app">
@@ -419,7 +422,10 @@ export function HomeFrame({ children }: { children: ReactNode }) {
         style={zoom < 1 ? designZoom(zoom) : undefined}
       >
         <Header />
-        <div className="app-scroll -mx-[20px] min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-[20px] max-sm:-mx-3 max-sm:px-3">
+        <div
+          ref={scroller}
+          className="app-scroll -mx-[20px] min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-[20px] max-sm:-mx-3 max-sm:px-3"
+        >
           <main
             id="main"
             tabIndex={-1}

@@ -126,6 +126,16 @@
     inset 0 1px 0 rgb(255 255 255 / 0.22);
   font-family: "Inter Dash", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   color: var(--color-ink);
+  letter-spacing: 0;
+  font-weight: 450;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv11", "calt";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+/* The page itself. Pop-ups that take the dashboard's type and colours (the
+ * command palette, the phone menu) keep their own size, place and surface. */
+.cl-dash:not([role="dialog"]) {
   min-height: 100dvh;
   position: relative;
   isolation: isolate;
@@ -138,12 +148,6 @@
     radial-gradient(26rem 18rem at 40% 55%, color-mix(in oklab,var(--tc-f4d6e2) 70%,transparent), transparent 70%),
     radial-gradient(30rem 20rem at 95% 95%, color-mix(in oklab,var(--tc-f0cedc) 60%,transparent), transparent 70%),
     linear-gradient(180deg, var(--tc-f6f2f6) 0%, #f1eef4 60%, #efecf3 100%);
-  letter-spacing: 0;
-  font-weight: 450;
-  font-optical-sizing: auto;
-  font-feature-settings: "cv11", "calt";
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 .cl-dash :where(h1, h2, h3) {
   font-family: inherit;
@@ -153,13 +157,44 @@
   outline: 3px solid var(--tc-a3112e);
   outline-offset: 2px;
 }
+/* The palette's search box shows focus on its whole row (a soft ring), so
+ * the field itself draws no second outline over it. */
+.cl-dash .palette-input:focus-visible {
+  outline: none;
+}
+.palette-key {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  margin-inline-end: 3px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--tc-ecdfe6),
+    0 1px 0 var(--tc-ecdfe6);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--tc-3a2a31);
+}
 
 /*
  * Liquid glass (components/ui/liquid-glass.tsx): ::before is the backdrop,
- * blurred and bent by the #glass-distortion SVG filter over the element's
- * white tint; ::after carries the inset specular highlights. Content sits
+ * blurred over the element's white tint (no SVG distortion: it was redrawn
+ * on the processor for every panel on every frame of a scroll or hover); ::after carries the inset specular highlights. Content sits
  * above both, so text is never distorted. Elements must be positioned.
  */
+@layer base {
+  /* A glass element is positioned, so its backdrop layer covers the element
+   * itself and not (blurring it) its nearest positioned ancestor. Base
+   * layer: absolute, fixed and sticky classes still win. */
+  :where(.dash-glass, .dash-tile) {
+    position: relative;
+  }
+}
+
 @utility dash-glass {
   isolation: isolate;
   overflow: clip;
@@ -167,7 +202,7 @@
   box-shadow:
     0 6px 6px color-mix(in oklab,var(--tc-6e1432) 8%,transparent),
     0 0 20px color-mix(in oklab,var(--tc-6e1432) 7%,transparent);
-  transition-timing-function: cubic-bezier(0.175, 0.885, 0.32, 2.2);
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   &::before {
     content: "";
     position: absolute;
@@ -176,7 +211,6 @@
     border-radius: inherit;
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
-    filter: url(#glass-distortion);
     pointer-events: none;
   }
   &::after {
@@ -201,7 +235,7 @@
   box-shadow:
     0 3px 4px color-mix(in oklab,var(--tc-6e1432) 7%,transparent),
     0 0 12px color-mix(in oklab,var(--tc-6e1432) 5%,transparent);
-  transition-timing-function: cubic-bezier(0.175, 0.885, 0.32, 2.2);
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   &::before {
     content: "";
     position: absolute;
@@ -210,7 +244,6 @@
     border-radius: inherit;
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
-    filter: url(#glass-distortion);
     pointer-events: none;
   }
   &::after {
@@ -273,7 +306,6 @@
     border-radius: inherit;
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
-    filter: url(#glass-distortion);
     pointer-events: none;
   }
   &::after {
@@ -299,9 +331,10 @@
 }
 
 /* ------------------------------------------------------------ start-up splash */
-.splash {
-  /* .cl-dash (unlayered) would make it a relative, full-height block in
-     the page flow; the splash must float over the app instead. */
+.cl-dash.splash {
+  /* The page rule (.cl-dash, unlayered) would make it a relative,
+     full-height block in the page flow; the splash must float over the app
+     instead, so this rule is as specific and comes later. */
   position: fixed;
   inset: 0;
   min-height: 0;
@@ -381,41 +414,39 @@
 }
 
 /* ------------------------------------------------------------- live motion */
-/* Panels rise into place on every page: transform only, so text contrast is
- * never reduced mid-animation. Siblings cascade. */
+/* The screen glides in (RouteEnter) and its panels follow in a short
+ * cascade: transform only, so text contrast is never reduced mid-animation,
+ * on one long ease-out that settles without passing its mark. */
 .route-enter .dash-glass,
 .route-enter .glass {
-  animation: rise-in 0.55s cubic-bezier(0.2, 0.75, 0.2, 1) backwards;
+  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .route-enter :is(.dash-glass, .glass):nth-child(2) {
-  animation-delay: 0.05s;
+  animation-delay: 0.04s;
 }
 .route-enter :is(.dash-glass, .glass):nth-child(3) {
-  animation-delay: 0.1s;
+  animation-delay: 0.08s;
 }
 .route-enter :is(.dash-glass, .glass):nth-child(4) {
-  animation-delay: 0.15s;
+  animation-delay: 0.12s;
 }
 .route-enter :is(.dash-glass, .glass):nth-child(5) {
-  animation-delay: 0.2s;
+  animation-delay: 0.16s;
 }
 .route-enter :is(.dash-glass, .glass):nth-child(n + 6) {
-  animation-delay: 0.25s;
-}
-.route-enter h1 {
-  animation: rise-in 0.5s cubic-bezier(0.2, 0.75, 0.2, 1) backwards;
+  animation-delay: 0.2s;
 }
 @keyframes rise-in {
   from {
-    transform: translateY(16px) scale(0.985);
+    transform: translateY(14px);
   }
 }
 
 /* Cards that act lift under the pointer; buttons press. */
 .cl-dash :is(a.dash-glass, button.dash-glass, a.dash-tile, label.dash-tile) {
   transition:
-    transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 0.22s ease;
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cl-dash :is(a.dash-glass, button.dash-glass, a.dash-tile, label.dash-tile):hover {
   transform: translateY(-2px);
@@ -423,9 +454,10 @@
 }
 .cl-dash .dash-accent {
   transition:
-    transform 0.18s ease,
-    filter 0.18s ease,
-    box-shadow 0.18s ease;
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.3s ease,
+    box-shadow 0.3s ease,
+    background-position 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cl-dash :is(a, button).dash-accent:not(:disabled):hover {
   transform: translateY(-1px);
@@ -435,26 +467,8 @@
   transform: translateY(0) scale(0.98);
 }
 
-/* The silk drifts slowly: the page is live, never still. */
-.silk-drift {
-  animation: silk-drift 34s ease-in-out infinite alternate;
-  will-change: transform;
-}
-.silk-drift:nth-of-type(2n) {
-  animation-duration: 41s;
-  animation-direction: alternate-reverse;
-}
-.silk-drift:nth-of-type(3n) {
-  animation-duration: 47s;
-}
-@keyframes silk-drift {
-  from {
-    transform: translate3d(-14px, 10px, 0);
-  }
-  to {
-    transform: translate3d(18px, -14px, 0);
-  }
-}
+/* The silk rests: anything moving behind the glass panels makes the
+ * browser redraw every panel's blur on every frame. */
 
 /* Live indicators breathe. */
 .live-dot {
@@ -621,8 +635,9 @@
 
 /* ------------------------------------------------------------ app shell */
 /* The window never scrolls; the content area does (see DashboardShell and
-   HomeFrame). Unlayered, after .cl-dash, so it wins over its min-height. */
-.cl-app {
+   HomeFrame). Unlayered, after .cl-dash, and as specific as its page rule,
+   so it wins over its min-height. */
+.cl-dash.cl-app {
   height: 100dvh;
   min-height: 0;
   overflow: hidden;

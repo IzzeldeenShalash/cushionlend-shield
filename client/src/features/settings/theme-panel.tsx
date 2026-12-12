@@ -1,4 +1,5 @@
 import { Palette, RotateCcw } from "lucide-react";
+import { animate, motion, useMotionValue } from "motion/react";
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -8,8 +9,10 @@ import {
 } from "react";
 import { GlassPanel, PanelHead } from "../../components/screen";
 import { cn } from "../../lib/cn";
+import { SPRING } from "../../lib/motion";
 import {
   accentHex,
+  applyTheme,
   BASE,
   DEFAULT_THEME,
   loadTheme,
@@ -34,7 +37,18 @@ function presetName(t: Theme) {
   return PRESETS.find((p) => sameTheme(p.theme, t))?.name ?? null;
 }
 
-/** A hue wheel: drag the knob, click the ring, or use the arrow keys. */
+/** The way round from one hue to another that is shorter. */
+const shortest = (from: number, to: number) => {
+  const d = norm(to - from);
+  return from + (d > 180 ? d - 360 : d);
+};
+
+/**
+ * A hue wheel: drag the knob, click the ring, or use the arrow keys. The
+ * knob turns on the GPU and glides the short way round; while dragging, the
+ * site recolours at most once a frame and the choice is kept when the
+ * pointer lets go.
+ */
 function Wheel({
   theme,
   onChange,
@@ -43,22 +57,52 @@ function Wheel({
   onChange: (t: Theme) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<number | null>(null);
+  const frame = useRef(0);
+  const hue = drag ?? theme.hue;
+  const turn = useMotionValue(theme.hue);
+  // Follow outside changes (presets, the picker, the assistant) by gliding.
+  useEffect(() => {
+    if (drag !== null) return;
+    const to = shortest(turn.get(), theme.hue);
+    const run = animate(turn, to, SPRING);
+    return () => run.stop();
+  }, [theme.hue, drag, turn]);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const hueAt = (e: PointerEvent) => {
     const box = ref.current?.getBoundingClientRect();
-    if (!box) return theme.hue;
+    if (!box) return hue;
     const dx = e.clientX - (box.left + box.width / 2);
     const dy = e.clientY - (box.top + box.height / 2);
     return norm((Math.atan2(dx, -dy) * 180) / Math.PI);
   };
-  const set = (hue: number) =>
-    onChange({ ...theme, hue: Math.round(norm(hue) * 10) / 10 });
+  const round = (h: number) => Math.round(norm(h) * 10) / 10;
+  const set = (h: number) => onChange({ ...theme, hue: round(h) });
+  /** Shows a hue while dragging: knob now, site colours on the next frame. */
+  const preview = (h: number, glide: boolean) => {
+    setDrag(h);
+    const to = shortest(turn.get(), h);
+    if (glide) animate(turn, to, SPRING);
+    else turn.set(to);
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() =>
+      applyTheme({ ...theme, hue: round(h) }),
+    );
+  };
+  const finish = () => {
+    if (drag === null) return;
+    cancelAnimationFrame(frame.current);
+    const h = drag;
+    setDrag(null);
+    set(h);
+  };
   const onKey = (e: KeyboardEvent) => {
     const step = e.shiftKey ? 30 : 5;
     const next =
       e.key === "ArrowRight" || e.key === "ArrowUp"
-        ? theme.hue + step
+        ? hue + step
         : e.key === "ArrowLeft" || e.key === "ArrowDown"
-          ? theme.hue - step
+          ? hue - step
           : e.key === "Home"
             ? 0
             : e.key === "End"
@@ -68,11 +112,9 @@ function Wheel({
     e.preventDefault();
     set(next);
   };
-  const a = (theme.hue * Math.PI) / 180;
-  const x = SIZE / 2 + R * Math.sin(a);
-  const y = SIZE / 2 - R * Math.cos(a);
-  const accent = accentHex(theme);
-  const name = presetName(theme);
+  const shown = { ...theme, hue: round(hue) };
+  const accent = accentHex(shown);
+  const name = presetName(shown);
   return (
     <div
       ref={ref}
@@ -80,11 +122,15 @@ function Wheel({
       style={{ width: SIZE, height: SIZE }}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
-        set(hueAt(e));
+        preview(hueAt(e), true);
       }}
       onPointerMove={(e) => {
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) set(hueAt(e));
+        if (e.currentTarget.hasPointerCapture(e.pointerId))
+          preview(hueAt(e), false);
       }}
+      onPointerUp={finish}
+      onPointerCancel={finish}
+      onLostPointerCapture={finish}
     >
       <div
         aria-hidden="true"
@@ -97,8 +143,8 @@ function Wheel({
       <div className="dash-glass absolute inset-[34px] flex flex-col items-center justify-center rounded-full text-center">
         <span
           aria-hidden="true"
-          className="relative z-[2] size-[46px] rounded-full shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_6px_16px_rgb(0_0_0/0.18)] transition-colors"
-          style={{ background: accent }}
+          className="relative z-[2] size-[46px] rounded-full shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_6px_16px_rgb(0_0_0/0.18)] transition-[background-color] duration-200"
+          style={{ backgroundColor: accent }}
         />
         <span className="relative z-[2] mt-[8px] text-[15px] font-bold text-[color:var(--tc-2a0d14)]">
           {name ?? "Custom"}
@@ -107,19 +153,25 @@ function Wheel({
           {accent.toUpperCase()}
         </span>
       </div>
-      <div
-        role="slider"
-        tabIndex={0}
-        aria-label="Theme hue"
-        aria-valuemin={0}
-        aria-valuemax={359}
-        aria-valuenow={Math.round(theme.hue)}
-        aria-valuetext={`${Math.round(theme.hue)} degrees${name ? `, ${name}` : ""}`}
-        data-testid="theme-wheel"
-        onKeyDown={onKey}
-        className="absolute size-[30px] -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-[4px] border-white shadow-[0_2px_10px_rgb(0_0_0/0.35)] outline-offset-4 active:cursor-grabbing"
-        style={{ left: x, top: y, background: accent }}
-      />
+      {/* The knob rides a turning arm: one rotation, drawn by the GPU. */}
+      <motion.div
+        className="pointer-events-none absolute inset-0"
+        style={{ rotate: turn }}
+      >
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label="Theme hue"
+          aria-valuemin={0}
+          aria-valuemax={359}
+          aria-valuenow={Math.round(hue)}
+          aria-valuetext={`${Math.round(hue)} degrees${name ? `, ${name}` : ""}`}
+          data-testid="theme-wheel"
+          onKeyDown={onKey}
+          className="pointer-events-auto absolute left-1/2 size-[30px] -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-[4px] border-white shadow-[0_2px_10px_rgb(0_0_0/0.35)] outline-offset-4 transition-[background-color,scale] duration-200 hover:scale-110 active:cursor-grabbing"
+          style={{ top: SIZE / 2 - R, backgroundColor: accent }}
+        />
+      </motion.div>
     </div>
   );
 }

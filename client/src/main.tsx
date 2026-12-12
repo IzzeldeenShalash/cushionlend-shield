@@ -16,6 +16,7 @@ import { RequestAlertsProvider } from "./features/requests/request-alerts-contex
 import { WalletProvider } from "./features/wallet/wallet-context";
 import { TranslationNotice } from "./i18n/picker";
 import { ChainEventsProvider } from "./lib/chain-events";
+import { AppMotion } from "./lib/motion";
 import { applyMotion, captureInstallPrompt } from "./lib/preferences";
 import { applyTheme } from "./lib/theme";
 import ConfigError from "./routes/config-error";
@@ -217,36 +218,38 @@ function start() {
   const router = buildRouter();
   createRoot(container).render(
     <StrictMode>
-      <ErrorBoundary>
-        {config ? (
-          <ConfigProvider config={config}>
-            <QueryClientProvider client={new QueryClient()}>
-              <WalletProvider>
-                {demo ? <DemoAutoConnect /> : null}
-                <ChainEventsProvider>
-                  <OfferWatchProvider>
-                    <RequestAlertsProvider>
-                      <ActivityProvider>
-                        <Splash />
-                        <TranslationNotice />
-                        <RouterProvider router={router} />
-                        {demo ? <DemoBanner /> : null}
-                        {demo ? (
-                          <Suspense fallback={null}>
-                            <DemoTour router={router} />
-                          </Suspense>
-                        ) : null}
-                      </ActivityProvider>
-                    </RequestAlertsProvider>
-                  </OfferWatchProvider>
-                </ChainEventsProvider>
-              </WalletProvider>
-            </QueryClientProvider>
-          </ConfigProvider>
-        ) : (
-          <ConfigError message={configError} />
-        )}
-      </ErrorBoundary>
+      <AppMotion>
+        <ErrorBoundary>
+          {config ? (
+            <ConfigProvider config={config}>
+              <QueryClientProvider client={new QueryClient()}>
+                <WalletProvider>
+                  {demo ? <DemoAutoConnect /> : null}
+                  <ChainEventsProvider>
+                    <OfferWatchProvider>
+                      <RequestAlertsProvider>
+                        <ActivityProvider>
+                          <Splash />
+                          <TranslationNotice />
+                          <RouterProvider router={router} />
+                          {demo ? <DemoBanner /> : null}
+                          {demo ? (
+                            <Suspense fallback={null}>
+                              <DemoTour router={router} />
+                            </Suspense>
+                          ) : null}
+                        </ActivityProvider>
+                      </RequestAlertsProvider>
+                    </OfferWatchProvider>
+                  </ChainEventsProvider>
+                </WalletProvider>
+              </QueryClientProvider>
+            </ConfigProvider>
+          ) : (
+            <ConfigError message={configError} />
+          )}
+        </ErrorBoundary>
+      </AppMotion>
     </StrictMode>,
   );
 }

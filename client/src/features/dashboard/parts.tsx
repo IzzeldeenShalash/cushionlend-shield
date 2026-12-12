@@ -10,12 +10,14 @@ import {
   TrendingDown,
   Wallet,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { type HTMLAttributes, type ReactNode, useMemo, useState } from "react";
 import { Link } from "react-router";
 import totalArt from "../../assets/dashboard/total-wave.webp";
 import { Skeleton } from "../../components/ui/primitives";
 import { useT } from "../../i18n/context";
 import { cn } from "../../lib/cn";
+import { SPRING } from "../../lib/motion";
 import type { Credit, RoleHistory } from "../analytics/model";
 import { type LoanView, useLoanPositions } from "../loans/model";
 import { NATIVE_LANE } from "../market/model";
@@ -283,13 +285,13 @@ export function StatCard({
           className="dash-art-edge absolute top-0 right-0 h-full w-[44%] object-cover object-left"
         />
       ) : null}
-      <div className="relative flex h-[22px] items-center gap-[10px]">
+      <div className="relative flex h-[22px] items-center gap-[clamp(5px,5cqi,8px)]">
         <Icon
           aria-hidden="true"
           strokeWidth={1.7}
           className={cn(
             "shrink-0 text-[color:var(--tc-b3123a)]",
-            big ? "size-[26px]" : "size-[24px]",
+            big ? "size-[26px]" : "size-[clamp(18px,17cqi,24px)]",
           )}
         />
         <h2
@@ -299,7 +301,8 @@ export function StatCard({
               ? compact
                 ? "text-[14px] tracking-[-0.01em]"
                 : "text-[15.5px]"
-              : "text-[13.5px]",
+              : // Narrow tiles shrink the title to fit, not truncate it.
+                "text-[clamp(11px,10.5cqi,13.5px)]",
           )}
         >
           {label}
@@ -328,7 +331,8 @@ export function StatCard({
               wide
                 ? "text-[30px] font-bold text-[color:var(--tc-1e0a10)]"
                 : folio
-                  ? "text-[24px] font-bold text-[color:var(--tc-1e0a10)]"
+                  ? // Sized to the tile, so a narrow tile keeps its padding.
+                    "text-[clamp(18px,18.5cqi,24px)] font-bold text-[color:var(--tc-1e0a10)]"
                   : "text-[24px] font-semibold text-[color:var(--tc-3a2b32)]",
               big && !wide && "text-[32px]",
               "max-sm:h-[28px] max-sm:text-[22px] max-sm:leading-[28px]",
@@ -336,7 +340,7 @@ export function StatCard({
           >
             {value ?? "—"}
             {value !== null && unit ? (
-              <span className="ml-[5px] text-[13px] font-medium tracking-normal text-[color:var(--tc-3a2a31)]">
+              <span className="ml-[5px] text-[clamp(11px,10cqi,13px)] font-medium tracking-normal text-[color:var(--tc-3a2a31)]">
                 {unit}
               </span>
             ) : null}
@@ -361,7 +365,7 @@ export function StatCard({
     </>
   );
   const style = cn(
-    "dash-glass relative block h-full min-w-0 overflow-hidden rounded-[18px] px-[20px] pb-[14px] transition hover:shadow-[var(--shadow-lift)] max-sm:px-[13px] max-sm:pb-[12px]",
+    "dash-glass @container relative block h-full min-w-0 overflow-hidden rounded-[18px] px-[20px] pb-[14px] hover:shadow-[var(--shadow-lift)] max-sm:px-[13px] max-sm:pb-[12px]",
     big
       ? "pt-[22px] 2xl:h-[138px]"
       : folio
@@ -370,13 +374,22 @@ export function StatCard({
     className,
   );
   return to ? (
-    <Link to={to} className={style}>
+    <MotionLink
+      to={to}
+      className={cn(style, "motion-lift")}
+      whileHover={{ y: -4 }}
+      whileTap={{ scale: 0.985 }}
+      transition={SPRING}
+    >
       {body}
-    </Link>
+    </MotionLink>
   ) : (
     <div className={style}>{body}</div>
   );
 }
+
+/** A router link that lifts on a damped spring under the pointer. */
+const MotionLink = motion.create(Link);
 
 export function Trend({
   change,

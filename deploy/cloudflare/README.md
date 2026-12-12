@@ -22,6 +22,7 @@ browser ─▶ Cloudflare Pages (static client)
 3. Start Ollama with the model named in `.env`.
 4. Double-click `deploy\cloudflare\Start-Hosting.cmd`. The first time, a browser tab asks you to allow Wrangler; click **Allow**.
    - It builds the app, then starts the API, the indexer, the origin proxy and the tunnel.
+   - The build is for the site's own address (`SHIELD_SITE_URL`), so a shared link shows the large preview card (`client/public/social-card.jpg`) with the title and description.
    - It publishes the site and prints `LIVE: https://<project>.pages.dev`.
 5. Keep the window open and the PC awake. Ctrl+C stops the server side; while it is off, the site loads but says the demo server is offline.
 

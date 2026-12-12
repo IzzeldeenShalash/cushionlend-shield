@@ -47,13 +47,18 @@ export function AccountingExport({ className }: { className?: string }) {
   };
 
   return (
-    <div className={cn("flex flex-col items-start gap-1", className)}>
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-x-[14px] gap-y-[8px]",
+        className,
+      )}
+    >
       <button
         type="button"
         onClick={() => void run()}
         disabled={!ready}
         aria-describedby={hint}
-        className="dash-tile inline-flex min-h-11 items-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold text-[color:var(--tc-a3112e)] hover:bg-white/70 disabled:opacity-50"
+        className="dash-tile relative inline-flex min-h-11 shrink-0 items-center gap-[9px] rounded-[13px] px-[18px] text-[14px] font-semibold text-[color:var(--tc-a3112e)] transition-[background-color,transform,box-shadow] duration-300 hover:bg-white/75 disabled:opacity-50"
       >
         <Download aria-hidden="true" strokeWidth={2} className="size-[17px]" />
         {busy ? "Preparing CSV…" : "Download CSV"}
@@ -61,7 +66,7 @@ export function AccountingExport({ className }: { className?: string }) {
       <p
         id={hint}
         role="status"
-        className="text-[12.5px] text-[color:var(--tc-3a2a31)]"
+        className="max-w-[440px] text-[12.5px] leading-[18px] text-[color:var(--tc-5a464e)]"
       >
         {note ||
           (address

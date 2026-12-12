@@ -30,6 +30,7 @@ foreach ($f in $Node, $Cloudflared, $Wrangler) { if (-not (Test-Path $f)) { thro
 # Wrangler keeps its login on D:, and sends no usage data.
 $env:XDG_CONFIG_HOME = "$Cf\config"
 $env:WRANGLER_SEND_METRICS = "false"
+$env:NO_COLOR = "1"; $env:FORCE_COLOR = "0"; $env:WRANGLER_HIDE_BANNER = "true"
 $env:PATH = "$Tools\node-v22.23.5-win-x64;$env:PATH"
 
 function Step($text) { Write-Host "`n== $text" -ForegroundColor Magenta }
@@ -40,23 +41,32 @@ function Wait-Port($port, $seconds) {
   }
   return $false
 }
+# Windows PowerShell turns a native tool's stderr into errors; read it as text.
+function Wr {
+  $ErrorActionPreference = "Continue"
+  $out = & $Wrangler @args 2>&1 | ForEach-Object { "$_" }
+  $script:WrCode = $LASTEXITCODE
+  $out
+}
 function Invoke-Wrangler {
-  & $Wrangler @args
+  $ErrorActionPreference = "Continue"
+  & $Wrangler @args 2>&1 | ForEach-Object { Write-Host "$_" }
   if ($LASTEXITCODE -ne 0) { throw "wrangler $($args -join ' ') failed" }
 }
 
 Step "Cloudflare login"
-& $Wrangler whoami 2>&1 | Out-Null
-if ($LASTEXITCODE -ne 0 -or ((& $Wrangler whoami 2>&1) -match "not authenticated")) {
+$who = (Wr whoami) -join "`n"
+if ($WrCode -ne 0 -or $who -match "not authenticated|wrangler login") {
   Write-Host "A browser tab opens: sign in to Cloudflare and click Allow."
   Invoke-Wrangler login
 }
 
 Step "Pages project '$Project'"
-$list = (& $Wrangler pages project list 2>&1) -join "`n"
+$list = (Wr pages project list) -join "`n"
 if ($list -notmatch "(?m)^\W*$([regex]::Escape($Project))\W") {
-  Invoke-Wrangler pages project create $Project --production-branch main
-  $list = (& $Wrangler pages project list 2>&1) -join "`n"
+  # --force: create a classic Pages project, not Wrangler's Workers delegation.
+  Invoke-Wrangler pages project create $Project --production-branch main --force
+  $list = (Wr pages project list) -join "`n"
 }
 $domain = [regex]::Match($list, "$([regex]::Escape($Project))[a-z0-9-]*\.pages\.dev").Value
 if (-not $domain) { $domain = "$Project.pages.dev" }
@@ -67,11 +77,13 @@ if (-not $SkipBuild) {
   Step "build"
   Push-Location $Repo
   try {
-    $env:VITE_APP_NETWORK = "preprod"; $env:VITE_API_BASE = "/api/v1"
+    $env:VITE_APP_NETWORK = "preprod"; $env:VITE_API_BASE = "/api/v1"; $env:SHIELD_SITE_URL = $Site
+    $ErrorActionPreference = "Continue"
     & $Npm run --silent build:app; if ($LASTEXITCODE -ne 0) { throw "build failed" }
     & $Npm run --silent build -w cushionlend-shield-off-chain; if ($LASTEXITCODE -ne 0) { throw "off-chain build failed" }
   } finally {
-    Remove-Item Env:VITE_APP_NETWORK, Env:VITE_API_BASE -ErrorAction SilentlyContinue
+    $ErrorActionPreference = "Stop"
+    Remove-Item Env:VITE_APP_NETWORK, Env:VITE_API_BASE, Env:SHIELD_SITE_URL -ErrorAction SilentlyContinue
     Pop-Location
   }
 }
@@ -155,8 +167,11 @@ ORIGIN_URL = "$origin"
 "@ | Set-Content -Encoding ascii "$stage\wrangler.toml"
   Push-Location $stage
   try {
-    $secret | & $Wrangler pages secret put ORIGIN_SECRET --project-name $Project | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "could not store the origin secret" }
+    $ErrorActionPreference = "Continue"
+    $secret | & $Wrangler pages secret put ORIGIN_SECRET --project-name $Project 2>&1 | Out-Null
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = "Stop"
+    if ($code -ne 0) { throw "could not store the origin secret" }
     Invoke-Wrangler pages deploy --project-name $Project --branch main --commit-dirty=true
   } finally { Pop-Location }
 

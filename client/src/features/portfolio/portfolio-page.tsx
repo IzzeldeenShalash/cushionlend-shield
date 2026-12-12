@@ -282,9 +282,9 @@ function Metrics({
           <div
             key={t.label}
             title={t.hint}
-            className="dash-tile relative flex h-[74px] flex-col-reverse justify-center rounded-[14px] pr-[6px] pl-[44px]"
+            className="dash-tile relative flex h-[74px] flex-col-reverse justify-center rounded-[14px] pr-[10px] pl-[44px]"
           >
-            <dt className="truncate text-[12px] tracking-[-0.01em] text-[color:var(--tc-3a2a31)]">
+            <dt className="line-clamp-2 text-[12px] leading-[14px] tracking-[-0.01em] text-[color:var(--tc-3a2a31)]">
               <t.icon
                 aria-hidden="true"
                 strokeWidth={1.7}
@@ -642,10 +642,10 @@ export default function PortfolioPage() {
       <div className="relative grid gap-[10px] 2xl:grid-cols-[minmax(0,1068fr)_310fr]">
         <div className="flex min-w-0 flex-col">
           <header>
-            <h1 className="mt-[2px] text-[32px] leading-[40px] font-bold tracking-[-0.015em] text-[color:var(--tc-2a0a10)]">
+            <h1 className="text-[32px] leading-[40px] font-bold tracking-[-0.015em] text-[color:var(--tc-2a0a10)]">
               {t("nav.portfolio")}
             </h1>
-            <p className="mt-[-2px] text-[15px] text-[color:var(--tc-2f1d24)]">
+            <p className="mt-[8px] max-w-[760px] text-[15.5px] leading-[23px] text-[color:var(--tc-2f1d24)]">
               {t("portfolio.lead")}
             </p>
             {p ? (
@@ -670,10 +670,10 @@ export default function PortfolioPage() {
                 {t("portfolio.toSee")}
               </p>
             ) : null}
-            <div className="mt-[12px] flex flex-wrap items-start gap-[12px]">
+            <div className="mt-[18px] flex flex-wrap items-center gap-x-[14px] gap-y-[10px]">
               <Link
                 to="/app/report"
-                className="dash-accent inline-flex min-h-11 items-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold text-white"
+                className="dash-accent inline-flex min-h-11 shrink-0 items-center gap-[9px] rounded-[13px] px-[18px] text-[14px] font-semibold text-white"
               >
                 <FileText aria-hidden="true" className="size-[17px]" />
                 {t("portfolio.report")}
@@ -681,7 +681,7 @@ export default function PortfolioPage() {
               <AccountingExport />
             </div>
           </header>
-          <div className="stat-grid mt-[22px] grid gap-[16px] sm:grid-cols-2 2xl:grid-cols-[324fr_162fr_174fr_165fr_178fr] lg:grid-cols-6 five-tiles">
+          <div className="stat-grid mt-[26px] grid gap-[16px] sm:grid-cols-2 2xl:grid-cols-[324fr_162fr_174fr_165fr_178fr] lg:grid-cols-6 five-tiles">
             <div className="sm:col-span-2 lg:col-span-1">
               <StatCard
                 variant="portfolio"

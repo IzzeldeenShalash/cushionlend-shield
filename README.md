@@ -42,7 +42,7 @@
 [![Features](https://img.shields.io/badge/Features-46_new-9e0f2c?style=for-the-badge&labelColor=2a0710)](./FEATURES.md)
 [![Languages](https://img.shields.io/badge/Languages-20_%2B_on--device-7c0a22?style=for-the-badge&labelColor=2a0710)](#languages)
 [![Right to left](https://img.shields.io/badge/RTL-Arabic_%7C_Persian_%7C_Hebrew_%7C_Urdu-b3123a?style=for-the-badge&labelColor=2a0710)](#languages)
-[![Browser tests](https://img.shields.io/badge/Browser_tests-258_pass-c2264d?style=for-the-badge&labelColor=2a0710&logo=playwright&logoColor=white)](#testing)
+[![Browser tests](https://img.shields.io/badge/Browser_tests-255_pass-c2264d?style=for-the-badge&labelColor=2a0710&logo=playwright&logoColor=white)](#testing)
 [![Unit tests](https://img.shields.io/badge/Unit_tests-558_pass-5c0a1c?style=for-the-badge&labelColor=2a0710)](#testing)
 [![Demo](https://img.shields.io/badge/Demo-guided_tour-d13f63?style=for-the-badge&labelColor=2a0710)](#features)
 
@@ -310,9 +310,9 @@ The screens below use the browser suite's recorded test data, so the figures are
 <a id="features"></a>
 ## Features
 
-On top of the core protocol, the app has **46 features** for borrowers, lenders and protectors, and its interface comes in **20 languages**. [FEATURES.md](./FEATURES.md) explains each one: what it is, how it works, why it matters and where to try it. Every feature has unit tests and desktop and mobile browser tests, works on Preprod with test assets, and none of them changes the on-chain validators.
+On top of the core protocol, the app has **45 features** for borrowers, lenders and protectors, and its interface comes in **20 languages**. [FEATURES.md](./FEATURES.md) explains each one: what it is, how it works, why it matters and where to try it. Every feature has unit tests and desktop and mobile browser tests, works on Preprod with test assets, and none of them changes the on-chain validators.
 
-<img src="./docs/images/chart-features.png" alt="The 46 features by area" width="100%"/>
+<img src="./docs/images/chart-features.png" alt="The 45 features by area" width="100%"/>
 
 The images below are from the demo account (made-up data on Preprod; open the app with `?demo=1` and press **Tour**).
 
@@ -325,7 +325,7 @@ The images below are from the demo account (made-up data on Preprod; open the ap
 <tr><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/business-simulator.png" alt="Revenue simulator"/></a><br/><b>Revenue simulator</b><br/><sub>The fee model at any volume, stream by stream.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/status.png" alt="Service status"/></a><br/><b>Service status</b><br/><sub>API, chain index, network and scripts, checked live.</sub></td><td width="33%" valign="top"><a href="./FEATURES.md"><img src="./docs/images/features/tx-checker.png" alt="Transaction checker"/></a><br/><b>Transaction checker</b><br/><sub>Paste any transaction and see whether it is a valid protocol step.</sub></td></tr>
 </table>
 
-<p align="center"><b><a href="./FEATURES.md">All 46 features, explained →</a></b></p>
+<p align="center"><b><a href="./FEATURES.md">All 45 features, explained →</a></b></p>
 
 <a id="languages"></a>
 ### Languages
@@ -665,7 +665,7 @@ flowchart BT
 
 [CI](.github/workflows/ci.yml) runs two profiles on every push: **ledger** (Aiken, contract checks, every unit and API suite, the indexer with MongoDB, and every real Yaci lifecycle) and **browser** (the app suites, contract checks and the Preprod deployment check). The real-wallet, Preprod-attack and walkthrough runs need the operator's test wallets and relay; their results feed the security report.
 
-The browser layer has **258 tests in 13 suites**, across desktop and phone viewports, with axe accessibility checks (WCAG 2.1 A and AA). CI runs 12 of the suites on every push; the dashboard suite (167 tests, covering most of the 46 features) runs with `just test-ui dashboard`. The unit layer adds **363 client** and **195 server and API** tests (`node:test`).
+The browser layer has **255 tests in 13 suites**, across desktop and phone viewports, with axe accessibility checks (WCAG 2.1 A and AA). CI runs 12 of the suites on every push; the dashboard suite (164 tests, covering most of the 45 features) runs with `just test-ui dashboard`. The unit layer adds **357 client** and **195 server and API** tests (`node:test`).
 
 ---
 

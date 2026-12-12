@@ -14,6 +14,24 @@ const proxy = {
 };
 
 /**
+ * Link previews need absolute addresses: SHIELD_SITE_URL (for example the
+ * hosted demo's https://….pages.dev) fills %SITE% in index.html. Without it
+ * the tags keep same-origin paths.
+ */
+function sitePreview() {
+  const raw = (process.env.SHIELD_SITE_URL ?? "").trim().replace(/\/+$/, "");
+  if (raw && !/^https:\/\/[\w.-]+(:\d+)?$/.test(raw))
+    throw new Error("SHIELD_SITE_URL must be an https origin, such as https://example.pages.dev");
+  return {
+    name: "shield-site-preview",
+    transformIndexHtml: {
+      order: "pre",
+      handler: (html) => html.replaceAll("%SITE%", raw),
+    },
+  };
+}
+
+/**
  * Installable shell (MCP F25). The service worker precaches the static app
  * shell only. API and health requests have no worker route at all, so they
  * always go to the network (live updates included) and are never cached.
@@ -32,7 +50,7 @@ const pwa = VitePWA({
     scope: "/",
     display: "standalone",
     background_color: "#fbfaf8",
-    theme_color: "#0e6a63",
+    theme_color: "#a3112e",
     lang: "en",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -79,6 +97,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    sitePreview(),
     docsIndex(fileURLToPath(new URL("..", import.meta.url))),
     contractsIndex(fileURLToPath(new URL("..", import.meta.url))),
     pwa,

@@ -24,7 +24,15 @@ import {
   WavesHorizontal,
   X,
 } from "lucide-react";
-import { type FormEvent, Suspense, useEffect, useRef, useState } from "react";
+import { LayoutGroup, motion } from "motion/react";
+import {
+  type FormEvent,
+  Suspense,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useClientConfig } from "../app/config-context";
 import { useHealth } from "../app/health";
@@ -44,6 +52,12 @@ import type { MessageKey } from "../i18n/en";
 import { LanguagePicker } from "../i18n/picker";
 import { useOnline } from "../lib/chain-events";
 import { cn } from "../lib/cn";
+import {
+  EASE_OUT,
+  GLIDE,
+  scrollAreaToTop,
+  useSmoothScroll,
+} from "../lib/motion";
 import { BrandMark } from "./brand";
 import { NetworkInfoAlert, WrongNetworkBanner } from "./status";
 import { GlassFilter } from "./ui/liquid-glass";
@@ -250,8 +264,12 @@ function NavLinks({
     state.status === "connected"
       ? `/app/credit/${state.snapshot.changeAddress}`
       : "/app/explorer";
+  // The current screen's pill glides to the chosen item; a soft pill follows
+  // the pointer. One group per menu (the sidebar and the phone drawer).
+  const group = useId();
+  const [hovered, setHovered] = useState<string | null>(null);
   return (
-    <>
+    <LayoutGroup id={group}>
       {sections(creditPath).map((section, index) => (
         <div key={section.title} className="flex flex-col">
           <h2
@@ -263,20 +281,37 @@ function NavLinks({
           >
             {t(section.title)}
           </h2>
-          <ul className="flex flex-col">
+          <ul className="flex flex-col" onPointerLeave={() => setHovered(null)}>
             {section.items.map((item, row) => {
               const current = item.current(pathname);
               const style = cn(
-                "flex w-full items-center gap-[21px] rounded-[12px] px-[23px] text-[15px] transition",
+                "nav-item relative isolate flex w-full items-center gap-[21px] rounded-[12px] px-[23px] text-[15px] transition-colors duration-300",
                 ITEM_HEIGHT[index],
                 index === 0 && row === 0 && "mb-[5px]",
                 collapsed && "justify-center px-0",
                 current
-                  ? "dash-accent font-semibold text-white"
-                  : "text-[color:var(--tc-2a1218)] hover:bg-white/70",
+                  ? "font-semibold text-white"
+                  : "text-[color:var(--tc-2a1218)]",
               );
               const inner = (
                 <>
+                  {current ? (
+                    <motion.span
+                      aria-hidden="true"
+                      layoutId="nav-current"
+                      transition={GLIDE}
+                      className="dash-accent absolute inset-0 -z-10 rounded-[12px]"
+                    />
+                  ) : hovered === item.label ? (
+                    <motion.span
+                      aria-hidden="true"
+                      layoutId="nav-hover"
+                      transition={GLIDE}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="absolute inset-0 -z-10 rounded-[12px] bg-white/70 shadow-[0_2px_10px_color-mix(in_oklab,var(--tc-6e1432)_8%,transparent)]"
+                    />
+                  ) : null}
                   <item.icon
                     aria-hidden="true"
                     strokeWidth={1.6}
@@ -295,7 +330,10 @@ function NavLinks({
                 </>
               );
               return (
-                <li key={item.label}>
+                <li
+                  key={item.label}
+                  onPointerEnter={() => setHovered(item.label)}
+                >
                   {item.to ? (
                     <NavLink
                       to={item.to}
@@ -326,7 +364,7 @@ function NavLinks({
           </ul>
         </div>
       ))}
-    </>
+    </LayoutGroup>
   );
 }
 
@@ -602,11 +640,10 @@ const silk =
 
 /**
  * What the glass sits on: silk ribbons and soft glows from the design. It is
- * fixed to the window, so long screens scroll over a still backdrop that
- * always shows the design's own arrangement.
+ * fixed to the window and at rest, so long screens scroll over a still
+ * backdrop and the glass above it never has to redraw its blur.
  */
 export function Backdrop() {
-  usePointerLight();
   const art = silk;
   return (
     <div
@@ -614,15 +651,15 @@ export function Backdrop() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
       <div className="absolute inset-0">
-        {/* A slow aurora turns under everything. */}
+        {/* A soft wash of the theme's colours under everything. */}
         <div className="bg-aurora" />
-        <div className="blob-float absolute top-[38%] left-[2%] size-[34rem] rounded-full bg-[color:var(--tc-f3c2d2)]/60 blur-3xl" />
-        <div className="blob-float absolute right-[-6%] bottom-[-10%] size-[40rem] rounded-full bg-[color:var(--tc-efbfd0)]/55 blur-3xl" />
-        <div className="blob-float absolute top-[18%] right-[22%] size-[26rem] rounded-full bg-[color:var(--tc-f6d3df)]/60 blur-3xl" />
+        <div className="absolute top-[38%] left-[2%] size-[34rem] rounded-full bg-[color:var(--tc-f3c2d2)]/60 blur-3xl" />
+        <div className="absolute right-[-6%] bottom-[-10%] size-[40rem] rounded-full bg-[color:var(--tc-efbfd0)]/55 blur-3xl" />
+        <div className="absolute top-[18%] right-[22%] size-[26rem] rounded-full bg-[color:var(--tc-f6d3df)]/60 blur-3xl" />
         <img
           src={ribbon}
           alt=""
-          className={`${art} silk-drift top-[44%] left-[16%] w-[52rem] -rotate-6 opacity-45`}
+          className={`${art} top-[44%] left-[16%] w-[52rem] -rotate-6 opacity-45`}
         />
         {/* behind the sidebar */}
         <div className="absolute top-[8%] left-[-6rem] h-[34rem] w-[22rem] rounded-full bg-[color:var(--tc-eeb3c6)]/60 blur-3xl" />
@@ -634,7 +671,7 @@ export function Backdrop() {
         <img
           src={ribbon}
           alt=""
-          className={`${art} silk-drift top-[52%] left-[-12rem] w-[34rem] -scale-x-100 rotate-[-58deg] opacity-45`}
+          className={`${art} top-[52%] left-[-12rem] w-[34rem] -scale-x-100 rotate-[-58deg] opacity-45`}
         />
         {/* behind the Protocol card */}
         <img
@@ -645,91 +682,40 @@ export function Backdrop() {
         <img
           src={ribbon}
           alt=""
-          className={`${art} silk-drift top-[14%] right-[-8%] w-[46rem] -scale-x-100 rotate-12 opacity-40`}
+          className={`${art} top-[14%] right-[-8%] w-[46rem] -scale-x-100 rotate-12 opacity-40`}
         />
         <img
           src={ribbon}
           alt=""
-          className={`${art} silk-drift bottom-[-14%] left-[48%] w-[40rem] rotate-[18deg] opacity-35`}
+          className={`${art} bottom-[-14%] left-[48%] w-[40rem] rotate-[18deg] opacity-35`}
         />
-        {/* Light sweeps across now and then; small glints rise. */}
-        <div className="bg-sheen" />
-        {SPARKS.map(([left, size, delay, duration]) => (
-          <span
-            key={`${left}-${delay}`}
-            className="bg-spark"
-            style={{
-              left: `${left}%`,
-              width: size,
-              height: size,
-              animationDelay: `${delay}s`,
-              animationDuration: `${duration}s`,
-            }}
-          />
-        ))}
       </div>
     </div>
   );
 }
 
-/** Rising glints: left (%), size (px), delay (s), duration (s). */
-const SPARKS: [number, number, number, number][] = [
-  [6, 6, 0, 19],
-  [14, 4, 7, 23],
-  [23, 7, 3, 21],
-  [31, 5, 11, 26],
-  [42, 6, 5, 20],
-  [51, 4, 14, 24],
-  [58, 8, 2, 22],
-  [66, 5, 9, 27],
-  [74, 6, 16, 21],
-  [82, 4, 4, 25],
-  [89, 7, 12, 20],
-  [95, 5, 8, 23],
-];
-
 /**
- * A soft light follows the pointer across glass cards: the card under the
- * pointer gets its position as --mx and --my (see .dash-glass in motion.css).
+ * Each screen glides in from just below and its panels follow in a short
+ * cascade (see .route-enter). Movement only: text keeps its full contrast
+ * from the first frame.
  */
-export function usePointerLight() {
-  useEffect(() => {
-    let frame = 0;
-    let last: PointerEvent | null = null;
-    const paint = () => {
-      frame = 0;
-      const e = last;
-      if (!e || !(e.target instanceof Element)) return;
-      const card = e.target.closest<HTMLElement>(".dash-glass, .dash-tile");
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      card.style.setProperty("--my", `${e.clientY - r.top}px`);
-    };
-    const move = (e: PointerEvent) => {
-      last = e;
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-    document.addEventListener("pointermove", move, { passive: true });
-    return () => {
-      document.removeEventListener("pointermove", move);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-}
-
-/** Each page enters with its panels rising into place (see .route-enter). */
 function RouteEnter() {
   const { pathname } = useLocation();
   // The content area is the scroller: each screen opens at its top.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs on each new screen
   useEffect(() => {
-    document.getElementById("main")?.scrollTo(0, 0);
+    scrollAreaToTop(document.getElementById("main"));
   }, [pathname]);
   return (
-    <div key={pathname} className="route-enter">
+    <motion.div
+      key={pathname}
+      className="route-enter"
+      initial={{ y: 18 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.5, ease: EASE_OUT }}
+    >
       <Outlet />
-    </div>
+    </motion.div>
   );
 }
 
@@ -746,6 +732,8 @@ function RouteFallback() {
 
 export function DashboardShell() {
   const t = useT();
+  const scroller = useRef<HTMLElement>(null);
+  useSmoothScroll(scroller);
   return (
     <div className="cl-dash cl-app">
       <GlassFilter />
@@ -799,6 +787,7 @@ export function DashboardShell() {
           </header>
           <main
             id="main"
+            ref={scroller}
             // The content area scrolls on its own, so the keyboard must be
             // able to reach it even on a screen with nothing else to focus.
             // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region (axe scrollable-region-focusable)

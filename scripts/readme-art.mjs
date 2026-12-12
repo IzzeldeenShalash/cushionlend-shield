@@ -354,12 +354,12 @@ function securityChart() {
   });
 }
 
-/** The 46 product features by area, as FEATURES.md groups them. */
+/** The 45 product features by area, as FEATURES.md groups them. */
 function featureAreasChart() {
   const rows = [
     { label: "Sharing, alerts and growth", values: [9] },
     { label: "Portfolio and accounting", values: [7] },
-    { label: "AI assistant and help", values: [7] },
+    { label: "AI assistant and help", values: [6] },
     { label: "Borrowing", values: [6] },
     { label: "Lending and the market", values: [6] },
     { label: "Credit and reputation", values: [4] },
@@ -368,7 +368,7 @@ function featureAreasChart() {
   ];
   return chartCard({
     eyebrow: "Product",
-    title: "46 features on top of the protocol",
+    title: "45 features on top of the protocol",
     sub: "By area, as FEATURES.md groups them. Each has unit tests, desktop and mobile browser tests, and none changes the validators.",
     svg: hbar({
       rows,
@@ -406,9 +406,9 @@ function testsChart() {
   const rows = [
     {
       label: "Browser tests (Playwright, 13 suites, desktop and mobile)",
-      values: [258],
+      values: [255],
     },
-    { label: "Client feature logic (node:test)", values: [363] },
+    { label: "Client feature logic (node:test)", values: [357] },
     { label: "Server and API (node:test)", values: [195] },
     { label: "Shared math, ABI and X-Ray (Vitest)", values: [117] },
     { label: "Aiken validator tests", values: [manifest.sources.aikenTests] },

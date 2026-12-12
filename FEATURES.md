@@ -1,6 +1,6 @@
 # Features
 
-CushionLend Shield's core protocol does one thing: fixed-term loans in tUSDM against ADA collateral, with up to three protectors who lock reserves behind a loan before it starts. On top of that core we built 46 product features for borrowers, lenders, protectors and the people who evaluate them, and we translated the interface into 20 languages. Everything runs on the Cardano Preprod testnet with test assets that have no value. Every feature has unit tests and browser tests at desktop and phone widths, and you can try almost all of them in the demo account. The exceptions are noted under "Try it".
+CushionLend Shield's core protocol does one thing: fixed-term loans in tUSDM against ADA collateral, with up to three protectors who lock reserves behind a loan before it starts. On top of that core we built 45 product features for borrowers, lenders, protectors and the people who evaluate them, and we translated the interface into 20 languages. Everything runs on the Cardano Preprod testnet with test assets that have no value. Every feature has unit tests and browser tests at desktop and phone widths, and you can try almost all of them in the demo account. The exceptions are noted under "Try it".
 
 None of these features changes the on-chain validators. They read the same chain index, build the same transactions and ask the same wallet for a signature as the core app.
 
@@ -36,24 +36,23 @@ None of these features changes the on-chain validators. They read the same chain
 | 26 | [Public leaderboard (opt-in, signed)](#leaderboard) | Credit and reputation | Borrower, protector | `/leaderboard` |
 | 27 | [Proof of reserves](#reserves) | Trust and transparency | Everyone | `/reserves` |
 | 28 | [QR codes on share links](#qr-codes) | Sharing, alerts and growth | Everyone | Share passport dialog, `/check` |
-| 29 | [Voice questions to the assistant](#voice) | AI assistant and help | Everyone | Assistant, any app screen |
-| 30 | [Explain my loan](#explain-loan) | AI assistant and help | Borrower, lender | `/app/loans/:id` |
-| 31 | [Command palette (Ctrl+K)](#command-palette) | AI assistant and help | Everyone | Any app screen |
-| 32 | [Year summary (printable, CSV)](#year-summary) | Portfolio and accounting | Everyone | `/app/portfolio` |
-| 33 | [Business model simulator](#business-simulator) | Sharing, alerts and growth | Everyone | `/business` |
-| 34 | [Use-case stories](#stories) | Sharing, alerts and growth | Everyone | `/stories` |
-| 35 | [Address labels](#address-labels) | Portfolio and accounting | Everyone | `/app/settings` and wherever an address shows |
-| 36 | [Protector exposure](#exposure) | Protection | Protector | `/app/protection` |
-| 37 | [Milestones](#milestones) | Credit and reputation | Everyone | `/app/credit/:address` |
-| 38 | [Service status page](#status) | Trust and transparency | Everyone | `/status` |
-| 39 | ["Data as of block N" badge](#data-as-of-block) | Trust and transparency | Everyone | App header, public footer |
-| 40 | [Agreement timeline](#timeline) | Portfolio and accounting | Everyone | `/app/loans/:id` |
-| 41 | [Printable receipt](#receipt) | Portfolio and accounting | Everyone | `/app/loans/:id` |
-| 42 | [Loan request board](#request-board) | Lending and the market | Borrower, lender | `/app/requests` |
-| 43 | [Borrower check](#borrower-check) | Lending and the market | Lender | `/app/requests`, `/app/market/new` |
-| 44 | [Request alerts](#request-alerts) | Lending and the market | Lender | `/app/requests` |
-| 45 | [Phone push notifications](#push) | Sharing, alerts and growth | Everyone | `/app/notifications` |
-| 46 | [Weekly digest (push and Telegram)](#digest) | Sharing, alerts and growth | Everyone | `/app/notifications`, `/app/digest` |
+| 29 | [Explain my loan](#explain-loan) | AI assistant and help | Borrower, lender | `/app/loans/:id` |
+| 30 | [Command palette (Ctrl+K)](#command-palette) | AI assistant and help | Everyone | Any app screen |
+| 31 | [Year summary (printable, CSV)](#year-summary) | Portfolio and accounting | Everyone | `/app/portfolio` |
+| 32 | [Business model simulator](#business-simulator) | Sharing, alerts and growth | Everyone | `/business` |
+| 33 | [Use-case stories](#stories) | Sharing, alerts and growth | Everyone | `/stories` |
+| 34 | [Address labels](#address-labels) | Portfolio and accounting | Everyone | `/app/settings` and wherever an address shows |
+| 35 | [Protector exposure](#exposure) | Protection | Protector | `/app/protection` |
+| 36 | [Milestones](#milestones) | Credit and reputation | Everyone | `/app/credit/:address` |
+| 37 | [Service status page](#status) | Trust and transparency | Everyone | `/status` |
+| 38 | ["Data as of block N" badge](#data-as-of-block) | Trust and transparency | Everyone | App header, public footer |
+| 39 | [Agreement timeline](#timeline) | Portfolio and accounting | Everyone | `/app/loans/:id` |
+| 40 | [Printable receipt](#receipt) | Portfolio and accounting | Everyone | `/app/loans/:id` |
+| 41 | [Loan request board](#request-board) | Lending and the market | Borrower, lender | `/app/requests` |
+| 42 | [Borrower check](#borrower-check) | Lending and the market | Lender | `/app/requests`, `/app/market/new` |
+| 43 | [Request alerts](#request-alerts) | Lending and the market | Lender | `/app/requests` |
+| 44 | [Phone push notifications](#push) | Sharing, alerts and growth | Everyone | `/app/notifications` |
+| 45 | [Weekly digest (push and Telegram)](#digest) | Sharing, alerts and growth | Everyone | `/app/notifications`, `/app/digest` |
 | + | [Interface in 20 languages](#languages) | Languages | Everyone | Language menu on every screen |
 
 ---
@@ -243,7 +242,7 @@ None of these features changes the on-chain validators. They read the same chain
 <a id="request-board"></a>
 ![Loan request board](docs/images/features/request-board.png)
 
-### 42. Loan request board
+### 41. Loan request board
 
 *Borrowers say what they need, and lenders answer with a private offer.*
 
@@ -261,7 +260,7 @@ None of these features changes the on-chain validators. They read the same chain
 **Try it.** `/app/requests`, under Markets. In the demo account, made-up requests are listed, and posting does not sign.
 
 <a id="borrower-check"></a>
-### 43. Borrower check
+### 42. Borrower check
 
 *A borrower's record next to their request, before a lender makes an offer.*
 
@@ -278,7 +277,7 @@ None of these features changes the on-chain validators. They read the same chain
 **Try it.** `/app/requests`, any request card, or `/app/market/new` with a private borrower. In the demo account, the demo borrowers have records.
 
 <a id="request-alerts"></a>
-### 44. Request alerts
+### 43. Request alerts
 
 *Lenders save criteria and get told when a matching loan request is posted.*
 
@@ -340,7 +339,7 @@ None of these features changes the on-chain validators. They read the same chain
 <a id="exposure"></a>
 ![Protector exposure](docs/images/features/exposure.png)
 
-### 36. Protector exposure
+### 35. Protector exposure
 
 *How much reserve is at risk, on whom, and when it comes back.*
 
@@ -419,7 +418,7 @@ None of these features changes the on-chain validators. They read the same chain
 **Try it.** `/leaderboard`. In the demo account, made-up entries are shown and labeled as demo data, and nothing is signed.
 
 <a id="milestones"></a>
-### 37. Milestones
+### 36. Milestones
 
 *Mark the moments in a wallet's own record and share them.*
 
@@ -499,7 +498,7 @@ None of these features changes the on-chain validators. They read the same chain
 <a id="year-summary"></a>
 ![Year summary](docs/images/features/year-summary.png)
 
-### 32. Year summary (printable, CSV)
+### 31. Year summary (printable, CSV)
 
 *One calendar year of income and principal flows, on one printable page.*
 
@@ -517,7 +516,7 @@ None of these features changes the on-chain validators. They read the same chain
 **Try it.** `/app/portfolio`, panel "Year Summary". In the demo account, open the Portfolio.
 
 <a id="address-labels"></a>
-### 35. Address labels
+### 34. Address labels
 
 *Name the counterparties you deal with, such as "Ali – lender".*
 
@@ -536,7 +535,7 @@ None of these features changes the on-chain validators. They read the same chain
 <a id="timeline"></a>
 ![Agreement timeline](docs/images/features/timeline.png)
 
-### 40. Agreement timeline
+### 39. Agreement timeline
 
 *Every step of an agreement's life, with amounts and links.*
 
@@ -553,7 +552,7 @@ None of these features changes the on-chain validators. They read the same chain
 **Try it.** `/app/loans/:id`, section "Timeline". In the demo account, open any demo loan.
 
 <a id="receipt"></a>
-### 41. Printable receipt
+### 40. Printable receipt
 
 *A clean record of one agreement to keep or send.*
 
@@ -650,28 +649,10 @@ None of these features changes the on-chain validators. They read the same chain
 
 **Try it.** `/app` with a new or empty wallet. The checklist is hidden in demo mode, because the demo account already has history.
 
-<a id="voice"></a>
-### 29. Voice questions to the assistant
-
-*Speak a question instead of typing it.*
-
-**What it is.** A microphone button in the Shield Assistant fills the question box from speech. The user reviews, edits and sends it.
-
-**How it works**
-- It uses the browser's Web Speech API (SpeechRecognition, or webkitSpeechRecognition in Chromium and Safari).
-- The recognition language follows the page's language, then the browser's.
-- Speech only fills the box. Nothing is sent or done until the user sends it.
-- Recognition belongs to the browser. In some browsers the audio goes to the browser maker's speech service. This app's server never receives it.
-- Code: `client/src/features/assistant/voice.ts`, `client/src/features/assistant/use-voice.ts`.
-
-**Why it matters.** On a phone, speaking a question is faster than typing it. It also helps people who find typing hard.
-
-**Try it.** Open "Ask Shield AI" and press the microphone, in a browser that supports speech recognition. Works the same in the demo account.
-
 <a id="explain-loan"></a>
 ![Explain my loan](docs/images/features/explain-loan.png)
 
-### 30. Explain my loan
+### 29. Explain my loan
 
 *One agreement in plain words, with exact figures.*
 
@@ -691,7 +672,7 @@ None of these features changes the on-chain validators. They read the same chain
 <a id="command-palette"></a>
 ![Command palette](docs/images/features/command-palette.png)
 
-### 31. Command palette (Ctrl+K)
+### 30. Command palette (Ctrl+K)
 
 *Jump to any screen, agreement or action from the keyboard.*
 
@@ -756,7 +737,7 @@ None of these features changes the on-chain validators. They read the same chain
 <a id="status"></a>
 ![Service status page](docs/images/features/status.png)
 
-### 38. Service status page
+### 37. Service status page
 
 *Is the service up, and how fresh is the data?*
 
@@ -773,7 +754,7 @@ None of these features changes the on-chain validators. They read the same chain
 **Try it.** `/status`, or select the "Data as of block" badge.
 
 <a id="data-as-of-block"></a>
-### 39. "Data as of block N" badge
+### 38. "Data as of block N" badge
 
 *Every screen says how fresh its data is.*
 
@@ -886,7 +867,7 @@ None of these features changes the on-chain validators. They read the same chain
 <a id="business-simulator"></a>
 ![Business model simulator](docs/images/features/business-simulator.png)
 
-### 33. Business model simulator
+### 32. Business model simulator
 
 *Model twelve months of revenue from the opt-in V2 fee plan and the Treasury Desk.*
 
@@ -907,7 +888,7 @@ None of these features changes the on-chain validators. They read the same chain
 <a id="stories"></a>
 ![Use-case stories](docs/images/features/stories.png)
 
-### 34. Use-case stories
+### 33. Use-case stories
 
 *Three illustrative people, each step linked to a real Preprod transaction.*
 
@@ -925,7 +906,7 @@ None of these features changes the on-chain validators. They read the same chain
 **Try it.** `/stories`, linked from the footer "Use-case stories".
 
 <a id="push"></a>
-### 45. Phone push notifications
+### 44. Phone push notifications
 
 *Repayments, claims, returned reserves and maturity reminders on your phone.*
 
@@ -945,7 +926,7 @@ None of these features changes the on-chain validators. They read the same chain
 <a id="digest"></a>
 ![Weekly digest](docs/images/features/digest.png)
 
-### 46. Weekly digest (push and Telegram)
+### 45. Weekly digest (push and Telegram)
 
 *One message a week: what is due, what happened, and where protection is wanted.*
 

@@ -21,12 +21,14 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { type ReactNode, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Skeleton } from "../../components/ui/primitives";
 import { useNetworkInfo } from "../../lib/chain";
 import { useOnline, useStreamStatus } from "../../lib/chain-events";
 import { cn } from "../../lib/cn";
+import { GLIDE } from "../../lib/motion";
 import { explorerLink, useCredit } from "../analytics/model";
 import {
   DAY,
@@ -732,23 +734,25 @@ export default function ActivityPage() {
 
   return (
     <div className="flex flex-col">
-      <header className="pt-[16px]">
-        <h1 className="flex items-center gap-[10px] text-[32px] leading-[40px] font-bold tracking-[-0.01em] text-[color:var(--tc-2a0d14)]">
-          Activity
-          <ActivityIcon
-            aria-hidden="true"
-            strokeWidth={2.2}
-            className="size-[30px] text-[color:var(--tc-c4142f)]"
-          />
-        </h1>
-        <p className="mt-[4px] text-[16px] text-[color:var(--tc-3a2a31)]">
-          Your activity history: confirmed transactions and maturity reminders
-          for your agreements, read from the chain index.
-        </p>
-        <AccountingExport className="mt-[10px]" />
+      <header className="flex flex-wrap items-end justify-between gap-x-[32px] gap-y-[16px] pt-[16px]">
+        <div className="min-w-0 max-w-[760px]">
+          <h1 className="flex items-center gap-[10px] text-[32px] leading-[40px] font-bold tracking-[-0.01em] text-[color:var(--tc-2a0d14)]">
+            Activity
+            <ActivityIcon
+              aria-hidden="true"
+              strokeWidth={2.2}
+              className="size-[30px] text-[color:var(--tc-c4142f)]"
+            />
+          </h1>
+          <p className="mt-[8px] text-[16px] leading-[24px] text-[color:var(--tc-3a2a31)]">
+            Your activity history: confirmed transactions and maturity reminders
+            for your agreements, read from the chain index.
+          </p>
+        </div>
+        <AccountingExport className="pb-[2px]" />
       </header>
 
-      <div className="stat-grid mt-[12px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[323fr_182fr_172fr_189fr_422fr]">
+      <div className="stat-grid mt-[24px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[323fr_182fr_172fr_189fr_422fr]">
         <StatCard
           icon={Layers}
           label="Total Activity"
@@ -820,12 +824,21 @@ export default function ActivityPage() {
                 data-tab={t.id}
                 onClick={() => setTab(t.id)}
                 className={cn(
-                  "relative h-[34px] shrink-0 rounded-[11px] px-[20px] text-[14.5px] whitespace-nowrap",
+                  "relative isolate h-[34px] shrink-0 rounded-[11px] px-[20px] text-[14.5px] whitespace-nowrap transition-colors duration-300",
                   on
-                    ? "dash-accent font-semibold text-white"
+                    ? "font-semibold text-white"
                     : "dash-tile font-medium text-[color:var(--tc-1e0a10)]",
                 )}
               >
+                {on ? (
+                  // The selected tab's pill glides to the chosen tab.
+                  <motion.span
+                    aria-hidden="true"
+                    layoutId="activity-tab"
+                    transition={GLIDE}
+                    className="dash-accent absolute inset-0 -z-10 rounded-[11px]"
+                  />
+                ) : null}
                 {t.label}
               </button>
             );
