@@ -40,6 +40,8 @@ import {
   toLabInput,
 } from "./model";
 import { PortfolioRisk } from "./portfolio-risk";
+import { decodeNote, decodeScenario } from "./scenario-link";
+import { ShareScenario } from "./share-scenario";
 
 /** The model's cards, in the designed frame's glass. */
 function Card({
@@ -783,7 +785,11 @@ function ChainData({
 export default function RiskPage() {
   const [search] = useSearchParams();
   const loanId = search.get("loan");
-  const [inputs, setInputs] = useState<Inputs>(DEFAULT_INPUTS);
+  // A shared scenario link seeds the inputs once, when the Lab opens.
+  const [opened] = useState(() => decodeScenario(search));
+  const [inputs, setInputs] = useState<Inputs>(opened.inputs);
+  const [shocks, setShocks] = useState<number[]>(opened.shocks);
+  const linkNote = decodeNote(opened);
   const set = (patch: Partial<Inputs>) =>
     setInputs((i) => ({ ...i, ...patch }));
   const setProtector = (
@@ -847,18 +853,45 @@ export default function RiskPage() {
             />
           </div>
         </div>
-        <PortfolioRisk inputs={inputs} part="panels" />
+        <PortfolioRisk
+          inputs={inputs}
+          part="panels"
+          shocks={shocks}
+          onShocks={setShocks}
+        />
       </div>
 
       {loanId ? <ChainData id={loanId} onUse={set} /> : null}
 
       <Card aria-labelledby="inputs-title">
-        <h2
-          id="inputs-title"
-          className="scroll-mt-[20px] text-[20px] leading-[26px] font-bold text-[color:var(--tc-2a0d14)]"
-        >
-          Model inputs (assumptions)
-        </h2>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2
+            id="inputs-title"
+            className="scroll-mt-[20px] text-[20px] leading-[26px] font-bold text-[color:var(--tc-2a0d14)]"
+          >
+            Model inputs (assumptions)
+          </h2>
+          <ShareScenario
+            inputs={inputs}
+            shocks={shocks}
+            invalid={Boolean(parsed.errors)}
+          />
+        </div>
+        {opened.shared ? (
+          <p
+            role="status"
+            data-testid="scenario-link-note"
+            data-link-valid={linkNote ? "false" : "true"}
+            className={cn(
+              "mt-2 rounded-lg border p-3 text-sm",
+              linkNote
+                ? "border-warning/40 bg-warning-soft"
+                : "border-[color:var(--tc-dcc8d2)] bg-white/40",
+            )}
+          >
+            {linkNote ?? "Scenario opened from a shared link."}
+          </p>
+        ) : null}
         <p className="text-xs text-ink-muted">
           Amounts are in display units of the settlement asset; ADA is in ADA.
           Prices are in one quote currency of your choice.
