@@ -43,7 +43,7 @@ deploy-preprod manifest mode:
 # wallet seeds (scripts/adversarial/run-preprod-ledger.ps1 sets them).
 
 # Run balanced malicious transactions against the Preprod ledger
-test-adversarial out="evidence/stages/37/ledger-adversarial.json":
+test-adversarial out="evidence/preprod-attacks/core.json":
     @node --import tsx scripts/adversarial/preprod-ledger.ts {{quote(out)}}
 
 # Build the T01-T50 security report and Security Inspector manifest from a run log
@@ -123,7 +123,7 @@ test-ai: build-app
     cd server && SHIELD_AI_REAL=1 node --test ../tests/ai/inference.test.mjs
 
 # Sanitized, hash-linked security report and manifest from a regression log; fails on absent required proof
-evidence log commit out="evidence/stages/39/security-report.json":
+evidence log commit out="evidence/preprod-attacks/security-report.json":
     @node scripts/export-evidence.mjs --log {{quote(log)}} --commit {{quote(commit)}} --out {{quote(out)}}
     @node scripts/export-evidence.mjs --check
 

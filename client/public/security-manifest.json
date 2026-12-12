@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-11T19:11:08.890Z",
+  "generatedAt": "2026-12-12T07:16:21.885Z",
   "tested": {
     "commit": "b49ba9d9ce3c85184adb57732570ddee22d77797",
     "blueprintSha256": "f0eb4594f061e318f8f983b876b1bdf888ff4446a044cd3a570bcc429e12af75",
@@ -8,10 +8,11 @@
     "mcpSha256": "66f1409fe8922b1931880cdecdb73f7bbf2f22fdd4ce0b1246f53ae8eb3031f3",
     "runLogSha256": "8a55faa5a4fcf2f97fa11fba60339de46a958a9ca6a0ab4dde0bbb5861923283",
     "ledgerRunId": "40e94a83-7650-47c4-9a48-357d472c8974",
-    "followupLedgerRunId": "878d755e-791c-4ef1-8723-4dbd3300da74"
+    "followupLedgerRunId": "878d755e-791c-4ef1-8723-4dbd3300da74",
+    "settlementLedgerRunId": "d8d85d3c-6f2f-43de-9e24-0eec38ac47ad"
   },
   "code": {
-    "headCommit": "b49ba9d9ce3c85184adb57732570ddee22d77797",
+    "headCommit": "f3ac001b39835df6d15bc27800c30c8bf6c2249b",
     "contractSourcesUnchangedSinceTested": true,
     "blueprintMatchesTested": true,
     "deploymentBlueprintMatchesTested": true,
@@ -28,8 +29,8 @@
     "nodeTests": 100,
     "vitestFiles": 17,
     "devnetSections": 14,
-    "preprodAttacks": 44,
-    "preprodControls": 29
+    "preprodAttacks": 47,
+    "preprodControls": 33
   },
   "summary": {
     "total": 50,
@@ -39,15 +40,12 @@
     "missing": 0,
     "contractCritical": 37,
     "contractCriticalRejectionTests": 35,
-    "contractCriticalWithLedgerRejection": 33,
+    "contractCriticalWithLedgerRejection": 35,
     "contractCriticalAcceptanceTests": [
       "T27",
       "T50"
     ],
-    "withoutLedgerRejection": [
-      "T15",
-      "T18"
-    ],
+    "withoutLedgerRejection": [],
     "unresolvedCriticalOrHigh": 0
   },
   "budgets": {
@@ -765,6 +763,45 @@
           "step": "X: lender offer cancel",
           "txHash": "3829376484097d14337b2cd3413c5deeae1f6326ca99b947c2dc4a14383dffa0",
           "blockHeight": 5517470
+        }
+      ]
+    },
+    {
+      "label": "Settlement suite: early default claim, late repayment and a claim by the wrong party",
+      "runId": "d8d85d3c-6f2f-43de-9e24-0eec38ac47ad",
+      "startedAt": "2026-12-12T06:58:57.361Z",
+      "finishedAt": "2026-12-12T07:16:15.573Z",
+      "attacks": 3,
+      "rejectedInPhase2": 3,
+      "resumedAt": [
+        "2026-12-12T07:15:03.113Z"
+      ],
+      "superseded": [],
+      "phase1Contrast": {
+        "action": "claim (attack body, unsigned)",
+        "code": 3101,
+        "message": "Some signatures are missing. A signed transaction must carry signatures for all inputs locked by verification keys or a native script. Transaction may also need"
+      },
+      "controls": [
+        {
+          "step": "J: lender offer",
+          "txHash": "cb5adde83b13c00a8133c6148084ebeabff4f38d6e7fb6e810a558848d779fb9",
+          "blockHeight": 5519591
+        },
+        {
+          "step": "J: protector commitment",
+          "txHash": "987677525b028e1e78d088e12d3dae76b08be11629b126632194bf09b8782312",
+          "blockHeight": 5519592
+        },
+        {
+          "step": "J: borrower acceptance",
+          "txHash": "5ac57732103e28faba9fbec311e24d78bbd0a3aebdb5abd0d5530c2edc04d6d2",
+          "blockHeight": 5519593
+        },
+        {
+          "step": "J: default claim",
+          "txHash": "2542d5c0850f48e3ab5075e63252ba36f183e633a4c5d9ccf4d1b5c455c5cb2f",
+          "blockHeight": 5519642
         }
       ]
     }
@@ -1649,9 +1686,10 @@
       "result": "pass",
       "layers": [
         "aiken-context",
-        "offchain-builder"
+        "offchain-builder",
+        "preprod-ledger"
       ],
-      "ledgerRejection": false,
+      "ledgerRejection": true,
       "checks": [
         {
           "layer": "aiken-context",
@@ -1687,6 +1725,42 @@
           "detail": {
             "expected": true,
             "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "claim-before-maturity",
+          "result": "pass",
+          "detail": {
+            "mutation": "the lender's default claim with a real validity window from the current slot, 563 s before the maturity tick; signed by the lender",
+            "bodyHash": "5dbe56749ed3c0d909068d3ba1179b924c15f38262f6f68329dd0eaa68986135",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "repay-after-maturity",
+          "result": "pass",
+          "detail": {
+            "mutation": "the borrower's full repayment with a real validity window 343 s after the maturity tick; signed by the borrower",
+            "bodyHash": "9794e8a5e2c92f37b66d0b3b8380122b74b100036f370702dcff35d555bd592a",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
           }
         }
       ]
@@ -1875,9 +1949,10 @@
       "result": "pass",
       "layers": [
         "aiken-context",
-        "offchain-builder"
+        "offchain-builder",
+        "preprod-ledger"
       ],
-      "ledgerRejection": false,
+      "ledgerRejection": true,
       "checks": [
         {
           "layer": "aiken-context",
@@ -1931,6 +2006,24 @@
           "detail": {
             "expected": true,
             "observed": true
+          }
+        },
+        {
+          "layer": "preprod-ledger",
+          "ref": "claim-by-borrower",
+          "result": "pass",
+          "detail": {
+            "mutation": "a matured default claim funded, listed and signed by the borrower instead of the lender",
+            "bodyHash": "717e5e4d5a111e195189dbb884289f2d0eac84a633ab67949fba6f34c10eec15",
+            "evaluation": 3010,
+            "failedValidators": [
+              {
+                "index": 0,
+                "purpose": "spend"
+              }
+            ],
+            "submit": 3136,
+            "targetStillLive": true
           }
         }
       ]

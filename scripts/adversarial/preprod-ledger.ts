@@ -24,7 +24,17 @@
 // live PlutusV3 cost model, after the harness has reproduced the builder's
 // own hash exactly. Every other rule above applies unchanged.
 //
-// Usage: node --import tsx scripts/adversarial/preprod-ledger.ts <out.json> [stage37|followup]
+// The "settlement" suite adds ledger rejections for T15 and T18 on one
+// fresh agreement: the lender's claim before maturity, the borrower's
+// repayment after maturity and a claim funded and signed by the borrower.
+// The builder refuses all three, so each body comes from
+// scripts/ledger-rejection.ts, which removes those guards in a test-only
+// subclass; the result is recorded here under the same rules (evaluation
+// fails with the validator named, submit fails in phase 2, target still
+// live). The lender's honest claim at maturity is the control.
+//
+// Usage: node --import tsx scripts/adversarial/preprod-ledger.ts <out.json> [stage37|followup|settlement]
+import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { agreementId, decodeAbi, encodeAbi } from "@cushionlend/shared";
@@ -46,8 +56,13 @@ import { blake2b } from "@noble/hashes/blake2.js";
 
 const out = process.argv[2];
 const suite = process.argv[3] ?? "stage37";
-if (suite !== "stage37" && suite !== "followup" && suite !== "probe")
-  throw new Error("Suite must be stage37, followup or probe.");
+if (
+  suite !== "stage37" &&
+  suite !== "followup" &&
+  suite !== "settlement" &&
+  suite !== "probe"
+)
+  throw new Error("Suite must be stage37, followup, settlement or probe.");
 if (!out) throw new Error("usage: preprod-ledger.ts <out.json>");
 const API = process.env.SHIELD_API ?? "http://127.0.0.1:4011/api/v1";
 const GATEWAY =
@@ -500,10 +515,12 @@ const controls: { step: string; txHash: string; blockHeight: number | null }[] =
 let phase1: Record<string, unknown> | null = prior?.phase1Contrast ?? null;
 let boundary: Record<string, unknown> | null = prior?.boundaryControl ?? null;
 /** Records outside the attack list (kept across a resumed run). */
+type LoanRef = { loanRef: string; loanId: string; version: string };
 const record: {
   f2LoanId?: string;
   counterfeitRef?: string;
   counterfeitStateRef?: string;
+  settlementLoan?: LoanRef;
 } =
   (
     prior as unknown as {
@@ -511,6 +528,7 @@ const record: {
         f2LoanId?: string;
         counterfeitRef?: string;
         counterfeitStateRef?: string;
+        settlementLoan?: LoanRef;
       };
     } | null
   )?.record ?? {};
@@ -1033,6 +1051,7 @@ try {
   unit = native.principalUnit;
 
   if (suite === "followup") await followup();
+  else if (suite === "settlement") await settlement();
   else if (suite === "probe") await probe();
   else await stage37();
 } finally {
@@ -2671,4 +2690,189 @@ async function probe() {
       big,
     )}`,
   );
+}
+
+/* ---------------- Settlement suite (T15, T18) ---------------- */
+
+type CaseError = { code: number; message: string; data: string } | null;
+type CaseRecord = {
+  case: string;
+  signer: string;
+  bodyHash: string;
+  tipMs: string;
+  maturityMs: string;
+  phase1Unsigned: { accepted: boolean; error: CaseError };
+  signedEvaluation: { accepted: boolean; error: CaseError };
+  phase2Signed: { accepted: boolean; error: CaseError };
+};
+
+/**
+ * One case of scripts/ledger-rejection.ts against the live agreement. The
+ * child gets the lender and borrower seeds by environment only; its record
+ * (public hashes, references and errors) is appended to a JSON-lines file
+ * next to the run record and converted into an attack entry here.
+ */
+async function rejectionCase(
+  id: string,
+  tests: string[],
+  kind: "early-claim" | "late-repay" | "wrong-role-claim",
+  action: string,
+  mutation: (c: CaseRecord) => string,
+  loan: LoanRef,
+) {
+  if (
+    attacks.some(
+      (a) => a.id === id && a.verdict === "rejected-phase-2" && !a.supersededBy,
+    )
+  )
+    return;
+  const log = `${(out as string).replace(/\.json$/, "")}.cases.jsonl`;
+  const lines = () =>
+    existsSync(log)
+      ? readFileSync(log, "utf8")
+          .split("\n")
+          .filter((l) => l.trim())
+      : [];
+  const before = lines().length;
+  const child = spawnSync(
+    process.execPath,
+    [
+      "--import",
+      "tsx",
+      "scripts/ledger-rejection.ts",
+      kind,
+      loan.loanRef,
+      loan.loanId,
+      log,
+    ],
+    {
+      env: {
+        ...process.env,
+        SHIELD_LENDER_SEED: process.env.SHIELD_TEST_WALLET_SEED,
+        SHIELD_BORROWER_SEED: process.env.SHIELD_BORROWER_SEED,
+      },
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+  const after = lines();
+  if (after.length <= before)
+    throw new Error(
+      `${id}: the ${kind} case wrote no record (exit ${child.status}): ${(child.stderr ?? "").slice(-800)}`,
+    );
+  const c = JSON.parse(after.at(-1) as string) as CaseRecord;
+  const failed = [
+    ...(c.signedEvaluation.error?.data ?? "").matchAll(
+      /"validator":(\{[^}]*\})/g,
+    ),
+  ].map(
+    (m) => JSON.parse(m[1] as string) as { purpose: string; index: number },
+  );
+  const stillLive = await live(loan.loanRef);
+  const ev = c.signedEvaluation.error;
+  const sub = c.phase2Signed;
+  const entry: Attack = {
+    id,
+    tests,
+    action,
+    mutation: mutation(c),
+    target: loan.loanRef,
+    signer: role(c.signer),
+    bodyHash: c.bodyHash,
+    evaluation: {
+      code: ev?.code ?? null,
+      failed,
+      message: (ev?.message ?? "evaluation succeeded").slice(0, 160),
+    },
+    submit: {
+      accepted: sub.accepted,
+      code: sub.error?.code ?? null,
+      message: (sub.error?.message ?? "accepted").slice(0, 160),
+    },
+    targetStillLive: stillLive,
+    verdict:
+      !sub.accepted &&
+      sub.error?.code === 3136 &&
+      ev?.code === 3010 &&
+      stillLive
+        ? "rejected-phase-2"
+        : "UNEXPECTED",
+  };
+  attacks.push(entry);
+  if (!phase1 && c.phase1Unsigned.error)
+    phase1 = {
+      action: `${action} (attack body, unsigned)`,
+      code: c.phase1Unsigned.error.code,
+      message: c.phase1Unsigned.error.message.slice(0, 160),
+    };
+  save();
+  console.log(
+    `${entry.verdict} ${id} [${tests.join(",")}] eval=${entry.evaluation.code} ${JSON.stringify(failed)} submit=${entry.submit.code}`,
+  );
+  if (sub.accepted)
+    throw new Error(`${id}: the ledger ACCEPTED a malicious transaction.`);
+}
+
+async function settlement() {
+  for (const key of [lender, borrower, protector]) await ensureCollateral(key);
+  let jHash = done("J: borrower acceptance");
+  if (!jHash) {
+    const j = await offerAndAgreement("J", 10 * 60_000);
+    jHash = await honest("J: borrower acceptance", j.accept, [borrower]);
+  }
+  record.settlementLoan ??= await loanAt(jHash);
+  const loan = record.settlementLoan;
+  save();
+  const maturity = BigInt(
+    (await api<{ loan: { maturityMs: string } }>(`/loans/${loan.loanId}`)).loan
+      .maturityMs,
+  );
+  const ahead = (c: CaseRecord) =>
+    Math.round((Number(c.maturityMs) - Number(c.tipMs)) / 1000);
+  const after = (c: CaseRecord) =>
+    Math.round((Number(c.tipMs) - Number(c.maturityMs)) / 1000);
+
+  if (!attacks.some((a) => a.id === "claim-before-maturity")) {
+    if ((await tipMs()) + 150_000 >= Number(maturity))
+      throw new Error("Agreement J is too close to maturity for T15.");
+    await rejectionCase(
+      "claim-before-maturity",
+      ["T15"],
+      "early-claim",
+      "claim",
+      (c) =>
+        `the lender's default claim with a real validity window from the current slot, ${ahead(c)} s before the maturity tick; signed by the lender`,
+      loan,
+    );
+  }
+  await until(
+    "J maturity",
+    async () => ((await tipMs()) >= Number(maturity) + 1_000 ? true : null),
+    1_200_000,
+  );
+  await rejectionCase(
+    "repay-after-maturity",
+    ["T15"],
+    "late-repay",
+    "repay",
+    (c) =>
+      `the borrower's full repayment with a real validity window ${after(c)} s after the maturity tick; signed by the borrower`,
+    loan,
+  );
+  await rejectionCase(
+    "claim-by-borrower",
+    ["T18"],
+    "wrong-role-claim",
+    "claim",
+    () =>
+      "a matured default claim funded, listed and signed by the borrower instead of the lender",
+    loan,
+  );
+  if (!done("J: default claim")) {
+    const claim = await api<Built>("/build/claim", {
+      wallet: await plan(lender),
+      loan,
+    });
+    await honest("J: default claim", claim, [lender]);
+  }
 }

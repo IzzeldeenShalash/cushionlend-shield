@@ -11,9 +11,10 @@
 //
 // Usage:
 //   node scripts/export-evidence.mjs --log <run.log> --commit <sha>
-//        [--ledger evidence/stages/37/ledger-adversarial.json]
-//        [--ledger-followup evidence/stage38-followup/ledger-adversarial.json]
-//        [--out evidence/stages/37/security-report.json]
+//        [--ledger evidence/preprod-attacks/core.json]
+//        [--ledger-followup evidence/preprod-attacks/extended.json]
+//        [--ledger-settlement evidence/preprod-attacks/settlement.json]
+//        [--out evidence/preprod-attacks/security-report.json]
 //        [--manifest client/public/security-manifest.json]
 //   node scripts/export-evidence.mjs --check [--manifest <path>]
 // Exit 1 when a contract-critical test fails, evidence does not match the
@@ -127,6 +128,7 @@ const tested = {
   runLogSha256: sha256(logBytes),
   ledgerRunId: null,
   followupLedgerRunId: null,
+  settlementLedgerRunId: null,
 };
 if (!tested.blueprintSha256 || !tested.abiSha256)
   throw new Error("The run log has no artifact digests.");
@@ -167,17 +169,20 @@ for (const m of text.matchAll(/^Shield ([a-z ]+?) evidence (\{.*\})\s*$/gm))
 /* ---------------- Other inputs ---------------- */
 const loadRun = (path) =>
   existsSync(resolve(root, path)) ? JSON.parse(read(path)) : null;
-// The adversarial ledger run, and the follow-up run that added ledger
-// rejections for the tests the first run proved with Aiken contexts only.
-const ledger = loadRun(
-  opt("ledger", "evidence/stages/37/ledger-adversarial.json"),
-);
+// The adversarial ledger run, the follow-up run that added ledger
+// rejections for the tests the first run proved with Aiken contexts only,
+// and the settlement run (early claim, late repayment, wrong-role claim).
+const ledger = loadRun(opt("ledger", "evidence/preprod-attacks/core.json"));
 const followup = loadRun(
-  opt("ledger-followup", "evidence/stage38-followup/ledger-adversarial.json"),
+  opt("ledger-followup", "evidence/preprod-attacks/extended.json"),
+);
+const settlement = loadRun(
+  opt("ledger-settlement", "evidence/preprod-attacks/settlement.json"),
 );
 tested.ledgerRunId = ledger?.runId ?? null;
 tested.followupLedgerRunId = followup?.runId ?? null;
-const runs = [ledger, followup].filter(Boolean);
+tested.settlementLedgerRunId = settlement?.runId ?? null;
+const runs = [ledger, followup, settlement].filter(Boolean);
 // A superseded attempt was replaced by a corrected one (it never reached
 // the validators in phase 2 because of a harness defect); it is reported,
 // never counted as a pass.
@@ -527,6 +532,14 @@ const report = {
           ),
         ]
       : []),
+    ...(settlement
+      ? [
+          runSummary(
+            settlement,
+            "Settlement suite: early default claim, late repayment and a claim by the wrong party",
+          ),
+        ]
+      : []),
   ],
   findings,
   tests,
@@ -559,7 +572,7 @@ function runSummary(run, label) {
   };
 }
 
-const outPath = opt("out", "evidence/stages/37/security-report.json");
+const outPath = opt("out", "evidence/preprod-attacks/security-report.json");
 const json = `${JSON.stringify(report, null, 2)}\n`;
 writeFileSync(resolve(root, outPath), json);
 writeFileSync(resolve(root, MANIFEST), json);

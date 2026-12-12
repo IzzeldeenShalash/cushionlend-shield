@@ -3,9 +3,9 @@
 # nothing is printed. Needs the relay, the loopback gateway, MongoDB, the
 # indexer and the API server on 127.0.0.1:4011.
 param(
-  [string]$Out = 'D:\Projects\CushionLend Shield\evidence\stages\37\ledger-adversarial.json',
+  [string]$Out = 'D:\Projects\CushionLend Shield\evidence\preprod-attacks\core.json',
   [string]$Gateway = 'http://127.0.0.1:4888/api/v1/',
-  [ValidateSet('stage37', 'followup', 'probe')][string]$Suite = 'stage37'
+  [ValidateSet('stage37', 'followup', 'settlement', 'probe')][string]$Suite = 'stage37'
 )
 $ErrorActionPreference = 'Stop'
 $tools = 'D:\Projects\.cushionlend-shield-tools'

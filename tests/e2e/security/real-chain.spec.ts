@@ -26,9 +26,12 @@ type Run = {
 const load = (path: string) =>
   JSON.parse(readFileSync(`${root}${path}`, "utf8")) as Run;
 const runs = [
-  load("evidence/stages/37/ledger-adversarial.json"),
+  load("evidence/preprod-attacks/core.json"),
   ...(report.tested.followupLedgerRunId
-    ? [load("evidence/stage38-followup/ledger-adversarial.json")]
+    ? [load("evidence/preprod-attacks/extended.json")]
+    : []),
+  ...(report.tested.settlementLedgerRunId
+    ? [load("evidence/preprod-attacks/settlement.json")]
     : []),
 ];
 const ledger = runs[0] as Run;
@@ -50,6 +53,8 @@ test("real Preprod: the report matches the live deployment and its ledger run", 
   expect(lane.loanAuthPolicy).toBe(report.deployment.loanAuthPolicy);
   expect(report.tested.ledgerRunId).toBe(ledger.runId);
   if (runs[1]) expect(report.tested.followupLedgerRunId).toBe(runs[1].runId);
+  if (report.tested.settlementLedgerRunId)
+    expect(report.tested.settlementLedgerRunId).toBe(runs.at(-1)?.runId);
 
   const controls = [];
   for (const c of runs.flatMap((r) => r.controls)) {
