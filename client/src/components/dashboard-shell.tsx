@@ -31,6 +31,10 @@ import ribbon from "../assets/dashboard/ribbon.webp";
 import sideWave from "../assets/dashboard/side-wave.webp";
 import { useActivity } from "../features/activity/activity-context";
 import { AssistantDock } from "../features/assistant/assistant-dock";
+import {
+  CommandPalette,
+  PaletteButton,
+} from "../features/palette/command-palette";
 import { useWallet } from "../features/wallet/wallet-context";
 import { openWalletPanel, WalletPanel } from "../features/wallet/wallet-panel";
 import { useOnline } from "../lib/chain-events";
@@ -430,16 +434,7 @@ function MobileNav() {
 function SearchBar() {
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        input.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  // Ctrl+K / Cmd+K opens the command palette (CommandPalette).
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const q = input.current?.value.trim() ?? "";
@@ -466,9 +461,7 @@ function SearchBar() {
           placeholder="Search loans, positions, transactions..."
           className="min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-[color:var(--tc-3d2a31)] focus:outline-none"
         />
-        <kbd className="dash-tile relative hidden h-[26px] items-center rounded-[9px] px-[9px] font-sans text-[14px] font-semibold text-[color:var(--tc-2a1218)] sm:flex">
-          ⌘K
-        </kbd>
+        <PaletteButton />
       </form>
     </search>
   );
@@ -767,6 +760,7 @@ export function DashboardShell() {
         </div>
       </div>
       <AssistantDock />
+      <CommandPalette />
     </div>
   );
 }
