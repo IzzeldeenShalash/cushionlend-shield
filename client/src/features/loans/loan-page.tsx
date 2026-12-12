@@ -30,6 +30,7 @@ import { MaturityStatus } from "../default/maturity";
 import { FreshnessNote } from "../market/market-page";
 import { duration, ownerOf, units, when } from "../market/model";
 import { useWallet } from "../wallet/wallet-context";
+import { MaturityReminder } from "./maturity-reminder";
 import {
   type LoanView,
   roleOf,
@@ -164,6 +165,11 @@ export default function LoanPage() {
           <div className="mt-[8px] flex flex-col gap-2">
             <FreshnessNote freshness={detail.data.freshness} />
             <MaturityStatus loan={loan} nowMs={now.data ?? null} />
+            <MaturityReminder
+              loan={loan}
+              nowMs={now.data ?? null}
+              borrower={role === "borrower"}
+            />
           </div>
         </ScreenHeader>
         <div className="mt-[14px] grid grid-cols-2 gap-[10px] sm:gap-[16px] xl:grid-cols-4">

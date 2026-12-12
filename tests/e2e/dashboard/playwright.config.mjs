@@ -8,7 +8,7 @@ const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 // reference design's size (design/dashboard-reference.png) and on a phone.
 export default defineConfig({
   testDir: ".",
-  testMatch: /dashboard\.spec\.ts$/,
+  testMatch: /\.spec\.ts$/,
   outputDir: "../../../design/playwright-output",
   fullyParallel: false,
   workers: 1,

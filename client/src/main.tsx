@@ -26,6 +26,8 @@ const PUBLIC = {
   "/documentation": lazy(() => import("./routes/home/documentation-page")),
   "/security": lazy(() => import("./routes/home/security-page")),
   "/protocol-status": lazy(() => import("./routes/home/protocol-status-page")),
+  // Check any transaction: public, no wallet needed.
+  "/check": lazy(() => import("./routes/home/check-page")),
 };
 const Pending = lazy(() => import("./routes/pending"));
 const NotFound = lazy(() => import("./routes/not-found"));

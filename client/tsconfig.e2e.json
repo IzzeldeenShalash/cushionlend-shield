@@ -25,6 +25,7 @@
     "../tests/e2e/cleanup",
     "../tests/e2e/positions",
     "../tests/e2e/explorer",
+    "../tests/e2e/dashboard",
     "../tests/e2e/risk",
     "../tests/e2e/visualizer",
     "../tests/e2e/assistant",
