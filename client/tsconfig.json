@@ -20,6 +20,8 @@
     "src/features/loans/reminders.ts",
     "src/features/loans/extend.ts",
     "src/features/loans/health.ts",
+    "src/features/loans/repayment-plan.ts",
+    "src/features/market/ladder.ts"
     "src/features/assistant/coach.ts",
     "src/features/report/accounting.ts",
     "src/features/report/summary.ts",
