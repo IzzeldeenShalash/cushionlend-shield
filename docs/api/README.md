@@ -62,6 +62,16 @@ from `PROVIDER_RATE_LIMIT`, which reports the chain provider's limit).
 | `POST /api/v1/requests/challenges` | A short-lived, single-use nonce for one address and one request action (`post` with its exact terms, or `cancel` with the request ID), and the exact text to sign with CIP-30 signData |
 | `POST /api/v1/requests` | Post a request with the borrower's CIP-8 proof over the post text; at most 3 open per wallet, open for at most 30 days |
 | `DELETE /api/v1/requests/{id}` | Cancel one of the wallet's open requests with its proof over the cancel text; the request is deleted |
+| `GET /api/v1/push/config` | Whether phone push, the weekly digest and Telegram delivery are configured, and the VAPID public key |
+| `POST /api/v1/push/challenges` | A short-lived, single-use nonce and the exact text to sign for one push or digest action |
+| `POST /api/v1/push/subscribe` | Register this browser's push subscription for a wallet, with its CIP-8 proof |
+| `POST /api/v1/push/unsubscribe` | Remove this device's subscription, with the wallet's proof |
+| `POST /api/v1/push/device` | Whether this device's endpoint is registered, and for which address |
+| `GET /api/v1/digest?address=` | Index: the weekly digest of one address |
+| `GET /api/v1/digest/status?address=` | Whether the address receives the weekly digest, and whether a Telegram chat is linked |
+| `POST /api/v1/digest/opt-in` | Turn the weekly digest on, with the wallet's proof |
+| `POST /api/v1/digest/opt-out` | Turn it off and unlink any chat, with the wallet's proof |
+| `POST /api/v1/digest/telegram` | A one-time code to send to the Telegram bot, with the wallet's proof |
 | `GET /api/v1/events` | Server-sent index notices |
 | `GET /api/v1/events/since` | Polling fallback with the same notices |
 | `POST /api/v1/build/offer` | Builder: unsigned body posting a lending offer from the caller's wallet outputs |
@@ -85,6 +95,50 @@ return at most 100 items.
 
 Request and response shapes for every endpoint are in
 [openapi.json](openapi.json).
+
+## Phone notifications and weekly digest
+
+Off unless the server has VAPID keys (`PUSH_VAPID_PUBLIC_KEY`,
+`PUSH_VAPID_PRIVATE_KEY`, `PUSH_SUBJECT`) and the index; see the
+[configuration guide](../operations/configuration.md#phone-notifications-and-weekly-digest).
+`GET /api/v1/push/config` says which parts are on, and the Notifications page
+shows "Not configured on this server" otherwise.
+
+**Subscribing.** On the user's click the browser asks for notification
+permission, subscribes with the server's public key, and the wallet signs
+"Send CushionLend alerts for this wallet to this device: <nonce>" with CIP-30
+`signData`. The nonce is single-use, bound to the address and the action, and
+expires after five minutes, exactly as for the leaderboard; the proof is
+verified with the same CIP-8 verifier and only its digest is stored. The
+endpoint must be a known browser push service over HTTPS (Google, Mozilla,
+Microsoft or Apple), so the server cannot be pointed at any other host. One
+device follows one wallet; a wallet keeps at most five devices.
+Unsubscribing takes its own proof.
+
+**Sending.** Every 30 seconds the server reads what the indexer recorded
+since its last pass and, for subscribed wallets, pushes repayments (full and
+partial), claims after maturity and a protector's returned reserve, worded
+as the in-app notifications; then maturity reminders within 24 hours and
+within 1 hour. Each message is recorded once per wallet before it is sent,
+so a restart or a second pass never repeats it; events older than 48 hours
+are not pushed. Payloads are encrypted for the browser (RFC 8291
+`aes128gcm`) and signed with VAPID (RFC 8292), using Node's own crypto. A
+push service answering 404 or 410 deletes the subscription at once.
+
+**Weekly digest.** A wallet that signed "Send me the weekly CushionLend
+digest: <nonce>" gets one notification per ISO week, from Monday 08:00 UTC,
+that opens `/app/digest`: loans due in the next 7 days, repayments and claims
+in the last 7 days, and how many open offers take protection. Offer watches
+live in the browser, so the digest does not count matching offers. The week
+is marked before sending, so it is sent once per wallet and week.
+
+**Telegram.** Only when `TELEGRAM_BOT_TOKEN` is set. After opting in to the
+digest, the user signs "Link a Telegram chat to my weekly CushionLend
+digest: <nonce>", the app shows a one-time code (ten minutes, single use) and
+a `t.me` link, and the user sends the code to the bot in a private chat. The
+server polls the bot for messages (it takes no webhook), links that chat and
+sends the digest there as plain text. `/stop` in the chat, or turning the
+digest off, unlinks it. The token is never logged or served.
 
 ## Local AI assistant
 

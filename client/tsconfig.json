@@ -51,6 +51,7 @@
     "src/features/credit/milestones.ts",
     "src/features/status/lag.ts",
     "src/features/reserves/model.ts",
-    "src/features/loans/timeline.ts"
+    "src/features/loans/timeline.ts",
+    "src/features/push/push-model.ts"
   ]
 }

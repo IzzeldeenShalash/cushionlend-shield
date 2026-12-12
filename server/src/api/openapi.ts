@@ -1,6 +1,21 @@
 import { z } from "zod";
 import { DescribeBody } from "../ai/describe.js";
 import { API_ERROR_CODES } from "../middleware/envelope.js";
+import {
+  DigestProofBody,
+  DigestQuery,
+  DigestStatusView,
+  DigestView,
+  PushChallengeBody,
+  PushChallengeView,
+  PushConfigView,
+  PushDeviceBody,
+  PushDeviceView,
+  PushSubscribeBody,
+  PushSubscriptionView,
+  PushUnsubscribeBody,
+  TelegramCodeView,
+} from "./push-schemas.js";
 import { ReservesQuery, ReservesView } from "./reserves.js";
 import {
   AnalyticsView,
@@ -150,6 +165,21 @@ export function openApiDocument() {
         "200": ok(data, summary),
         ...errors(400, 429, 503, ...extra),
       },
+    },
+  });
+  const post = (
+    summary: string,
+    body: z.ZodType,
+    data: z.ZodType,
+    statuses: number[],
+  ) => ({
+    post: {
+      summary,
+      requestBody: {
+        required: true,
+        content: { "application/json": { schema: json(body, "input") } },
+      },
+      responses: { "200": ok(data, summary), ...errors(...statuses) },
     },
   });
   return {
@@ -612,6 +642,63 @@ export function openApiDocument() {
           },
         },
       },
+      "/api/v1/push/config": read(
+        "Whether phone push (Web Push), the weekly digest and its Telegram delivery are configured on this server, with the VAPID public key the browser subscribes with. Never a private key or token.",
+        PushConfigView,
+        [],
+      ),
+      "/api/v1/push/challenges": post(
+        'A short-lived, single-use nonce for one address and one action, and the exact message the wallet signs with CIP-30 signData: "Send CushionLend alerts for this wallet to this device: <nonce>", "Stop CushionLend alerts for this wallet on this device: <nonce>", "Send me the weekly CushionLend digest: <nonce>", "Stop the weekly CushionLend digest: <nonce>" or "Link a Telegram chat to my weekly CushionLend digest: <nonce>".',
+        PushChallengeBody,
+        PushChallengeView,
+        [400, 429, 503],
+      ),
+      "/api/v1/push/subscribe": post(
+        "Register this browser's push subscription for the address, with the CIP-8 proof by its payment key over the subscribe message. The endpoint must be a known browser push service. One device follows one wallet; a wallet keeps at most five devices, the oldest replaced.",
+        PushSubscribeBody,
+        PushSubscriptionView,
+        [400, 403, 409, 429, 503],
+      ),
+      "/api/v1/push/unsubscribe": post(
+        "Remove this device's subscription from the address, with the proof over the unsubscribe message.",
+        PushUnsubscribeBody,
+        PushSubscriptionView,
+        [400, 403, 409, 429, 503],
+      ),
+      "/api/v1/push/device": post(
+        "Whether this device's push endpoint is registered, and for which address. The endpoint is known only to its device.",
+        PushDeviceBody,
+        PushDeviceView,
+        [400, 429, 503],
+      ),
+      "/api/v1/digest": read(
+        "The weekly digest of one address from indexed agreements: loans due in the next 7 days, repayments and claims in the last 7 days, and the count of open offers that take protection.",
+        DigestView,
+        query(DigestQuery),
+      ),
+      "/api/v1/digest/status": read(
+        "Whether one address receives the weekly digest, and whether a Telegram chat is linked",
+        DigestStatusView,
+        query(DigestQuery),
+      ),
+      "/api/v1/digest/opt-in": post(
+        "Send the weekly digest to this address's registered devices (and linked Telegram chat), with the proof over the digest-on message. Sent once per ISO week.",
+        DigestProofBody,
+        DigestStatusView,
+        [400, 403, 409, 429, 503],
+      ),
+      "/api/v1/digest/opt-out": post(
+        "Stop the weekly digest, with the proof over the digest-off message. The opt-in and any linked chat are deleted.",
+        DigestProofBody,
+        DigestStatusView,
+        [400, 403, 409, 429, 503],
+      ),
+      "/api/v1/digest/telegram": post(
+        "A one-time code (ten minutes) to send to the server's Telegram bot, which links that private chat to this address's digest. Needs the proof over the Telegram link message and an existing digest opt-in. Only when the server has a bot token.",
+        DigestProofBody,
+        TelegramCodeView,
+        [400, 403, 409, 429, 503],
+      ),
       "/api/v1/build/refinance": {
         post: {
           summary:

@@ -62,6 +62,7 @@ const Activity = lazy(() => import("./features/activity/activity-page"));
 const Notifications = lazy(
   () => import("./features/activity/notifications-page"),
 );
+const Digest = lazy(() => import("./features/push/digest-page"));
 const Settings = lazy(() => import("./features/settings/settings-page"));
 const Security = lazy(() => import("./features/security/security-page"));
 const Dashboard = lazy(() => import("./features/dashboard/dashboard-page"));
@@ -97,6 +98,8 @@ const DESIGNED: Record<string, React.ComponentType> = {
   "/app/activity": Activity,
   // Added with the owner's design (spec/DECISIONS.md): the in-app inbox.
   "/app/notifications": Notifications,
+  // The weekly digest the phone notification opens, in the same frame.
+  "/app/digest": Digest,
   "/app/market/new": NewOffer,
   "/app/market": Market,
   "/app/protection": Protection,

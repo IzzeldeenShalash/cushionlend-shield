@@ -12,6 +12,11 @@ export const REDACTED_PATHS = [
   "*.cbor",
   "*.witness",
   "*.signature",
+  "*.privateKey",
+  "*.PUSH_VAPID_PRIVATE_KEY",
+  "*.TELEGRAM_BOT_TOKEN",
+  "*.token",
+  "*.endpoint",
 ];
 
 export function createLogger(level = process.env.LOG_LEVEL ?? "info") {

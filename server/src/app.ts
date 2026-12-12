@@ -19,13 +19,14 @@ import { leaderboardRouter } from "./api/leaderboard.js";
 import { listingsRouter } from "./api/listings.js";
 import { openApiDocument } from "./api/openapi.js";
 import { pricingRouter } from "./api/pricing.js";
+import { pushRouter } from "./api/push.js";
 import {
   type PublicDeployment,
   publicDeployment,
   readRouter,
 } from "./api/read.js";
-import { reservesRouter } from "./api/reserves.js";
 import { requestsRouter } from "./api/requests.js";
+import { reservesRouter } from "./api/reserves.js";
 import { simulateRouter } from "./api/simulate.js";
 import type { ServerConfig } from "./config.js";
 import { errorHandler, notFound, requestId } from "./middleware/envelope.js";
@@ -41,9 +42,10 @@ import { PricingService } from "./services/analytics/pricing.js";
 import type { BuilderService } from "./services/builder.js";
 import { LeaderboardService } from "./services/leaderboard.js";
 import { ListingService } from "./services/listings.js";
+import { PushService } from "./services/push.js";
 import type { ReadService } from "./services/read.js";
-import { ReservesService } from "./services/reserves.js";
 import { RequestService } from "./services/requests.js";
+import { ReservesService } from "./services/reserves.js";
 
 export type AppOptions = {
   /** Repository root used to resolve the deployment manifest. */
@@ -69,6 +71,11 @@ export type AppOptions = {
   leaderboard?: LeaderboardService | null;
   /** Loan request board; by default on the read index's database. */
   requests?: RequestService | null;
+  /**
+   * Phone push and the weekly digest; by default on the read index's
+   * database, with the configured VAPID keys (none: push is off).
+   */
+  push?: PushService | null;
   /** Local AI assistant; defaults to the configured (or disabled) model. */
   assistant?: AssistantService;
   guide?: GuideService;
@@ -147,6 +154,20 @@ export function createApp(config: ServerConfig, options: AppOptions) {
     limit: limits.evaluate,
     windowMs: 60_000,
   });
+  const push =
+    options.push !== undefined
+      ? options.push
+      : read
+        ? new PushService(read.db, read.scope, {
+            vapid: config.push ?? null,
+            origin: config.clientOrigin,
+          })
+        : null;
+  const pushWrites = rateLimit({
+    name: "push",
+    limit: limits.evaluate,
+    windowMs: 60_000,
+  });
 
   const requests =
     options.requests !== undefined
@@ -188,6 +209,9 @@ export function createApp(config: ServerConfig, options: AppOptions) {
   app.use("/api/v1/requests", (request, response, next) =>
     request.method === "GET" ? next() : requestWrites(request, response, next),
   );
+  app.use(/^\/api\/v1\/(?:push|digest)/, (request, response, next) =>
+    request.method === "GET" ? next() : pushWrites(request, response, next),
+  );
   app.use(
     "/api/v1",
     rateLimit({ name: "read", limit: limits.read, windowMs: 60_000 }),
@@ -208,6 +232,12 @@ export function createApp(config: ServerConfig, options: AppOptions) {
   app.use(listingsRouter(config.network, listings));
   app.use(leaderboardRouter(config.network, leaderboard));
   app.use(requestsRouter(config.network, requests));
+  app.use(
+    pushRouter(config.network, push, {
+      push: Boolean(config.push),
+      telegram: Boolean(config.telegram),
+    }),
+  );
   app.use(simulateRouter(config.network));
   const assistant =
     options.assistant ??

@@ -13,7 +13,6 @@ import {
   ReceiptText,
   Settings,
   ShieldCheck,
-  Smartphone,
   Store,
   Wallet,
 } from "lucide-react";
@@ -33,6 +32,7 @@ import {
   useChainNow,
   useLoanPositions,
 } from "../loans/model";
+import { PhoneSettings } from "../push/phone-settings";
 import { useWallet } from "../wallet/wallet-context";
 import { useActivity } from "./activity-context";
 import type { Notification } from "./model";
@@ -46,13 +46,16 @@ import {
   useClock,
   whenOf,
 } from "./present";
+import { SettingRow, Switch } from "./setting-controls";
 
 /*
  * Notifications (design/notifications-reference.png): the in-app inbox of
  * confirmed transitions and maturity reminders for the agreements the wallet
  * is party to or watches (MCP F22). Read and dismiss marks, filters and the
- * reminder preference stay in this browser. Nothing is sent by email or
- * push, so those channels are shown as not offered rather than switchable.
+ * reminder preference stay in this browser. Nothing is sent by email, so
+ * that channel is shown as not offered. Phone notifications (Web Push) and
+ * the weekly digest are switched on with a wallet signature where the
+ * server is configured for them (features/push).
  */
 
 /* ----------------------------------------------------------------- groups */
@@ -131,82 +134,6 @@ function sentence(n: Notification, amount: Amount | undefined): string {
     default:
       return `${n.body}`;
   }
-}
-
-/* ----------------------------------------------------------------- switch */
-
-function Switch({
-  label,
-  checked,
-  onChange,
-  disabled,
-  testId,
-}: {
-  label: string;
-  checked: boolean;
-  onChange?: (on: boolean) => void;
-  disabled?: boolean;
-  testId?: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      disabled={disabled}
-      data-testid={testId}
-      onClick={() => onChange?.(!checked)}
-      className={cn(
-        "relative h-[26px] w-[46px] shrink-0 rounded-full transition-colors disabled:cursor-not-allowed",
-        checked
-          ? "bg-[linear-gradient(180deg,var(--tc-c4183d),var(--tc-8f0c26))] shadow-[inset_0_1px_2px_rgb(0_0_0/0.25)]"
-          : "bg-[color:var(--tc-e4d3da)] shadow-[inset_0_1px_2px_rgb(0_0_0/0.12)]",
-        disabled && !checked && "opacity-70",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute top-[3px] size-[20px] rounded-full bg-white shadow-[0_1px_3px_color-mix(in_oklab,var(--tc-2a0d14)_35%,transparent)] transition-[left]",
-          checked ? "left-[23px]" : "left-[3px]",
-        )}
-      />
-    </button>
-  );
-}
-
-function SettingRow({
-  icon: Icon,
-  label,
-  note,
-  children,
-}: {
-  icon: LucideIcon;
-  label: string;
-  note?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <li className="flex min-h-[37px] items-center gap-[14px]">
-      <Icon
-        aria-hidden="true"
-        strokeWidth={1.7}
-        className="size-[22px] shrink-0 text-[color:var(--tc-b3123a)]"
-      />
-      <span className="min-w-0 flex-1">
-        <span className="block text-[15px] leading-[19px] text-[color:var(--tc-1e0a10)]">
-          {label}
-        </span>
-        {note ? (
-          <span className="block text-[12.5px] leading-[16px] text-[color:var(--tc-3a2a31)]">
-            {note}
-          </span>
-        ) : null}
-      </span>
-      {children}
-    </li>
-  );
 }
 
 /* ------------------------------------------------------------------ cards */
@@ -795,16 +722,11 @@ export default function NotificationsPage() {
             >
               <Switch label="Email notifications" checked={false} disabled />
             </SettingRow>
-            <SettingRow
-              icon={Smartphone}
-              label="Push Notifications"
-              note="Not offered"
-            >
-              <Switch label="Push notifications" checked={false} disabled />
-            </SettingRow>
+            <PhoneSettings />
           </ul>
           <p className="mt-[8px] text-[12.5px] leading-[17px] text-[color:var(--tc-3a2a31)]">
-            Nothing is sent by email or push; in-app delivery is not guaranteed.
+            Nothing is sent by email. Phone notifications, when on, go through
+            your browser's push service; no delivery is guaranteed.
           </p>
         </Panel>
       </div>

@@ -47,7 +47,10 @@ const pwa = VitePWA({
   },
   workbox: {
     globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
-    globIgnores: ["**/three-vendor-*.js", "**/scene3d-*.js"],
+    // push-sw.js is imported by the worker itself (stored with it, not in
+    // the precache): phone notification and click handlers only.
+    globIgnores: ["**/three-vendor-*.js", "**/scene3d-*.js", "**/push-sw.js"],
+    importScripts: ["/push-sw.js"],
     navigateFallback: "/index.html",
     navigateFallbackDenylist: [/^\/api\//, /^\/health/],
     cleanupOutdatedCaches: true,
