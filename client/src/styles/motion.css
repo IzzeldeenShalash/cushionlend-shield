@@ -187,16 +187,14 @@
 }
 
 /* ------------------------------------------------------------------ charts */
-/* Charts draw from left to right as a screen opens. */
+/* Charts fade up into place as a screen opens. */
 .route-enter svg[role="img"] {
-  animation: chart-reveal 1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+  animation: chart-reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
 }
 @keyframes chart-reveal {
   from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
+    opacity: 0;
+    transform: translateY(12px);
   }
 }
 

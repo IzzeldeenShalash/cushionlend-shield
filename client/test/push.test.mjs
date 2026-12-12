@@ -301,7 +301,7 @@ test("the worker shows the pushed message and opens its app page", async () => {
     "Your loan 00000000…00000a has been fully repaid.",
   );
   assert.equal(w.shown[0].options.tag, "abc123");
-  assert.equal(w.shown[0].options.icon, "/icons/icon-192.png");
+  assert.equal(w.shown[0].options.icon, "/icons/shield-192.png");
   assert.equal(w.shown[0].options.data.url, `/app/loans/${"0".repeat(63)}a`);
   // A click with no window open opens one at the page.
   let closed = 0;

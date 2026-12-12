@@ -8,6 +8,7 @@ import { decodeAbi, encodeAbi } from "@cushionlend/shared";
 import { expect, type Page, type Route } from "@playwright/test";
 import manifest from "../../../deployments/preprod.json" with { type: "json" };
 import golden from "../../fixtures/abi/v1.json" with { type: "json" };
+import { settled } from "../fixtures/settled";
 import { PREPROD_WALLET, type Row, TestWallet } from "../wallet/harness";
 
 export const UNIT = manifest.native.principalUnit;
@@ -385,6 +386,7 @@ export async function connect(page: Page) {
 }
 
 export async function accessible(page: Page) {
+  await settled(page);
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

@@ -10,6 +10,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { buildSelfPayment, decodeWalletUtxo } from "@cushionlend/shared/xray";
 import { expect, type Page, type Route, test } from "@playwright/test";
 import manifest from "../../../deployments/preprod.json" with { type: "json" };
+import { settled } from "../fixtures/settled";
 import { PREPROD_WALLET, type Row, TestWallet } from "../wallet/harness";
 
 const shots = fileURLToPath(
@@ -216,6 +217,7 @@ async function connect(page: Page) {
 }
 
 async function accessible(page: Page) {
+  await settled(page);
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
@@ -592,6 +594,7 @@ function pricing(url: URL) {
 }
 
 async function panelAccessible(page: Page) {
+  await settled(page);
   const result = await new AxeBuilder({ page })
     .include('[data-testid="pricing-history"]')
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

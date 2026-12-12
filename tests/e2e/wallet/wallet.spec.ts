@@ -7,6 +7,7 @@ import {
   decodeWalletUtxo,
 } from "@cushionlend/shared/xray";
 import { expect, type Page, test } from "@playwright/test";
+import { settled } from "../fixtures/settled";
 import { PREPROD_WALLET, TestWallet, type WalletMode } from "./harness";
 
 const seed = process.env.SHIELD_TEST_WALLET_SEED;
@@ -124,6 +125,7 @@ test("funded Preprod wallet: proof, balance, collateral warning, account switch 
   );
   await expect(page.getByTestId("collateral-note")).toBeVisible();
   await expect(buildButton(page)).toBeEnabled();
+  await settled(page);
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
@@ -318,6 +320,7 @@ test("actual Preprod transaction: exact X-Ray, explicit approval, pending then c
   // Nothing is signed or sent until the user approves.
   expect(wallet.submitted).toEqual([]);
   await page.screenshot({ path: `${shots}xray-review.png`, fullPage: true });
+  await settled(page);
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

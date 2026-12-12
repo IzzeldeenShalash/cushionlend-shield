@@ -39,8 +39,8 @@
       title: text(message.title, 80, "CushionLend Shield"),
       options: {
         body: text(message.body, 300, "You have a new notification."),
-        icon: "/icons/icon-192.png",
-        badge: "/icons/icon-192.png",
+        icon: "/icons/shield-192.png",
+        badge: "/icons/shield-192.png",
         tag:
           typeof message.tag === "string" && /^[\w-]{1,64}$/.test(message.tag)
             ? message.tag

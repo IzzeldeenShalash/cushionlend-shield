@@ -24,16 +24,15 @@ import {
   WavesHorizontal,
   X,
 } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { type FormEvent, Suspense, useId, useRef, useState } from "react";
 import {
-  type FormEvent,
-  Suspense,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
+  Link,
+  NavLink,
+  useLocation,
+  useNavigate,
+  useOutlet,
+} from "react-router";
 import { useClientConfig } from "../app/config-context";
 import { useHealth } from "../app/health";
 import ribbon from "../assets/dashboard/ribbon.webp";
@@ -56,6 +55,7 @@ import {
   EASE_OUT,
   GLIDE,
   scrollAreaToTop,
+  useReducedMotionPref,
   useSmoothScroll,
 } from "../lib/motion";
 import { BrandMark } from "./brand";
@@ -695,27 +695,40 @@ export function Backdrop() {
 }
 
 /**
- * Each screen glides in from just below and its panels follow in a short
- * cascade (see .route-enter). Movement only: text keeps its full contrast
- * from the first frame.
+ * Screens cross-fade: the old one fades up and away, then the new one
+ * fades up into place while its panels follow in a short cascade (see
+ * .route-enter). The leaving screen keeps its own content (useOutlet), and
+ * the content area returns to the top between the two.
  */
 function RouteEnter() {
   const { pathname } = useLocation();
-  // The content area is the scroller: each screen opens at its top.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on each new screen
-  useEffect(() => {
-    scrollAreaToTop(document.getElementById("main"));
-  }, [pathname]);
+  const outlet = useOutlet();
+  const still = useReducedMotionPref();
   return (
-    <motion.div
-      key={pathname}
-      className="route-enter"
-      initial={{ y: 18 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5, ease: EASE_OUT }}
+    <AnimatePresence
+      mode="wait"
+      initial={false}
+      onExitComplete={() => scrollAreaToTop(document.getElementById("main"))}
     >
-      <Outlet />
-    </motion.div>
+      <motion.div
+        key={pathname}
+        className="route-enter"
+        initial={still ? false : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={
+          still
+            ? { opacity: 1, transition: { duration: 0 } }
+            : {
+                opacity: 0,
+                y: -10,
+                transition: { duration: 0.15, ease: "easeIn" },
+              }
+        }
+        transition={{ duration: still ? 0 : 0.34, ease: EASE_OUT }}
+      >
+        {outlet}
+      </motion.div>
+    </AnimatePresence>
   );
 }
 

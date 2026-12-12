@@ -1,5 +1,11 @@
 import { Palette, RotateCcw } from "lucide-react";
-import { animate, motion, useMotionValue } from "motion/react";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useTransform,
+} from "motion/react";
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -43,11 +49,15 @@ const shortest = (from: number, to: number) => {
   return from + (d > 180 ? d - 360 : d);
 };
 
+/** How often the whole site recolours while the knob is dragged. */
+const RECOLOUR_MS = 120;
+
 /**
  * A hue wheel: drag the knob, click the ring, or use the arrow keys. The
- * knob turns on the GPU and glides the short way round; while dragging, the
- * site recolours at most once a frame and the choice is kept when the
- * pointer lets go.
+ * knob and the centre swatch follow the pointer every frame from motion
+ * values (no re-render). The whole site, which is costly to recolour,
+ * follows a few times a second while dragging and exactly on release, when
+ * the choice is kept.
  */
 function Wheel({
   theme,
@@ -57,52 +67,79 @@ function Wheel({
   onChange: (t: Theme) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState<number | null>(null);
-  const frame = useRef(0);
-  const hue = drag ?? theme.hue;
+  const dragging = useRef<number | null>(null);
+  const last = useRef(0);
+  const timer = useRef(0);
+  // The knob's turn, unwrapped so it always takes the short way round.
   const turn = useMotionValue(theme.hue);
+  // The centre swatch and the knob take the hue under the knob, live.
+  const tone = useRef(theme.intensity);
+  tone.current = theme.intensity;
+  const swatch = useMotionValue(accentHex(theme));
+  useMotionValueEvent(turn, "change", (t) =>
+    swatch.set(accentHex({ hue: norm(t), intensity: tone.current })),
+  );
+  useEffect(() => {
+    swatch.set(
+      accentHex({ hue: norm(turn.get()), intensity: theme.intensity }),
+    );
+  }, [theme.intensity, swatch, turn]);
+  const hex = useTransform(swatch, (c) => c.toUpperCase());
+  const [label, setLabel] = useState(theme.hue);
   // Follow outside changes (presets, the picker, the assistant) by gliding.
   useEffect(() => {
-    if (drag !== null) return;
-    const to = shortest(turn.get(), theme.hue);
-    const run = animate(turn, to, SPRING);
+    if (dragging.current !== null) return;
+    setLabel(theme.hue);
+    const run = animate(turn, shortest(turn.get(), theme.hue), SPRING);
     return () => run.stop();
-  }, [theme.hue, drag, turn]);
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  }, [theme.hue, turn]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const hueAt = (e: PointerEvent) => {
     const box = ref.current?.getBoundingClientRect();
-    if (!box) return hue;
+    if (!box) return theme.hue;
     const dx = e.clientX - (box.left + box.width / 2);
     const dy = e.clientY - (box.top + box.height / 2);
     return norm((Math.atan2(dx, -dy) * 180) / Math.PI);
   };
   const round = (h: number) => Math.round(norm(h) * 10) / 10;
   const set = (h: number) => onChange({ ...theme, hue: round(h) });
-  /** Shows a hue while dragging: knob now, site colours on the next frame. */
-  const preview = (h: number, glide: boolean) => {
-    setDrag(h);
+  /** Recolours the site now, or soon if it was recoloured a moment ago. */
+  const recolour = () => {
+    const wait = RECOLOUR_MS - (performance.now() - last.current);
+    if (timer.current) return;
+    timer.current = window.setTimeout(
+      () => {
+        timer.current = 0;
+        last.current = performance.now();
+        if (dragging.current !== null)
+          applyTheme({ ...theme, hue: round(dragging.current) });
+      },
+      Math.max(0, wait),
+    );
+  };
+  const move = (h: number, glide: boolean) => {
+    dragging.current = h;
     const to = shortest(turn.get(), h);
     if (glide) animate(turn, to, SPRING);
     else turn.set(to);
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() =>
-      applyTheme({ ...theme, hue: round(h) }),
-    );
+    recolour();
   };
   const finish = () => {
-    if (drag === null) return;
-    cancelAnimationFrame(frame.current);
-    const h = drag;
-    setDrag(null);
+    const h = dragging.current;
+    if (h === null) return;
+    dragging.current = null;
+    window.clearTimeout(timer.current);
+    timer.current = 0;
+    setLabel(round(h));
     set(h);
   };
   const onKey = (e: KeyboardEvent) => {
     const step = e.shiftKey ? 30 : 5;
     const next =
       e.key === "ArrowRight" || e.key === "ArrowUp"
-        ? hue + step
+        ? theme.hue + step
         : e.key === "ArrowLeft" || e.key === "ArrowDown"
-          ? hue - step
+          ? theme.hue - step
           : e.key === "Home"
             ? 0
             : e.key === "End"
@@ -112,8 +149,7 @@ function Wheel({
     e.preventDefault();
     set(next);
   };
-  const shown = { ...theme, hue: round(hue) };
-  const accent = accentHex(shown);
+  const shown = { ...theme, hue: round(label) };
   const name = presetName(shown);
   return (
     <div
@@ -122,11 +158,11 @@ function Wheel({
       style={{ width: SIZE, height: SIZE }}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
-        preview(hueAt(e), true);
+        move(hueAt(e), true);
       }}
       onPointerMove={(e) => {
         if (e.currentTarget.hasPointerCapture(e.pointerId))
-          preview(hueAt(e), false);
+          move(hueAt(e), false);
       }}
       onPointerUp={finish}
       onPointerCancel={finish}
@@ -141,35 +177,43 @@ function Wheel({
         }}
       />
       <div className="dash-glass absolute inset-[34px] flex flex-col items-center justify-center rounded-full text-center">
-        <span
+        <motion.span
           aria-hidden="true"
-          className="relative z-[2] size-[46px] rounded-full shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_6px_16px_rgb(0_0_0/0.18)] transition-[background-color] duration-200"
-          style={{ backgroundColor: accent }}
+          className="relative z-[2] size-[46px] rounded-full shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_6px_16px_rgb(0_0_0/0.18)]"
+          style={{ backgroundColor: swatch }}
         />
         <span className="relative z-[2] mt-[8px] text-[15px] font-bold text-[color:var(--tc-2a0d14)]">
           {name ?? "Custom"}
         </span>
-        <span className="figures relative z-[2] text-[12.5px] text-[color:var(--tc-5a464e)]">
-          {accent.toUpperCase()}
-        </span>
+        <motion.span className="figures relative z-[2] text-[12.5px] text-[color:var(--tc-5a464e)]">
+          {hex}
+        </motion.span>
       </div>
       {/* The knob rides a turning arm: one rotation, drawn by the GPU. */}
       <motion.div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 will-change-transform"
         style={{ rotate: turn }}
       >
-        <div
+        <motion.div
           role="slider"
           tabIndex={0}
           aria-label="Theme hue"
           aria-valuemin={0}
           aria-valuemax={359}
-          aria-valuenow={Math.round(hue)}
-          aria-valuetext={`${Math.round(hue)} degrees${name ? `, ${name}` : ""}`}
+          aria-valuenow={Math.round(label)}
+          aria-valuetext={`${Math.round(label)} degrees${name ? `, ${name}` : ""}`}
           data-testid="theme-wheel"
           onKeyDown={onKey}
-          className="pointer-events-auto absolute left-1/2 size-[30px] -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-[4px] border-white shadow-[0_2px_10px_rgb(0_0_0/0.35)] outline-offset-4 transition-[background-color,scale] duration-200 hover:scale-110 active:cursor-grabbing"
-          style={{ top: SIZE / 2 - R, backgroundColor: accent }}
+          whileHover={{ scale: 1.12 }}
+          whileTap={{ scale: 1.18 }}
+          transition={SPRING}
+          className="pointer-events-auto absolute left-1/2 size-[30px] cursor-grab rounded-full border-[4px] border-white shadow-[0_2px_10px_rgb(0_0_0/0.35)] outline-offset-4 active:cursor-grabbing"
+          style={{
+            top: SIZE / 2 - R,
+            x: "-50%",
+            y: "-50%",
+            backgroundColor: swatch,
+          }}
         />
       </motion.div>
     </div>

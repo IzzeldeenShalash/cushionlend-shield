@@ -187,6 +187,18 @@
  * above both, so text is never distorted. Elements must be positioned.
  */
 @layer base {
+  /* Every control eases between its states and presses softly. Base
+   * layer: a component's own transition or transform still wins. */
+  :where(.cl-dash) :where(a, button, [role="tab"], [role="option"], [role="switch"], summary, select, input, textarea, label) {
+    transition-property: color, background-color, border-color, outline-color,
+      box-shadow, opacity, transform, filter;
+    transition-duration: 0.25s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :where(.cl-dash) :where(button, [role="tab"], a[class*="rounded"]):active:not(:disabled) {
+    transform: scale(0.97);
+    transition-duration: 0.1s;
+  }
   /* A glass element is positioned, so its backdrop layer covers the element
    * itself and not (blurring it) its nearest positioned ancestor. Base
    * layer: absolute, fixed and sticky classes still win. */
@@ -414,31 +426,80 @@
 }
 
 /* ------------------------------------------------------------- live motion */
-/* The screen glides in (RouteEnter) and its panels follow in a short
- * cascade: transform only, so text contrast is never reduced mid-animation,
- * on one long ease-out that settles without passing its mark. */
+/* A screen fades up into place (RouteEnter) and its panels, figures, rows
+ * and list items follow in a short cascade, each fading up on one long
+ * ease-out that settles without passing its mark. Content that arrives
+ * later (data after a skeleton, new rows) fades up the same way when it
+ * appears. */
 .route-enter .dash-glass,
 .route-enter .glass {
   animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .route-enter :is(.dash-glass, .glass):nth-child(2) {
-  animation-delay: 0.04s;
+  animation-delay: 0.05s;
 }
 .route-enter :is(.dash-glass, .glass):nth-child(3) {
-  animation-delay: 0.08s;
+  animation-delay: 0.1s;
 }
 .route-enter :is(.dash-glass, .glass):nth-child(4) {
-  animation-delay: 0.12s;
+  animation-delay: 0.15s;
 }
 .route-enter :is(.dash-glass, .glass):nth-child(5) {
-  animation-delay: 0.16s;
+  animation-delay: 0.2s;
 }
 .route-enter :is(.dash-glass, .glass):nth-child(n + 6) {
-  animation-delay: 0.2s;
+  animation-delay: 0.25s;
+}
+.route-enter :is(.figures, tbody > tr, ul > li, ol > li, [role="option"]) {
+  animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.route-enter :is(tbody > tr, ul > li, ol > li):nth-child(2) {
+  animation-delay: 0.03s;
+}
+.route-enter :is(tbody > tr, ul > li, ol > li):nth-child(3) {
+  animation-delay: 0.06s;
+}
+.route-enter :is(tbody > tr, ul > li, ol > li):nth-child(4) {
+  animation-delay: 0.09s;
+}
+.route-enter :is(tbody > tr, ul > li, ol > li):nth-child(5) {
+  animation-delay: 0.12s;
+}
+.route-enter :is(tbody > tr, ul > li, ol > li):nth-child(n + 6) {
+  animation-delay: 0.15s;
 }
 @keyframes rise-in {
   from {
-    transform: translateY(14px);
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Pop-ups (wallet, menus as dialogs) fade and scale in, and out again:
+ * Radix waits for the closing animation before it removes them. The
+ * palette animates itself (Framer Motion). */
+[role="dialog"][data-state="open"]:not([data-testid="command-palette"]) {
+  animation: dialog-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[role="dialog"][data-state="closed"]:not([data-testid="command-palette"]) {
+  animation: dialog-out 0.18s ease-in forwards;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
   }
 }
 
