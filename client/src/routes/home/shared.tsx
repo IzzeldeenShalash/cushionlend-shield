@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Store,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   type CSSProperties,
   type HTMLAttributes,
@@ -41,7 +42,13 @@ import { type Translate, useT } from "../../i18n/context";
 import type { MessageKey } from "../../i18n/en";
 import { LanguagePicker } from "../../i18n/picker";
 import { cn } from "../../lib/cn";
-import { scrollAreaToTop, useSmoothScroll } from "../../lib/motion";
+import {
+  DURATION,
+  EASE_OUT,
+  REVEALS,
+  useReveals,
+  useScrollMemory,
+} from "../../lib/motion";
 
 /**
  * The public pages' frame (design/home-reference.png): the header with its
@@ -269,41 +276,48 @@ function FeaturesMenu({ current }: { current: boolean }) {
           )}
         />
       </button>
-      {open ? (
-        <div
-          id="features-menu"
-          className="dash-glass absolute top-[48px] start-0 z-40 w-[290px] rounded-[18px] bg-white/85 p-[8px]"
-        >
-          <Link
-            to="/features"
-            onClick={() => setOpen(false)}
-            className="relative z-[2] flex w-full items-center gap-[10px] rounded-[12px] px-[10px] py-[8px] text-start text-[15px] font-semibold text-[color:var(--tc-8a0f2a)] hover:bg-[color:var(--tc-f9e1e8)]"
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            id="features-menu"
+            variants={REVEALS.down}
+            initial="hidden"
+            animate="shown"
+            exit="hidden"
+            transition={{ duration: DURATION.quick, ease: EASE_OUT }}
+            className="dash-glass absolute top-[48px] start-0 z-40 w-[290px] rounded-[18px] bg-white/85 p-[8px]"
           >
-            {t("public.allFeatures")}
-            <ArrowRight
-              aria-hidden
-              className="ms-auto size-4 rtl:-scale-x-100"
-            />
-          </Link>
-          <ul className="relative z-[2]">
-            {FEATURES.map((f) => (
-              <li key={f.to}>
-                <Link
-                  to={f.to}
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-[10px] rounded-[12px] px-[10px] py-[7px] text-[15px] text-[color:var(--tc-2a0d14)] hover:bg-[color:var(--tc-f9e1e8)]"
-                >
-                  <f.icon
-                    aria-hidden
-                    className="size-[18px] text-[color:var(--tc-b3123a)]"
-                  />
-                  {featureText(t, f)[0]}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+            <Link
+              to="/features"
+              onClick={() => setOpen(false)}
+              className="relative z-[2] flex w-full items-center gap-[10px] rounded-[12px] px-[10px] py-[8px] text-start text-[15px] font-semibold text-[color:var(--tc-8a0f2a)] hover:bg-[color:var(--tc-f9e1e8)]"
+            >
+              {t("public.allFeatures")}
+              <ArrowRight
+                aria-hidden
+                className="ms-auto size-4 rtl:-scale-x-100"
+              />
+            </Link>
+            <ul className="relative z-[2]">
+              {FEATURES.map((f) => (
+                <li key={f.to}>
+                  <Link
+                    to={f.to}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-[10px] rounded-[12px] px-[10px] py-[7px] text-[15px] text-[color:var(--tc-2a0d14)] hover:bg-[color:var(--tc-f9e1e8)]"
+                  >
+                    <f.icon
+                      aria-hidden
+                      className="size-[18px] text-[color:var(--tc-b3123a)]"
+                    />
+                    {featureText(t, f)[0]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
@@ -395,15 +409,18 @@ const designZoom = (zoom: number): CSSProperties => ({
 export function HomeFrame({ children }: { children: ReactNode }) {
   const zoom = useDesignZoom();
   const t = useT();
-  // Each page mounts its own frame, so this runs once per page and per hash.
-  const { hash } = useLocation();
+  // Each page mounts its own frame: it opens at its top, at the #anchor it
+  // names, or where it was on Back and Forward. Its sections reveal as
+  // they scroll into view.
+  const { key, hash } = useLocation();
   const scroller = useRef<HTMLDivElement>(null);
-  useSmoothScroll(scroller);
+  const restore = useScrollMemory(scroller);
   useEffect(() => {
-    const target = hash ? document.getElementById(hash.slice(1)) : null;
-    if (target) target.scrollIntoView({ block: "start" });
-    else scrollAreaToTop(scroller.current);
-  }, [hash]);
+    void key;
+    void hash;
+    restore();
+  }, [key, hash, restore]);
+  useReveals(scroller, "#main > *");
   return (
     <div className="cl-dash cl-app">
       <GlassFilter />
@@ -429,7 +446,7 @@ export function HomeFrame({ children }: { children: ReactNode }) {
           <main
             id="main"
             tabIndex={-1}
-            className="route-enter flex flex-col gap-[72px] pb-10 focus:outline-none"
+            className="flex flex-col gap-[72px] pb-10 focus:outline-none"
           >
             {children}
           </main>

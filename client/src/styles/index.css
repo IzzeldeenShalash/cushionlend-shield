@@ -193,12 +193,12 @@
   :where(.cl-dash) :where(a, button, [role="tab"], [role="option"], [role="switch"], summary, select, input, textarea, label) {
     transition-property: color, background-color, border-color, outline-color,
       box-shadow, opacity, transform, filter;
-    transition-duration: 0.25s;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-duration: var(--motion-panel);
+    transition-timing-function: var(--motion-ease);
   }
   :where(.cl-dash) :where(button, [role="tab"], a[class*="rounded"]):active:not(:disabled) {
     transform: scale(0.97);
-    transition-duration: 0.1s;
+    transition-duration: var(--motion-press);
   }
   /* A glass element is positioned, so its backdrop layer covers the element
    * itself and not (blurring it) its nearest positioned ancestor. Base
@@ -215,7 +215,7 @@
   box-shadow:
     0 6px 6px color-mix(in oklab,var(--tc-6e1432) 8%,transparent),
     0 0 20px color-mix(in oklab,var(--tc-6e1432) 7%,transparent);
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-timing-function: var(--motion-ease);
   &::before {
     content: "";
     position: absolute;
@@ -246,7 +246,7 @@
   box-shadow:
     0 3px 4px color-mix(in oklab,var(--tc-6e1432) 7%,transparent),
     0 0 12px color-mix(in oklab,var(--tc-6e1432) 5%,transparent);
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-timing-function: var(--motion-ease);
   &::before {
     content: "";
     position: absolute;
@@ -421,58 +421,48 @@
 }
 
 /* ------------------------------------------------------------- live motion */
-/* A screen fades up into place (RouteEnter) and its panels, figures, rows
- * and list items follow in a short cascade, each fading up on one long
- * ease-out that settles without passing its mark. Content that arrives
- * later (data after a skeleton, new rows) fades up the same way when it
- * appears. */
-.route-enter .dash-glass,
-.route-enter .glass {
-  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+/* A screen fades up into place (RouteEnter) and its panels follow in a
+ * short cascade, rows and list items fading up a moment later, so the
+ * first content is there at once and the rest settles within half a
+ * second. Content that arrives later (data after a skeleton) fades up the
+ * same way when it appears. Timings: --motion-* in motion.css. */
+.route-enter :is(.dash-glass, .glass) {
+  animation: rise-in var(--motion-reveal) var(--motion-ease) backwards;
 }
 .route-enter :is(.dash-glass, .glass):nth-child(2) {
-  animation-delay: 0.05s;
+  animation-delay: calc(var(--motion-stagger) * 1);
 }
 .route-enter :is(.dash-glass, .glass):nth-child(3) {
-  animation-delay: 0.1s;
+  animation-delay: calc(var(--motion-stagger) * 2);
 }
 .route-enter :is(.dash-glass, .glass):nth-child(4) {
-  animation-delay: 0.15s;
+  animation-delay: calc(var(--motion-stagger) * 3);
 }
-.route-enter :is(.dash-glass, .glass):nth-child(5) {
-  animation-delay: 0.2s;
-}
-.route-enter :is(.dash-glass, .glass):nth-child(n + 6) {
-  animation-delay: 0.25s;
+.route-enter :is(.dash-glass, .glass):nth-child(n + 5) {
+  animation-delay: calc(var(--motion-stagger) * 4);
 }
 .route-enter :is(.figures, tbody > tr, ul > li, ol > li, [role="option"]) {
-  animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: fade-up var(--motion-reveal) var(--motion-ease) backwards;
 }
 .route-enter :is(tbody > tr, ul > li, ol > li):nth-child(2) {
-  animation-delay: 0.03s;
+  animation-delay: calc(var(--motion-stagger) * 0.5);
 }
 .route-enter :is(tbody > tr, ul > li, ol > li):nth-child(3) {
-  animation-delay: 0.06s;
+  animation-delay: calc(var(--motion-stagger) * 1);
 }
-.route-enter :is(tbody > tr, ul > li, ol > li):nth-child(4) {
-  animation-delay: 0.09s;
-}
-.route-enter :is(tbody > tr, ul > li, ol > li):nth-child(5) {
-  animation-delay: 0.12s;
-}
-.route-enter :is(tbody > tr, ul > li, ol > li):nth-child(n + 6) {
-  animation-delay: 0.15s;
+.route-enter :is(tbody > tr, ul > li, ol > li):nth-child(n + 4) {
+  animation-delay: calc(var(--motion-stagger) * 1.5);
 }
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(24px);
   }
 }
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
 }
 
@@ -480,10 +470,10 @@
  * Radix waits for the closing animation before it removes them. The
  * palette animates itself (Framer Motion). */
 [role="dialog"][data-state="open"]:not([data-testid="command-palette"]) {
-  animation: dialog-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: dialog-in var(--motion-panel) var(--motion-ease);
 }
 [role="dialog"][data-state="closed"]:not([data-testid="command-palette"]) {
-  animation: dialog-out 0.18s ease-in forwards;
+  animation: dialog-out var(--motion-quick) var(--motion-ease) forwards;
 }
 @keyframes dialog-in {
   from {
@@ -501,26 +491,30 @@
 /* Cards that act lift under the pointer; buttons press. */
 .cl-dash :is(a.dash-glass, button.dash-glass, a.dash-tile, label.dash-tile) {
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transform var(--motion-panel) var(--motion-ease),
+    box-shadow var(--motion-panel) var(--motion-ease);
 }
 .cl-dash :is(a.dash-glass, button.dash-glass, a.dash-tile, label.dash-tile):hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-lift);
 }
+/* Main calls to action grow a little under the pointer and press in. */
 .cl-dash .dash-accent {
   transition:
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.3s ease,
-    box-shadow 0.3s ease,
-    background-position 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transform var(--motion-panel) var(--motion-ease),
+    filter var(--motion-panel) var(--motion-ease),
+    box-shadow var(--motion-panel) var(--motion-ease),
+    background-position 0.9s var(--motion-ease);
 }
-.cl-dash :is(a, button).dash-accent:not(:disabled):hover {
-  transform: translateY(-1px);
-  filter: brightness(1.06);
+@media (hover: hover) {
+  .cl-dash :is(a, button).dash-accent:not(:disabled):hover {
+    transform: scale(1.03);
+    filter: brightness(1.06);
+  }
 }
 .cl-dash :is(a, button).dash-accent:not(:disabled):active {
-  transform: translateY(0) scale(0.98);
+  transform: scale(0.97);
+  transition-duration: var(--motion-press);
 }
 
 /* The silk rests: anything moving behind the glass panels makes the
@@ -552,7 +546,7 @@
 
 /* ------------------------------------------------------- Shield Assistant */
 .assistant-fab {
-  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.25, 1.2);
+  transition: transform var(--motion-quick) var(--motion-ease);
 }
 .assistant-fab:hover {
   transform: translateY(-3px) scale(1.06);
@@ -628,7 +622,7 @@
 }
 .assistant-panel {
   transform-origin: 100% 100%;
-  animation: assistant-in 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+  animation: assistant-in var(--motion-panel) var(--motion-ease) both;
 }
 @keyframes assistant-in {
   from {
@@ -636,7 +630,7 @@
   }
 }
 .assistant-bubble {
-  animation: rise-in 0.35s cubic-bezier(0.2, 0.75, 0.2, 1) backwards;
+  animation: fade-up var(--motion-panel) var(--motion-ease) backwards;
 }
 .typing-dot {
   width: 7px;

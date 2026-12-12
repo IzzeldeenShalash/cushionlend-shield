@@ -32,6 +32,7 @@ import { openWalletPanel } from "../features/wallet/wallet-panel";
 import { useFormat, useT } from "../i18n/context";
 import type { MessageKey } from "../i18n/en";
 import { cn } from "../lib/cn";
+import { reveal } from "../lib/motion";
 import {
   AMBER,
   CATEGORY_ICON,
@@ -130,20 +131,30 @@ function Hero() {
     >
       <div className="mt-[28px] grid items-center gap-[32px] lg:grid-cols-[1.15fr_1fr]">
         <div className="relative min-w-0 lg:ps-[48px]">
-          <p className="inline-flex h-[44px] items-center gap-[10px] rounded-full bg-[color:var(--tc-fde6ec)] px-[18px] text-[17px] font-semibold whitespace-nowrap text-[color:var(--tc-a3112e)] max-sm:h-[38px] max-sm:text-[15px]">
+          <p
+            {...reveal("up", 0)}
+            className="inline-flex h-[44px] items-center gap-[10px] rounded-full bg-[color:var(--tc-fde6ec)] px-[18px] text-[17px] font-semibold whitespace-nowrap text-[color:var(--tc-a3112e)] max-sm:h-[38px] max-sm:text-[15px]"
+          >
             <CardanoDots />
             {t("home.builtOn")}
           </p>
           <h1
+            {...reveal("up", 1)}
             id="hero"
             className="mt-[26px] text-[76px] leading-[80px] font-extrabold tracking-[-0.045em] text-[color:var(--tc-5c0b1e)] max-xl:text-[62px] max-xl:leading-[66px] max-sm:text-[46px] max-sm:leading-[50px]"
           >
             CushionLend Shield
           </h1>
-          <p className="mt-[22px] max-w-[640px] text-[24px] leading-[33px] tracking-[-0.01em] text-[color:var(--tc-2a0d14)] max-sm:text-[19px] max-sm:leading-[27px]">
+          <p
+            {...reveal("up", 2)}
+            className="mt-[22px] max-w-[640px] text-[24px] leading-[33px] tracking-[-0.01em] text-[color:var(--tc-2a0d14)] max-sm:text-[19px] max-sm:leading-[27px]"
+          >
             {t("home.leadShort")}
           </p>
-          <div className="mt-[40px] flex flex-wrap items-center gap-[20px]">
+          <div
+            {...reveal("up", 3)}
+            className="mt-[40px] flex flex-wrap items-center gap-[20px]"
+          >
             {connected ? (
               <Link
                 to="/app"
@@ -182,6 +193,7 @@ function Hero() {
           <button
             type="button"
             onClick={startTour}
+            {...reveal("up", 4)}
             data-testid="tour-start-home"
             className="mt-[22px] inline-flex items-center gap-[8px] rounded-full px-[4px] py-[6px] text-[15.5px] font-semibold text-[color:var(--tc-a3112e)] underline-offset-4 hover:underline"
           >
@@ -192,7 +204,7 @@ function Hero() {
             </span>
           </button>
         </div>
-        <div className="relative flex justify-center">
+        <div {...reveal("scale", 4)} className="relative flex justify-center">
           <span
             aria-hidden="true"
             className="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgb(240_120_150/0.35),transparent_68%)] blur-[20px]"
@@ -205,7 +217,10 @@ function Hero() {
           />
         </div>
       </div>
-      <ul className="mt-[56px] grid gap-[20px] sm:grid-cols-2 xl:grid-cols-4">
+      <ul
+        {...reveal("fade", 4)}
+        className="mt-[56px] grid gap-[20px] sm:grid-cols-2 xl:grid-cols-4"
+      >
         {cards.map((card) => (
           <li key={card.title}>
             <Link

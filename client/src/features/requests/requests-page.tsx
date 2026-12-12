@@ -16,6 +16,7 @@ import { RetryPanel } from "../../components/status";
 import { Skeleton } from "../../components/ui/primitives";
 import { useChainScope } from "../../lib/chain";
 import { cn } from "../../lib/cn";
+import { scrollToElement } from "../../lib/motion";
 import { Panel, Title } from "../dashboard/parts";
 import { isDemo } from "../demo/demo-mode";
 import { shortAddress } from "../leaderboard/board";
@@ -93,8 +94,7 @@ function RequestCard({
   const headingId = useId();
   const ref = useRef<HTMLLIElement>(null);
   useEffect(() => {
-    if (selected)
-      ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (selected) scrollToElement(ref.current, "center");
   }, [selected]);
   return (
     <li

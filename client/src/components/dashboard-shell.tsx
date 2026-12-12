@@ -52,11 +52,11 @@ import { LanguagePicker } from "../i18n/picker";
 import { useOnline } from "../lib/chain-events";
 import { cn } from "../lib/cn";
 import {
+  DURATION,
   EASE_OUT,
   GLIDE,
-  scrollAreaToTop,
   useReducedMotionPref,
-  useSmoothScroll,
+  useScrollMemory,
 } from "../lib/motion";
 import { BrandMark } from "./brand";
 import { NetworkInfoAlert, WrongNetworkBanner } from "./status";
@@ -697,10 +697,11 @@ export function Backdrop() {
 /**
  * Screens cross-fade: the old one fades up and away, then the new one
  * fades up into place while its panels follow in a short cascade (see
- * .route-enter). The leaving screen keeps its own content (useOutlet), and
- * the content area returns to the top between the two.
+ * .route-enter). The leaving screen keeps its own content (useOutlet).
+ * Between the two the content area goes to the new screen's top, or back
+ * to where it was on Back and Forward (restore).
  */
-function RouteEnter() {
+function RouteEnter({ restore }: { restore: () => void }) {
   const { pathname } = useLocation();
   const outlet = useOutlet();
   const still = useReducedMotionPref();
@@ -708,23 +709,23 @@ function RouteEnter() {
     <AnimatePresence
       mode="wait"
       initial={false}
-      onExitComplete={() => scrollAreaToTop(document.getElementById("main"))}
+      onExitComplete={() => requestAnimationFrame(restore)}
     >
       <motion.div
         key={pathname}
         className="route-enter"
-        initial={still ? false : { opacity: 0, y: 16 }}
+        initial={still ? false : { opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         exit={
           still
             ? { opacity: 1, transition: { duration: 0 } }
             : {
                 opacity: 0,
-                y: -10,
-                transition: { duration: 0.15, ease: "easeIn" },
+                y: -12,
+                transition: { duration: DURATION.quick, ease: EASE_OUT },
               }
         }
-        transition={{ duration: still ? 0 : 0.34, ease: EASE_OUT }}
+        transition={{ duration: still ? 0 : DURATION.reveal, ease: EASE_OUT }}
       >
         {outlet}
       </motion.div>
@@ -746,7 +747,7 @@ function RouteFallback() {
 export function DashboardShell() {
   const t = useT();
   const scroller = useRef<HTMLElement>(null);
-  useSmoothScroll(scroller);
+  const restore = useScrollMemory(scroller);
   return (
     <div className="cl-dash cl-app">
       <GlassFilter />
@@ -809,7 +810,7 @@ export function DashboardShell() {
           >
             <NetworkInfoAlert />
             <Suspense fallback={<RouteFallback />}>
-              <RouteEnter />
+              <RouteEnter restore={restore} />
             </Suspense>
           </main>
         </div>

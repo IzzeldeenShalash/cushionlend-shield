@@ -30,6 +30,7 @@ import { useT } from "../../i18n/context";
 import { useChainScope } from "../../lib/chain";
 import { cn } from "../../lib/cn";
 import { ada } from "../../lib/format";
+import { scrollToElement } from "../../lib/motion";
 import { chainKeys } from "../../query-keys";
 import { useCredit } from "../analytics/model";
 import {
@@ -870,11 +871,11 @@ export default function NewOfferPage() {
   useEffect(() => {
     if (!repeating || !draftKey) return;
     setErrors({});
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    scrollToElement(formRef.current, "center");
   }, [repeating, draftKey]);
 
   const focusForm = () => {
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    scrollToElement(formRef.current, "center");
     formRef.current?.querySelector<HTMLInputElement>("input")?.focus();
   };
 

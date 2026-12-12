@@ -1,13 +1,140 @@
 /*
- * Motion layer. Movement that matters is smooth and never overshoots: the
- * screens glide in, cards lift, pills glide (Framer Motion, lib/motion.tsx),
- * art floats over a halo, buttons shine under the pointer and charts reveal.
- * The backdrop behind the glass stays still: anything moving there makes the
- * browser redraw every panel's blur on every frame. Everything moves by
- * transform, opacity of decoration, or background only: text and its
- * contrast never change mid-animation. The reduced-motion rule in index.css
- * (the system setting, or Settings) stops all of it.
+ * Motion layer. One language for the whole app: the timings and the ease
+ * below are the CSS side of lib/motion.tsx (keep them in step). Content
+ * reveals fade up on one ease-out that settles without overshoot; frequent
+ * interactions answer within a quarter second; everything moves by opacity
+ * and transform, so layout never shifts. The reduced-motion rule in
+ * index.css (the system setting, or Settings) makes all of it instant, and
+ * reveals then show their content at once.
  */
+:root {
+  --motion-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --motion-press: 0.12s;
+  --motion-quick: 0.2s;
+  --motion-panel: 0.25s;
+  --motion-reveal: 0.6s;
+  --motion-stagger: 80ms;
+}
+
+/* ----------------------------------------------------------------- reveals */
+/* [data-reveal="up|down|left|right|scale|fade"] shows its element as it
+ * scrolls into view (useReveals, lib/motion.tsx), once. Hidden only while
+ * the observer runs (html[data-reveals]), so without it the content is
+ * simply there. --reveal-delay orders a hero's lines; lists inside a
+ * revealed group follow it in a short stagger. */
+html[data-reveals] [data-reveal]:not([data-shown]) {
+  opacity: 0;
+}
+html[data-reveals] [data-reveal][data-shown] {
+  animation: var(--reveal-name, reveal-up) var(--motion-reveal) var(--motion-ease)
+    var(--reveal-delay, 0s) backwards;
+}
+[data-reveal="down"] {
+  --reveal-name: reveal-down;
+}
+[data-reveal="left"] {
+  --reveal-name: reveal-left;
+}
+[data-reveal="right"] {
+  --reveal-name: reveal-right;
+}
+[data-reveal="scale"] {
+  --reveal-name: reveal-scale;
+}
+[data-reveal="fade"] {
+  --reveal-name: reveal-fade;
+}
+html[data-reveals]
+  :is([data-reveal][data-shown] :is(ul, ol), :is(ul, ol)[data-reveal][data-shown])
+  > li {
+  animation: reveal-up var(--motion-reveal) var(--motion-ease)
+    calc(var(--reveal-delay, 0s) + var(--motion-stagger)) backwards;
+}
+html[data-reveals]
+  :is([data-reveal][data-shown] :is(ul, ol), :is(ul, ol)[data-reveal][data-shown])
+  > li:nth-child(2) {
+  animation-delay: calc(var(--reveal-delay, 0s) + var(--motion-stagger) * 2);
+}
+html[data-reveals]
+  :is([data-reveal][data-shown] :is(ul, ol), :is(ul, ol)[data-reveal][data-shown])
+  > li:nth-child(3) {
+  animation-delay: calc(var(--reveal-delay, 0s) + var(--motion-stagger) * 3);
+}
+html[data-reveals]
+  :is([data-reveal][data-shown] :is(ul, ol), :is(ul, ol)[data-reveal][data-shown])
+  > li:nth-child(n + 4) {
+  animation-delay: calc(var(--reveal-delay, 0s) + var(--motion-stagger) * 4);
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes reveal-down {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes reveal-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes reveal-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes reveal-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------- state changes */
+/* A tab's content fades up as it takes over. */
+.cl-dash [role="tabpanel"]:not([hidden]) {
+  animation: reveal-fade var(--motion-quick) var(--motion-ease);
+}
+/* Disclosures open and close to their content's height (browsers that can
+ * animate to a natural height; the others open at once). */
+@supports (interpolate-size: allow-keywords) {
+  .cl-dash details {
+    interpolate-size: allow-keywords;
+  }
+  .cl-dash details::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      block-size var(--motion-panel) var(--motion-ease),
+      opacity var(--motion-panel) var(--motion-ease),
+      content-visibility var(--motion-panel) allow-discrete;
+  }
+  .cl-dash details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+/* --------------------------------------------------------------- scrolling */
+/* In-page links and "back to top" glide (native smooth scrolling on the
+ * area that scrolls); the wheel and touch keep the device's own scrolling.
+ * The reduced-motion rule turns the glide off. */
+.app-scroll,
+.cl-dash.cl-app main#main {
+  scroll-behavior: smooth;
+  scroll-padding-top: 16px;
+}
 
 /* ---------------------------------------------------------------- backdrop */
 /* A soft wash of the theme's colours, at rest. */
@@ -33,8 +160,8 @@
 /* Panels glow softly under the pointer; cards that act also lift (index.css). */
 .cl-dash :is(section, article, div, li, a, button, label).dash-glass {
   transition:
-    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow var(--motion-panel) var(--motion-ease),
+    transform var(--motion-panel) var(--motion-ease);
 }
 .cl-dash :is(section, article, div, li, a, button, label).dash-glass:hover {
   box-shadow:
@@ -49,7 +176,7 @@
 /* Cards that Framer Motion lifts (a damped spring) take no CSS transform
  * transition, which would drag behind the spring. */
 .cl-dash a.dash-glass.motion-lift {
-  transition: box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: box-shadow var(--motion-panel) var(--motion-ease);
 }
 
 /* --------------------------------------------------------------------- art */
@@ -157,7 +284,7 @@
 
 /* Icons in the sidebar ease forward under the pointer. */
 .cl-dash nav a svg {
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-panel) var(--motion-ease);
 }
 .cl-dash nav a:hover svg {
   transform: translateX(2px) scale(1.08);
@@ -166,7 +293,7 @@
 /* ------------------------------------------------------------------ charts */
 /* Charts fade up into place as a screen opens. */
 .route-enter svg[role="img"] {
-  animation: chart-reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+  animation: chart-reveal var(--motion-reveal) var(--motion-ease) var(--motion-stagger) backwards;
 }
 @keyframes chart-reveal {
   from {
@@ -195,10 +322,10 @@
  * settles. No overshoot anywhere. */
 .assistant-fab {
   transition:
-    left 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    right 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    bottom 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    left 0.6s var(--motion-ease),
+    right 0.6s var(--motion-ease),
+    bottom 0.6s var(--motion-ease),
+    transform 0.35s var(--motion-ease);
   cursor: grab;
 }
 .assistant-fab[data-dragging] {
@@ -206,7 +333,7 @@
   cursor: grabbing;
 }
 .assistant-land {
-  animation: assistant-land 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: assistant-land var(--motion-reveal) var(--motion-ease);
 }
 @keyframes assistant-land {
   from {
@@ -214,7 +341,7 @@
   }
 }
 .assistant-hint {
-  animation: hint-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hint-in var(--motion-reveal) var(--motion-ease) both;
 }
 @keyframes hint-in {
   from {

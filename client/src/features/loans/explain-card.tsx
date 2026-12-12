@@ -7,6 +7,7 @@ import {
   quietAction,
 } from "../../components/screen";
 import { cn } from "../../lib/cn";
+import { Collapse } from "../../lib/motion";
 import { openAssistant } from "../assistant/open";
 import { NATIVE_LANE } from "../market/model";
 import { type ExplainRole, explainAgreement } from "./explain";
@@ -64,9 +65,9 @@ export function ExplainLoan({
           />
         </button>
       </div>
-      <div id={bodyId} hidden={!open} data-testid="explain-body">
-        {open ? (
-          <div className="mt-[14px] flex flex-col gap-[14px] text-[color:var(--tc-2a0d14)]">
+      <div id={bodyId} data-testid="explain-body">
+        <Collapse open={open}>
+          <div className="flex flex-col gap-[14px] pt-[14px] text-[color:var(--tc-2a0d14)]">
             <p
               className="rounded-[14px] bg-[color:var(--tc-f7eef2)] px-[14px] py-[10px] text-[15.5px] leading-[23px] font-semibold"
               data-testid="explain-headline"
@@ -114,7 +115,7 @@ export function ExplainLoan({
               </span>
             </div>
           </div>
-        ) : null}
+        </Collapse>
       </div>
     </GlassPanel>
   );

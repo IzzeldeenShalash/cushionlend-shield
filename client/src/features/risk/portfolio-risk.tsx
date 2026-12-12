@@ -17,6 +17,7 @@ import {
 import { type FormEvent, useState } from "react";
 import { ScrollRegion } from "../../components/ui/primitives";
 import { cn } from "../../lib/cn";
+import { scrollToElement } from "../../lib/motion";
 import { useCredit } from "../analytics/model";
 import {
   isNative,
@@ -745,9 +746,7 @@ export function PortfolioRisk({
             aria-current={jump === j.id ? "true" : undefined}
             onClick={() => {
               setJump(j.id);
-              document
-                .getElementById(j.id)
-                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              scrollToElement(document.getElementById(j.id));
             }}
             className={cn(
               "relative flex h-[38px] shrink-0 items-center gap-[8px] rounded-[12px] px-[18px] text-[15px] whitespace-nowrap",

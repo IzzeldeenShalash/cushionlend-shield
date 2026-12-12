@@ -6,6 +6,7 @@ import { RetryPanel } from "../../components/status";
 import { Badge, ScrollRegion, Skeleton } from "../../components/ui/primitives";
 import { useNetworkInfo } from "../../lib/chain";
 import { cn } from "../../lib/cn";
+import { Collapse } from "../../lib/motion";
 import { prefersReducedMotion } from "../../lib/preferences";
 import { Panel } from "../dashboard/parts";
 import { InspectorPanels, InspectorStats, SECTIONS } from "./inspector-view";
@@ -492,7 +493,7 @@ function Row({ t }: { t: TestRow }) {
           className={`size-4 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
-      {open ? (
+      <Collapse open={open}>
         <div className="border-t border-line px-3 py-2 text-sm">
           <p>
             <span className="text-ink-muted">Expected:</span> {t.expected}.{" "}
@@ -533,7 +534,7 @@ function Row({ t }: { t: TestRow }) {
             ))}
           </ul>
         </div>
-      ) : null}
+      </Collapse>
     </li>
   );
 }

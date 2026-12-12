@@ -16,6 +16,7 @@ import {
   Store,
   Wallet,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import bellArt from "../../assets/dashboard/bell.webp";
@@ -25,6 +26,7 @@ import { useT } from "../../i18n/context";
 import type { MessageKey } from "../../i18n/en";
 import { useNetworkInfo } from "../../lib/chain";
 import { cn } from "../../lib/cn";
+import { DURATION, EASE_OUT, REVEALS } from "../../lib/motion";
 import { explorerLink, useCredit } from "../analytics/model";
 import { DAY, Panel, TICKER, Title, tokens } from "../dashboard/parts";
 import { AddressLabel } from "../labels/address-label";
@@ -253,51 +255,60 @@ function RowMenu({
           className="size-[20px]"
         />
       </button>
-      {open ? (
-        <div className="absolute top-[36px] right-0 z-20 flex w-[220px] flex-col rounded-[14px] border border-white/70 bg-white/95 p-[6px] shadow-[0_12px_32px_color-mix(in_oklab,var(--tc-2a0d14)_18%,transparent)] backdrop-blur-md">
-          {!read ? (
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            variants={REVEALS.down}
+            initial="hidden"
+            animate="shown"
+            exit="hidden"
+            transition={{ duration: DURATION.quick, ease: EASE_OUT }}
+            className="absolute top-[36px] right-0 z-20 flex w-[220px] flex-col rounded-[14px] border border-white/70 bg-white/95 p-[6px] shadow-[0_12px_32px_color-mix(in_oklab,var(--tc-2a0d14)_18%,transparent)] backdrop-blur-md"
+          >
+            {!read ? (
+              <button
+                type="button"
+                className={item}
+                onClick={() => {
+                  a.markRead(n.id);
+                  setOpen(false);
+                }}
+              >
+                Mark as read
+              </button>
+            ) : null}
+            {n.href ? (
+              <Link to={n.href} className={item}>
+                {n.kind === "offer"
+                  ? "Borrow with this offer"
+                  : n.kind === "request"
+                    ? "Open the loan request"
+                    : "Open the protection market"}
+              </Link>
+            ) : null}
+            {n.kind !== "offer" && n.kind !== "request" ? (
+              <Link to={`/app/loans/${n.loanId}`} className={item}>
+                Open agreement {short(n.loanId)}
+              </Link>
+            ) : null}
+            {link ? (
+              <a href={link} target="_blank" rel="noreferrer" className={item}>
+                View transaction on Cardanoscan
+              </a>
+            ) : null}
             <button
               type="button"
               className={item}
               onClick={() => {
-                a.markRead(n.id);
+                a.dismiss(n.id);
                 setOpen(false);
               }}
             >
-              Mark as read
+              Dismiss
             </button>
-          ) : null}
-          {n.href ? (
-            <Link to={n.href} className={item}>
-              {n.kind === "offer"
-                ? "Borrow with this offer"
-                : n.kind === "request"
-                  ? "Open the loan request"
-                  : "Open the protection market"}
-            </Link>
-          ) : null}
-          {n.kind !== "offer" && n.kind !== "request" ? (
-            <Link to={`/app/loans/${n.loanId}`} className={item}>
-              Open agreement {short(n.loanId)}
-            </Link>
-          ) : null}
-          {link ? (
-            <a href={link} target="_blank" rel="noreferrer" className={item}>
-              View transaction on Cardanoscan
-            </a>
-          ) : null}
-          <button
-            type="button"
-            className={item}
-            onClick={() => {
-              a.dismiss(n.id);
-              setOpen(false);
-            }}
-          >
-            Dismiss
-          </button>
-        </div>
-      ) : null}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

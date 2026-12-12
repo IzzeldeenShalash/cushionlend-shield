@@ -27,6 +27,7 @@ import { useT } from "../../i18n/context";
 import { apiGet } from "../../lib/api";
 import { useChainScope } from "../../lib/chain";
 import { cn } from "../../lib/cn";
+import { scrollToElement } from "../../lib/motion";
 import { chainKeys } from "../../query-keys";
 import { useAnalytics } from "../analytics/model";
 import {
@@ -1631,12 +1632,7 @@ export default function PositionsPage() {
             mine={Boolean(address && selected?.sellerAddress === address)}
             listable={sell.rows.length}
             connected={connected}
-            onSell={() =>
-              listable.current?.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-              })
-            }
+            onSell={() => scrollToElement(listable.current)}
           />
           <Scenarios
             listing={selected}

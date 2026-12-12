@@ -2,6 +2,7 @@ import { Copy, Link2, Share2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { cn } from "../../lib/cn";
+import { Collapse } from "../../lib/motion";
 import type { Inputs } from "./model";
 import { encodeScenario } from "./scenario-link";
 
@@ -79,8 +80,11 @@ export function ShareScenario({
           Fix the highlighted inputs to share this scenario.
         </p>
       ) : null}
-      {open && !invalid ? (
-        <div className="dash-tile flex w-full max-w-[560px] flex-col gap-2 rounded-[14px] p-3 sm:min-w-[420px]">
+      <Collapse
+        open={open && !invalid}
+        className="w-full max-w-[560px] sm:min-w-[420px]"
+      >
+        <div className="dash-tile flex w-full flex-col gap-2 rounded-[14px] p-3">
           <label
             htmlFor={fieldId}
             className="flex items-center gap-2 text-[13.5px] font-semibold text-[color:var(--tc-2a0d14)]"
@@ -129,7 +133,7 @@ export function ShareScenario({
             positions if they connect a wallet.
           </p>
         </div>
-      ) : null}
+      </Collapse>
     </div>
   );
 }

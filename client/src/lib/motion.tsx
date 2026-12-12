@@ -1,17 +1,74 @@
-import Lenis from "lenis";
-import { MotionConfig, type Transition } from "motion/react";
 import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  type Transition,
+} from "motion/react";
+import {
+  type CSSProperties,
   type ReactNode,
   type RefObject,
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useSyncExternalStore,
 } from "react";
+import { useLocation, useNavigationType } from "react-router";
 
 /**
- * The app's one motion language: eases that settle without overshoot, and
- * springs damped so they never bounce. Everything that moves uses these.
+ * The app's one motion language. Every timing, ease and reveal the app uses
+ * comes from here (and, for CSS, from the matching custom properties in
+ * styles/motion.css): content eases out on one curve that settles without
+ * overshoot, frequent interactions answer within a quarter second, and
+ * reveals take a little over half a second.
  */
-export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+export const EASE_OUT = [0.25, 1, 0.5, 1] as const;
+/** Seconds. Keep in step with --motion-* in styles/motion.css. */
+export const DURATION = {
+  /** A press, a hover. */
+  press: 0.12,
+  /** A pop-up or menu leaving, a tab's content swapping. */
+  quick: 0.2,
+  /** A panel opening, a row expanding, a menu arriving. */
+  panel: 0.25,
+  /** Content revealing: a screen, a section, a card. */
+  reveal: 0.6,
+} as const;
+/** Seconds between the items of a short group (cards, a hero's lines). */
+export const STAGGER = 0.08;
+/** How much of an element shows before it reveals (IntersectionObserver). */
+export const REVEAL_AMOUNT = 0.2;
+
+/** Entrance patterns: hidden and shown states for motion components. */
+export const REVEALS = {
+  /** Section headings, cards, content. */
+  up: { hidden: { opacity: 0, y: 28 }, shown: { opacity: 1, y: 0 } },
+  /** Things entering from above (menus under a header). */
+  down: { hidden: { opacity: 0, y: -14 }, shown: { opacity: 1, y: 0 } },
+  /** Split layouts, directional moves. Use sparingly. */
+  left: { hidden: { opacity: 0, x: -24 }, shown: { opacity: 1, x: 0 } },
+  right: { hidden: { opacity: 0, x: 24 }, shown: { opacity: 1, x: 0 } },
+  /** Illustrations, previews, small overlays. */
+  scale: {
+    hidden: { opacity: 0, scale: 0.95 },
+    shown: { opacity: 1, scale: 1 },
+  },
+  /** Appears without travelling. */
+  fade: { hidden: { opacity: 0 }, shown: { opacity: 1 } },
+} as const;
+
+/**
+ * Props that reveal an element as it scrolls into view (useReveals), step
+ * by step in a sequence: step n starts n staggers after the first. A
+ * hero reads in order: headline, supporting copy, actions, then the art.
+ */
+export function reveal(kind: keyof typeof REVEALS = "up", step = 0) {
+  return {
+    "data-reveal": kind,
+    style: { "--reveal-delay": `${step * STAGGER}s` } as CSSProperties,
+  };
+}
+
 /** A critically damped spring: quick, and it never passes its target. */
 export const SPRING: Transition = {
   type: "spring",
@@ -63,7 +120,7 @@ export function AppMotion({ children }: { children: ReactNode }) {
   return (
     <MotionConfig
       reducedMotion={reduce ? "always" : "never"}
-      transition={{ duration: 0.32, ease: EASE_OUT }}
+      transition={{ duration: DURATION.panel, ease: EASE_OUT }}
     >
       {children}
     </MotionConfig>
@@ -71,40 +128,203 @@ export function AppMotion({ children }: { children: ReactNode }) {
 }
 
 /**
- * Smooth, eased wheel scrolling for a scroll area (Lenis). Touch keeps the
- * device's own scrolling, nested scrollers and open pop-ups scroll natively,
- * and nothing is smoothed under reduced motion.
+ * Opens and closes a panel (an explanation, a row's details, a menu's
+ * list): its height follows the content and it fades as it moves. Closed,
+ * nothing is rendered, so focus and the reading order skip it. Instant under
+ * reduced motion.
  */
-export function useSmoothScroll(ref: RefObject<HTMLElement | null>) {
-  const reduce = useReducedMotionPref();
-  useEffect(() => {
-    const wrapper = ref.current;
-    if (!wrapper || reduce) return;
-    const lenis = new Lenis({
-      wrapper,
-      content: wrapper,
-      autoRaf: true,
-      lerp: 0.11,
-      allowNestedScroll: true,
-      // The page can grow after it opens (data, lazy screens): measure live.
-      naiveDimensions: true,
-      stopInertiaOnNavigate: true,
-      prevent: (node) =>
-        node.closest(
-          '[role="dialog"], [role="listbox"], [data-radix-popper-content-wrapper]',
-        ) !== null,
-    });
-    const top = () => lenis.scrollTo(0, { immediate: true, force: true });
-    window.addEventListener("shield:scroll-top", top);
-    return () => {
-      window.removeEventListener("shield:scroll-top", top);
-      lenis.destroy();
-    };
-  }, [ref, reduce]);
+export function Collapse({
+  open,
+  children,
+  id,
+  className,
+  ...rest
+}: {
+  open: boolean;
+  children: ReactNode;
+  id?: string;
+  className?: string;
+} & Record<`data-${string}`, string | undefined>) {
+  return (
+    <AnimatePresence initial={false}>
+      {open ? (
+        <motion.div
+          key="open"
+          id={id}
+          className={className}
+          {...rest}
+          style={{ overflow: "clip", overflowClipMargin: 8 }}
+          initial={{ height: 0, opacity: 0 }}
+          animate={{
+            height: "auto",
+            opacity: 1,
+            transition: {
+              height: { duration: DURATION.panel, ease: EASE_OUT },
+              opacity: {
+                duration: DURATION.panel,
+                ease: EASE_OUT,
+                delay: 0.04,
+              },
+            },
+          }}
+          exit={{
+            height: 0,
+            opacity: 0,
+            transition: { duration: DURATION.quick, ease: EASE_OUT },
+          }}
+        >
+          {children}
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
 }
 
-/** Moves a scroll area to its top at once, smooth scrolling or not. */
-export function scrollAreaToTop(el: HTMLElement | null | undefined) {
-  window.dispatchEvent(new Event("shield:scroll-top"));
-  el?.scrollTo(0, 0);
+/** "smooth", unless the user asked for less motion. */
+export function scrollBehavior(): ScrollBehavior {
+  return prefersReducedMotion() ? "auto" : "smooth";
+}
+
+/** Brings an element into view: glides there, or jumps under reduced motion. */
+export function scrollToElement(
+  el: Element | null | undefined,
+  block: ScrollLogicalPosition = "start",
+) {
+  el?.scrollIntoView({ block, behavior: scrollBehavior() });
+}
+
+/**
+ * Moves a scroll area to its top. Instant by default (a new screen); pass
+ * smooth for an explicit "back to top", which still jumps under reduced
+ * motion.
+ */
+export function scrollAreaToTop(
+  el: HTMLElement | null | undefined,
+  smooth = false,
+) {
+  el?.scrollTo({ top: 0, behavior: smooth ? scrollBehavior() : "instant" });
+}
+
+/** Scroll positions by history entry; frames remount, history does not. */
+const savedScroll = new Map<string, number>();
+/** The page was opened directly (a link, a reload) and not moved to yet. */
+let firstVisit = true;
+
+/**
+ * Remembers a scroll area's position per history entry and puts it back on
+ * the browser's Back and Forward, the way the window's own scrolling
+ * would. New visits start at the top, or at the #anchor they name (smoothly
+ * when it is a jump within the page, at once on a direct link). Call
+ * restore() once the new screen has rendered.
+ */
+export function useScrollMemory(ref: RefObject<HTMLElement | null>) {
+  const location = useLocation();
+  const kind = useNavigationType();
+  // Record the position of the entry being shown, as the user scrolls.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const key = location.key;
+    const save = () => savedScroll.set(key, el.scrollTop);
+    el.addEventListener("scroll", save, { passive: true });
+    return () => el.removeEventListener("scroll", save);
+  }, [ref, location.key]);
+  return useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const direct = firstVisit;
+    firstVisit = false;
+    const back = kind === "POP" ? savedScroll.get(location.key) : undefined;
+    if (back !== undefined) {
+      // The screen may still be filling in: try for a few frames.
+      let tries = 0;
+      const put = () => {
+        el.scrollTo({ top: back, behavior: "instant" });
+        if (Math.abs(el.scrollTop - back) > 2 && tries++ < 20)
+          requestAnimationFrame(put);
+      };
+      put();
+      return;
+    }
+    const target = location.hash
+      ? document.getElementById(decodeURIComponent(location.hash.slice(1)))
+      : null;
+    if (target)
+      target.scrollIntoView({
+        block: "start",
+        behavior: direct ? "instant" : scrollBehavior(),
+      });
+    else scrollAreaToTop(el);
+  }, [ref, kind, location.key, location.hash]);
+}
+
+/**
+ * Reveals [data-reveal] elements inside a scroll area as they come into
+ * view (once each; scrolling back leaves them shown). The hidden state only
+ * applies once this has started (html[data-reveals]), so the content is
+ * there if scripting or the observer fails, and under reduced motion
+ * everything shows at once.
+ */
+export function useReveals(
+  ref: RefObject<HTMLElement | null>,
+  /** Elements to treat as [data-reveal="up"] without marking them. */
+  auto?: string,
+) {
+  const reduce = useReducedMotionPref();
+  useLayoutEffect(() => {
+    const root = ref.current;
+    const html = document.documentElement;
+    if (!root || reduce || typeof IntersectionObserver === "undefined") {
+      delete html.dataset.reveals;
+      return;
+    }
+    const mark = () => {
+      if (!auto) return;
+      for (const el of root.querySelectorAll<HTMLElement>(auto))
+        if (!el.dataset.reveal && !el.querySelector("[data-reveal]"))
+          el.dataset.reveal = "up";
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const view = root.clientHeight;
+        for (const e of entries) {
+          // Tall elements reveal when they fill a fair part of the view.
+          const enough =
+            e.intersectionRatio >= REVEAL_AMOUNT ||
+            e.intersectionRect.height >= view * REVEAL_AMOUNT;
+          if (!e.isIntersecting || !enough) continue;
+          const el = e.target as HTMLElement;
+          el.dataset.shown = "";
+          observer.unobserve(el);
+        }
+      },
+      { root, threshold: [0, 0.1, REVEAL_AMOUNT, 0.3] },
+    );
+    const watch = () => {
+      mark();
+      for (const el of root.querySelectorAll<HTMLElement>(
+        "[data-reveal]:not([data-shown])",
+      ))
+        observer.observe(el);
+    };
+    watch();
+    html.dataset.reveals = "";
+    // Content that arrives later (data, lazy parts) is watched too, at
+    // most once a frame.
+    let frame = 0;
+    const added = new MutationObserver(() => {
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          watch();
+        });
+    });
+    added.observe(root, { childList: true, subtree: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      added.disconnect();
+      observer.disconnect();
+      delete html.dataset.reveals;
+    };
+  }, [ref, reduce, auto]);
 }

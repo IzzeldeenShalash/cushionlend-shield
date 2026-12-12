@@ -9,6 +9,7 @@ import { type ReactNode, useEffect, useId, useState } from "react";
 import { Link } from "react-router";
 import { Term } from "../../components/term";
 import { cn } from "../../lib/cn";
+import { Collapse } from "../../lib/motion";
 import { enterDemo, isDemo } from "../demo/demo-mode";
 import { useLoanPositions } from "../loans/model";
 import { NATIVE_LANE } from "../market/model";
@@ -247,51 +248,51 @@ export function GetStarted() {
           </button>
         </span>
       </div>
-      <ol
-        id={listId}
-        hidden={prefs.collapsed}
-        className="mt-[10px] grid gap-[8px] md:grid-cols-2 2xl:grid-cols-3"
-      >
-        {steps.map((s) => {
-          const c = content[s.id];
-          return (
-            <li
-              key={s.id}
-              data-step={s.id}
-              data-done={s.done}
-              className="dash-tile flex gap-[10px] rounded-[12px] px-[12px] py-[10px]"
-            >
-              {s.done ? (
-                <CircleCheck
-                  aria-hidden="true"
-                  strokeWidth={2}
-                  className="mt-[2px] size-[20px] shrink-0 text-[#1b6e31]"
-                />
-              ) : (
-                <CircleDashed
-                  aria-hidden="true"
-                  strokeWidth={2}
-                  className="mt-[2px] size-[20px] shrink-0 text-[color:var(--tc-b3123a)]"
-                />
-              )}
-              <div className="min-w-0">
-                <p className="text-[14.5px] font-semibold text-[color:var(--tc-2a0d14)]">
-                  {c.title}
-                  <span className="sr-only">
-                    {s.done ? " (done)" : " (to do)"}
-                  </span>
-                </p>
-                <p className="mt-[2px] text-[13px] leading-[18px] text-[color:var(--tc-3a2a31)]">
-                  {c.help}
-                </p>
-                {c.act && !s.done ? (
-                  <div className="mt-[6px]">{c.act}</div>
-                ) : null}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      <div id={listId}>
+        <Collapse open={!prefs.collapsed}>
+          <ol className="grid gap-[8px] pt-[10px] md:grid-cols-2 2xl:grid-cols-3">
+            {steps.map((s) => {
+              const c = content[s.id];
+              return (
+                <li
+                  key={s.id}
+                  data-step={s.id}
+                  data-done={s.done}
+                  className="dash-tile flex gap-[10px] rounded-[12px] px-[12px] py-[10px]"
+                >
+                  {s.done ? (
+                    <CircleCheck
+                      aria-hidden="true"
+                      strokeWidth={2}
+                      className="mt-[2px] size-[20px] shrink-0 text-[#1b6e31]"
+                    />
+                  ) : (
+                    <CircleDashed
+                      aria-hidden="true"
+                      strokeWidth={2}
+                      className="mt-[2px] size-[20px] shrink-0 text-[color:var(--tc-b3123a)]"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-[14.5px] font-semibold text-[color:var(--tc-2a0d14)]">
+                      {c.title}
+                      <span className="sr-only">
+                        {s.done ? " (done)" : " (to do)"}
+                      </span>
+                    </p>
+                    <p className="mt-[2px] text-[13px] leading-[18px] text-[color:var(--tc-3a2a31)]">
+                      {c.help}
+                    </p>
+                    {c.act && !s.done ? (
+                      <div className="mt-[6px]">{c.act}</div>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </Collapse>
+      </div>
     </section>
   );
 }

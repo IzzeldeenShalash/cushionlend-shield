@@ -3,6 +3,7 @@ import { type ReactNode, useId, useState } from "react";
 import { Link } from "react-router";
 import { StatusPill } from "../../components/screen";
 import { cn } from "../../lib/cn";
+import { scrollToElement } from "../../lib/motion";
 import { Panel, Title } from "../dashboard/parts";
 import { useChainNow } from "../loans/model";
 import { principalBalance } from "../onboarding/onboarding";
@@ -119,7 +120,7 @@ function toForm() {
     const form = document.querySelector<HTMLFormElement>(
       'form[aria-label="Offer terms"]',
     );
-    form?.scrollIntoView({ behavior: "smooth", block: "center" });
+    scrollToElement(form, "center");
     form
       ?.querySelector<HTMLInputElement>('input[name="principal"]')
       ?.focus({ preventScroll: true });
