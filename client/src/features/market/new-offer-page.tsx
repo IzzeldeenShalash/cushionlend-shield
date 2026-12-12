@@ -713,9 +713,7 @@ export default function NewOfferPage() {
   });
   // A ladder rung fills the same fields but has its own note.
   const drafted =
-    !repeat &&
-    draftFields(params) !== null &&
-    params.get("from") !== "ladder";
+    !repeat && draftFields(params) !== null && params.get("from") !== "ladder";
   const draftKey = params.toString();
   // A new draft from the assistant (or a repeat) while this screen is open.
   useEffect(() => {
