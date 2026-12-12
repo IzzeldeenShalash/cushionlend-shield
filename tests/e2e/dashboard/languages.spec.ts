@@ -61,9 +61,7 @@ test("Arabic and Spanish translate the app, Arabic right to left, with exact amo
   await expect(main).toContainText("4,603");
   await expect(main).toContainText("2,100");
   await navLink(page, mobile, ar["shell.openNav"], ar["nav.portfolio"]);
-  await expect(
-    page.getByRole("link", { name: ar["nav.xray"], exact: true }).first(),
-  ).toBeAttached();
+  await navLink(page, mobile, ar["shell.openNav"], ar["nav.xray"]);
   // Tickers and protocol names are never translated.
   expect(ar["nav.xray"]).toContain("X-Ray");
   await page.waitForTimeout(400);
@@ -75,6 +73,19 @@ test("Arabic and Spanish translate the app, Arabic right to left, with exact amo
   await expect(html(page)).toHaveAttribute("dir", "ltr");
   await page.reload();
   await expect(html(page)).toHaveAttribute("lang", "es");
+  // A reload forgets the test wallet; the language stays, so the wallet
+  // panel is in Spanish too.
+  await page.getByTestId("wallet-button").click();
+  await page
+    .getByRole("button", {
+      name: es["wallet.connectNamed"].replace("{name}", "Shield Test Wallet"),
+    })
+    .click();
+  await expect(page.getByTestId("wallet-readiness")).toHaveText(
+    es["wallet.ready"],
+    { timeout: 30_000 },
+  );
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     new RegExp(
       `^(${[es["dashboard.morning"], es["dashboard.afternoon"], es["dashboard.evening"]].join("|")})$`,
