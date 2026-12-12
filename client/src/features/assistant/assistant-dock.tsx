@@ -6,10 +6,12 @@ import {
   ListChecks,
   Maximize2,
   MessageCircle,
+  Mic,
   Minimize2,
   RotateCcw,
   ShieldAlert,
   Sparkles,
+  Square,
   X,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -24,8 +26,11 @@ import {
 } from "../risk/assistant/model";
 import type { AgentAction } from "./agent";
 import { Mascot } from "./mascot";
+import { OPEN_ASSISTANT_EVENT, type OpenAssistantDetail } from "./open";
 import { AgentTask, type TaskRecord, taskTitle } from "./tasks";
 import { useDraggableDock } from "./use-draggable-dock";
+import { useVoiceInput } from "./use-voice";
+import { VOICE_PRIVACY } from "./voice";
 
 type GuideAnswer = {
   source: "model" | "rules" | "refusal";
@@ -317,9 +322,30 @@ export function AssistantDock() {
       ]),
   });
 
+  const voice = useVoiceInput({ max: MAX_QUESTION, onText: setDraft });
+
   useEffect(() => {
     if (open && tab === "chat") input.current?.focus();
   }, [open, tab]);
+  // Opened from elsewhere (command palette, "Explain my loan"): the question
+  // is only filled in, for the user to review and send.
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      const question = (event as CustomEvent<OpenAssistantDetail>).detail
+        ?.question;
+      if (question) setDraft(question.slice(0, MAX_QUESTION));
+      setTab("chat");
+      setOpen(true);
+      requestAnimationFrame(() => {
+        const box = input.current;
+        if (!box) return;
+        box.focus();
+        box.setSelectionRange(box.value.length, box.value.length);
+      });
+    };
+    window.addEventListener(OPEN_ASSISTANT_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_ASSISTANT_EVENT, onOpen);
+  }, []);
   // Newest message in view.
   const count = messages.length + (ask.isPending ? 1 : 0);
   useEffect(() => {
@@ -329,6 +355,8 @@ export function AssistantDock() {
   const send = (text: string) => {
     const question = text.trim();
     if (question.length < 3 || ask.isPending) return;
+    // Late words must not refill the box after sending.
+    voice.abort();
     setTab("chat");
     setMessages((m) => [
       ...m,
@@ -338,6 +366,7 @@ export function AssistantDock() {
     ask.mutate(question);
   };
   const close = () => {
+    voice.abort();
     setOpen(false);
     button.current?.focus();
   };
@@ -660,6 +689,33 @@ export function AssistantDock() {
               send(draft);
             }}
           >
+            {voice.listening ? (
+              <p
+                className="mb-[8px] flex items-center gap-[8px] rounded-[14px] bg-[color:var(--tc-fde8ec)] px-[12px] py-[6px] text-[12.5px] leading-[17px] text-[color:var(--tc-a3112e)]"
+                data-testid="voice-listening"
+              >
+                <span
+                  aria-hidden="true"
+                  className="live-dot size-[8px] shrink-0 rounded-full bg-[color:var(--tc-c4142f)] text-[color:var(--tc-c4142f)]"
+                />
+                <span>
+                  <strong className="font-semibold">Listening…</strong> speak
+                  your question, then review it and press Send. Your browser's
+                  speech service hears it, not this site.
+                </span>
+              </p>
+            ) : null}
+            {voice.error && !voice.listening ? (
+              <p
+                className="mb-[8px] rounded-[14px] bg-[#fdebc9] px-[12px] py-[6px] text-[12.5px] leading-[17px] text-[#7a4700]"
+                data-testid="voice-error"
+              >
+                {voice.error}
+              </p>
+            ) : null}
+            <p role="status" className="sr-only" data-testid="voice-status">
+              {voice.announce}
+            </p>
             <div className="flex items-end gap-[8px] rounded-[18px] bg-white/85 py-[6px] pr-[6px] pl-[14px] shadow-[inset_0_0_0_1px_rgb(160_60_90/0.12)]">
               <label className="sr-only" htmlFor={`${panelId}-q`}>
                 Ask the assistant
@@ -680,6 +736,37 @@ export function AssistantDock() {
                 }}
                 className="max-h-[96px] min-h-[36px] flex-1 resize-none bg-transparent py-[7px] text-[14.5px] text-[color:var(--tc-2a0d14)] outline-none placeholder:text-[color:var(--tc-6a5560)]"
               />
+              {voice.supported ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (voice.listening) voice.stop();
+                    else voice.start(draft);
+                  }}
+                  aria-label={
+                    voice.listening ? "Stop listening" : "Speak your question"
+                  }
+                  title={voice.listening ? "Stop listening" : VOICE_PRIVACY}
+                  data-testid="voice-button"
+                  data-listening={voice.listening || undefined}
+                  className={cn(
+                    "grid size-[36px] shrink-0 place-items-center rounded-full",
+                    voice.listening
+                      ? "bg-[color:var(--tc-c4142f)] text-white shadow-[0_0_0_4px_color-mix(in_oklab,var(--tc-c4142f)_22%,transparent)]"
+                      : "text-[color:var(--tc-a3112e)] hover:bg-[color:var(--tc-fde8ec)]",
+                  )}
+                >
+                  {voice.listening ? (
+                    <Square
+                      aria-hidden
+                      className="size-[14px]"
+                      fill="currentColor"
+                    />
+                  ) : (
+                    <Mic aria-hidden className="size-[18px]" />
+                  )}
+                </button>
+              ) : null}
               <button
                 type="submit"
                 aria-label="Send"

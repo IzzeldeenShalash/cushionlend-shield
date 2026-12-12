@@ -32,6 +32,7 @@ import type { GlossaryId } from "../glossary/glossary";
 import { FreshnessNote } from "../market/market-page";
 import { duration, ownerOf, units, when } from "../market/model";
 import { useWallet } from "../wallet/wallet-context";
+import { ExplainLoan } from "./explain-card";
 import { ExtendLoan } from "./extend-card";
 import { CollateralHealth } from "./health-panel";
 import { MaturityReminder } from "./maturity-reminder";
@@ -228,6 +229,13 @@ export default function LoanPage() {
 
       <div className="mt-[16px] grid gap-[16px] xl:grid-cols-[1.45fr_1fr]">
         <div className="flex min-w-0 flex-col gap-[16px]">
+          <ExplainLoan
+            loan={loan}
+            role={role}
+            nowMs={now.data ?? null}
+            me={me}
+          />
+
           <GlassPanel aria-labelledby="state-title" data-testid="loan-state">
             <PanelHead
               id="state-title"
