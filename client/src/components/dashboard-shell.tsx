@@ -225,7 +225,7 @@ function UnreadCount() {
   if (unread === 0) return null;
   return (
     <span
-      className="ms-auto grid size-6 place-items-center rounded-full bg-[color:var(--tc-a01834)] text-[13px] font-semibold text-white shadow-[0_3px_8px_color-mix(in_oklab,var(--tc-a01834)_35%,transparent)]"
+      className="-me-[12px] ms-auto grid size-6 shrink-0 place-items-center rounded-full bg-[color:var(--tc-a01834)] text-[13px] font-semibold text-white shadow-[0_3px_8px_color-mix(in_oklab,var(--tc-a01834)_35%,transparent)]"
       data-testid="nav-unread"
     >
       {unread}
@@ -722,7 +722,7 @@ function RouteEnter({ restore }: { restore: () => void }) {
             : {
                 opacity: 0,
                 y: -12,
-                transition: { duration: DURATION.quick, ease: EASE_OUT },
+                transition: { duration: DURATION.press, ease: EASE_OUT },
               }
         }
         transition={{ duration: still ? 0 : DURATION.reveal, ease: EASE_OUT }}

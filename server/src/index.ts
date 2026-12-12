@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { MongoClient } from "mongodb";
+import { warmModel } from "./ai/ollama.js";
 import { createApp, loadPublicDeployment } from "./app.js";
 import { readServerConfig } from "./config.js";
 import { createLogger } from "./logger.js";
@@ -79,6 +80,13 @@ try {
       "server listening",
     ),
   );
+  // Load the AI model now and keep it loaded, so no visitor waits for it.
+  const ai = config.ai;
+  if (ai?.enabled && ai.model)
+    warmModel(ai).then(
+      () => log.info({ model: ai.model }, "assistant model loaded"),
+      () => log.warn("assistant model could not be loaded yet"),
+    );
 } catch (error) {
   log.fatal(
     {

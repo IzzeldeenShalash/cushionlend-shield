@@ -15,6 +15,21 @@ import { koiosChainSource } from "./source.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const args = new Set(process.argv.slice(2));
+/**
+ * How long to wait at the tip before asking again (INDEXER_IDLE_MS, 5 s to
+ * 10 min; 10 s by default). A block comes about every 20 s; on a provider
+ * with a daily request allowance (public Koios: 5,000) a minute keeps the
+ * index current within a block or three and leaves the allowance for
+ * visitors.
+ */
+const idleMs = (() => {
+  const raw = process.env.INDEXER_IDLE_MS?.trim();
+  if (!raw) return 10_000;
+  const ms = Number(raw);
+  if (!/^\d{4,6}$/.test(raw) || ms < 5_000 || ms > 600_000)
+    throw new Error("INDEXER_IDLE_MS must be 5000 to 600000 milliseconds.");
+  return ms;
+})();
 const config = readServerConfig(process.env);
 const uri =
   process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/?replicaSet=rs0";
@@ -46,9 +61,22 @@ try {
     console.log(JSON.stringify({ reset: await resetIndex(db, scope) }));
     if (!args.has("--once")) process.exit(0);
   }
-  const heights = await Promise.all(
-    deployment.originTxs.map((tx) => source.txHeight(tx)),
-  );
+  // The deployment's own transactions set where indexing starts. A rate
+  // limit or outage at start-up is waited out like one while running.
+  let heights: (number | null)[] = [];
+  for (let wait = 2_000; ; wait = Math.min(wait * 2, 120_000)) {
+    try {
+      heights = await Promise.all(
+        deployment.originTxs.map((tx) => source.txHeight(tx)),
+      );
+      break;
+    } catch (error) {
+      const reason = retryReason(error);
+      if (!reason || args.has("--once")) throw error;
+      console.error(`${reason}; retrying in ${wait / 1000}s`);
+      await new Promise((r) => setTimeout(r, wait));
+    }
+  }
   if (heights.some((h) => h === null))
     throw new Error(
       "Deployment transactions are outside the provider's coverage.",
@@ -75,7 +103,7 @@ try {
         );
       if (step.atTip) {
         if (args.has("--once")) break;
-        await new Promise((r) => setTimeout(r, 10_000));
+        await new Promise((r) => setTimeout(r, idleMs));
       }
     } catch (error) {
       const reason = retryReason(error);

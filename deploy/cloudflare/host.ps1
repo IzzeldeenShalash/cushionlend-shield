@@ -118,7 +118,12 @@ try {
     $bytes = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes("$Cf\koios.dpapi"), $null, "CurrentUser")
     $env:KOIOS_API_TOKEN = [Text.Encoding]::UTF8.GetString($bytes).Trim()
     Write-Host "Koios: account token"
-  } else { Write-Host "Koios: public tier (5,000 requests a day)" }
+  } else {
+    # The public tier allows 5,000 requests a day: the indexer checks the
+    # tip once a minute instead of every 10 s, leaving the rest to visitors.
+    $env:INDEXER_IDLE_MS = "60000"
+    Write-Host "Koios: public tier (5,000 requests a day); indexer checks the tip once a minute"
+  }
 
   Step "API, indexer and origin proxy"
   $started += Start-Process $Node -ArgumentList "dist/index.js" -WorkingDirectory "$Repo\server" -WindowStyle Hidden -PassThru `

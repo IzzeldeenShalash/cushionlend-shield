@@ -50,14 +50,19 @@ const shortest = (from: number, to: number) => {
 };
 
 /** How often the whole site recolours while the knob is dragged. */
-const RECOLOUR_MS = 120;
+/**
+ * How long the knob rests before the whole site takes its colour. Every
+ * recolour restyles and repaints the entire page, so while the knob moves
+ * only the knob and the centre swatch follow it, every frame.
+ */
+const RECOLOUR_MS = 140;
 
 /**
  * A hue wheel: drag the knob, click the ring, or use the arrow keys. The
  * knob and the centre swatch follow the pointer every frame from motion
  * values (no re-render). The whole site, which is costly to recolour,
- * follows a few times a second while dragging and exactly on release, when
- * the choice is kept.
+ * follows whenever the knob rests a moment and exactly on release, when the
+ * choice is kept.
  */
 function Wheel({
   theme,
@@ -68,7 +73,6 @@ function Wheel({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const dragging = useRef<number | null>(null);
-  const last = useRef(0);
   const timer = useRef(0);
   // The knob's turn, unwrapped so it always takes the short way round.
   const turn = useMotionValue(theme.hue);
@@ -105,17 +109,12 @@ function Wheel({
   const set = (h: number) => onChange({ ...theme, hue: round(h) });
   /** Recolours the site now, or soon if it was recoloured a moment ago. */
   const recolour = () => {
-    const wait = RECOLOUR_MS - (performance.now() - last.current);
-    if (timer.current) return;
-    timer.current = window.setTimeout(
-      () => {
-        timer.current = 0;
-        last.current = performance.now();
-        if (dragging.current !== null)
-          applyTheme({ ...theme, hue: round(dragging.current) });
-      },
-      Math.max(0, wait),
-    );
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      timer.current = 0;
+      if (dragging.current !== null)
+        applyTheme({ ...theme, hue: round(dragging.current) });
+    }, RECOLOUR_MS);
   };
   const move = (h: number, glide: boolean) => {
     dragging.current = h;

@@ -103,6 +103,29 @@ export async function modelLicense(config: AiConfig): Promise<string | null> {
   return line ? line.slice(0, 120) : null;
 }
 
+/**
+ * Keep the model in graphics memory between questions. Unloaded, the next
+ * question first reads gigabytes back from disk, which on a cold disk takes
+ * longer than a visitor waits.
+ */
+const KEEP_LOADED = -1;
+
+/**
+ * Loads the model and keeps it loaded (an empty generate request), so the
+ * first question after the server starts is answered at full speed.
+ */
+export async function warmModel(config: AiConfig): Promise<void> {
+  await call(
+    config,
+    "/api/generate",
+    {
+      method: "POST",
+      body: JSON.stringify({ model: config.model, keep_alive: KEEP_LOADED }),
+    },
+    300_000,
+  );
+}
+
 export type ChatMessage = { role: "system" | "user"; content: string };
 
 export async function chat(
@@ -123,7 +146,7 @@ export async function chat(
         stream: false,
         think: false,
         options: OPTIONS,
-        keep_alive: "10m",
+        keep_alive: KEEP_LOADED,
       }),
     },
     config.timeoutMs,

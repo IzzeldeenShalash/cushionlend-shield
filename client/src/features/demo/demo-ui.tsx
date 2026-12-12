@@ -32,7 +32,7 @@ export function DemoBanner() {
       role="note"
       aria-label={t("demo.label")}
       data-testid="demo-banner"
-      className="demo-banner fixed bottom-[14px] left-1/2 z-50 flex -translate-x-1/2 items-center gap-[10px] rounded-full border border-[color:var(--tc-e36a86)] bg-white/90 py-[6px] pr-[6px] pl-[14px] text-[13.5px] font-semibold text-[color:var(--tc-2a0d14)] shadow-[var(--shadow-lift)] backdrop-blur"
+      className="demo-banner fixed bottom-[14px] left-1/2 z-50 flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-[10px] whitespace-nowrap rounded-full max-sm:left-[12px] max-sm:translate-x-0 border border-[color:var(--tc-e36a86)] bg-white/90 py-[6px] pr-[6px] pl-[14px] text-[13.5px] font-semibold text-[color:var(--tc-2a0d14)] shadow-[var(--shadow-lift)] backdrop-blur"
     >
       <FlaskConical
         aria-hidden
@@ -50,7 +50,7 @@ export function DemoBanner() {
           className="inline-flex h-[30px] items-center gap-[6px] rounded-full border border-[color:var(--tc-e36a86)] bg-white px-[12px] text-[13px] font-semibold text-[color:var(--tc-a3112e)] hover:bg-[color:var(--tc-fde6ec)]"
         >
           <CirclePlay aria-hidden className="size-[14px]" />
-          {t("demo.tour")}
+          <span className="max-sm:sr-only">{t("demo.tour")}</span>
         </button>
       )}
       <button

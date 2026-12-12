@@ -36,6 +36,7 @@ import {
   rateLimit,
   scopedCors,
 } from "./middleware/guard.js";
+import { cachedProvider } from "./provider/cache.js";
 import { type ChainProvider, koiosSubsetProvider } from "./provider/preprod.js";
 import { AnalyticsService } from "./services/analytics/index.js";
 import { PricingService } from "./services/analytics/pricing.js";
@@ -83,15 +84,19 @@ export type AppOptions = {
   describer?: DescribeService;
 };
 
-/** The provider selected by configuration. */
+/** The provider selected by configuration, behind the read cache. */
 export function configuredProvider(config: ServerConfig): ChainProvider | null {
   if (config.provider === "koios")
-    return koiosSubsetProvider({
-      baseUrl: "https://preprod.koios.rest/api/v1/",
-      token: config.koiosToken,
-    });
+    return cachedProvider(
+      koiosSubsetProvider({
+        baseUrl: "https://preprod.koios.rest/api/v1/",
+        token: config.koiosToken,
+      }),
+    );
   if (config.provider === "gateway")
-    return koiosSubsetProvider({ baseUrl: config.gatewayUrl.href });
+    return cachedProvider(
+      koiosSubsetProvider({ baseUrl: config.gatewayUrl.href }),
+    );
   return null;
 }
 
