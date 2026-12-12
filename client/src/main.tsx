@@ -11,6 +11,7 @@ import { type ClientConfig, readClientConfig } from "./config";
 import { ActivityProvider } from "./features/activity/activity-context";
 import { demoFromUrl, isDemo } from "./features/demo/demo-mode";
 import { DemoAutoConnect, DemoBanner } from "./features/demo/demo-ui";
+import { OfferWatchProvider } from "./features/market/offer-watch-context";
 import { WalletProvider } from "./features/wallet/wallet-context";
 import { ChainEventsProvider } from "./lib/chain-events";
 import { applyMotion, captureInstallPrompt } from "./lib/preferences";
@@ -189,11 +190,13 @@ function start() {
               <WalletProvider>
                 {demo ? <DemoAutoConnect /> : null}
                 <ChainEventsProvider>
-                  <ActivityProvider>
-                    <Splash />
-                    <RouterProvider router={buildRouter()} />
-                    {demo ? <DemoBanner /> : null}
-                  </ActivityProvider>
+                  <OfferWatchProvider>
+                    <ActivityProvider>
+                      <Splash />
+                      <RouterProvider router={buildRouter()} />
+                      {demo ? <DemoBanner /> : null}
+                    </ActivityProvider>
+                  </OfferWatchProvider>
                 </ChainEventsProvider>
               </WalletProvider>
             </QueryClientProvider>

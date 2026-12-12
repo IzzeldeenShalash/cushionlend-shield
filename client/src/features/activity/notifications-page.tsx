@@ -14,6 +14,7 @@ import {
   Settings,
   ShieldCheck,
   Smartphone,
+  Store,
   Wallet,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -56,10 +57,12 @@ const GROUPS = [
   { id: "repayments", label: "Repayments", icon: ReceiptText },
   { id: "reminders", label: "Reminders", icon: AlarmClock },
   { id: "watched", label: "Watched", icon: Eye },
+  { id: "offers", label: "Offers", icon: Store },
 ] as const;
 type GroupId = (typeof GROUPS)[number]["id"];
 
 function groupOf(n: Notification): GroupId {
+  if (n.kind === "offer") return "offers";
   if (n.kind === "maturity") return "reminders";
   if (n.role === "watching") return "watched";
   if (categoryOf(n) === "repayment") return "repayments";
@@ -96,7 +99,7 @@ const money = (a: Amount | undefined) =>
 /** One plain sentence about the step, from what the index states. */
 function sentence(n: Notification, amount: Amount | undefined): string {
   const ref = refOf(n);
-  if (n.kind === "maturity") return n.body;
+  if (n.kind === "maturity" || n.kind === "offer") return n.body;
   switch (categoryOf(n)) {
     case "opened":
       return n.role === "lender"
@@ -318,9 +321,15 @@ function RowMenu({
               Mark as read
             </button>
           ) : null}
-          <Link to={`/app/loans/${n.loanId}`} className={item}>
-            Open agreement {short(n.loanId)}
-          </Link>
+          {n.href ? (
+            <Link to={n.href} className={item}>
+              Borrow with this offer
+            </Link>
+          ) : (
+            <Link to={`/app/loans/${n.loanId}`} className={item}>
+              Open agreement {short(n.loanId)}
+            </Link>
+          )}
           {link ? (
             <a href={link} target="_blank" rel="noreferrer" className={item}>
               View transaction on Cardanoscan
@@ -378,7 +387,18 @@ function Row({
       </span>
       <div className="relative min-w-0 flex-1">
         <h3 className="flex items-center gap-[8px] text-[17px] leading-[22px] font-semibold text-[color:var(--tc-1e0a10)]">
-          <span className="truncate">{headline(n)}</span>
+          {n.href ? (
+            <Link
+              to={n.href}
+              onClick={() => a.markRead(n.id)}
+              className="truncate hover:underline"
+            >
+              {headline(n)}
+              <span className="sr-only">: open the offer to borrow</span>
+            </Link>
+          ) : (
+            <span className="truncate">{headline(n)}</span>
+          )}
           {n.rolledBack ? (
             <span className="shrink-0 rounded-full bg-[#fde8c8] px-[9px] py-[1px] text-[12px] font-semibold text-[#7a4005]">
               Rolled back
@@ -429,7 +449,7 @@ export default function NotificationsPage() {
   const amountOf = (n: Notification) =>
     n.txHash ? amountsByTx.get(`${n.txHash}:${n.loanId}`) : undefined;
 
-  const all = a.notifications;
+  const all = a.inbox;
   const shown = all.filter((n) => !hidden.includes(groupOf(n)));
   const rows = shown.filter((n) => tab === "all" || groupOf(n) === tab);
   const today = new Date(now);

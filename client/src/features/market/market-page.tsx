@@ -61,6 +61,8 @@ import {
   walletPlan,
   when,
 } from "./model";
+import { OfferWatchPanel } from "./offer-watch-panel";
+import { ClosedOffers, RepeatOfferLink, useClosedOffers } from "./own-offers";
 
 /** Index freshness, always disclosed next to indexed figures. */
 export function FreshnessNote({ freshness }: { freshness?: Freshness }) {
@@ -319,13 +321,15 @@ export const lapsed = (expiryMs: string) => Number(expiryMs) <= Date.now();
 
 /**
  * Your open offers, each cancellable with a reviewed transaction, including
- * expired ones: they still lock your value until you cancel them.
+ * expired ones: they still lock your value until you cancel them. Expired
+ * and closed (accepted or cancelled) offers can be repeated.
  */
 export function MyOffers() {
   const { state: wallet } = useWallet();
   const address =
     wallet.status === "connected" ? wallet.snapshot.changeAddress : null;
   const positions = usePositions(address);
+  const closed = useClosedOffers(address, positions.data?.openOffers);
   const flow = useReviewedFlow();
   const queryClient = useQueryClient();
   const scope = useChainScope();
@@ -395,22 +399,26 @@ export function MyOffers() {
                     <>expires {when(o.expiryMs)}</>
                   )}
                 </span>
-                <Button
-                  variant="secondary"
-                  disabled={
-                    flow.state.step !== "idle" &&
-                    flow.state.step !== "failed" &&
-                    flow.state.step !== "confirmed"
-                  }
-                  onClick={() => cancel(o)}
-                >
-                  Cancel offer
-                </Button>
+                <span className="flex flex-wrap gap-2">
+                  {lapsed(o.expiryMs) ? <RepeatOfferLink offer={o} /> : null}
+                  <Button
+                    variant="secondary"
+                    disabled={
+                      flow.state.step !== "idle" &&
+                      flow.state.step !== "failed" &&
+                      flow.state.step !== "confirmed"
+                    }
+                    onClick={() => cancel(o)}
+                  >
+                    Cancel offer
+                  </Button>
+                </span>
               </Card>
             </li>
           ))}
         </ul>
       )}
+      <ClosedOffers offers={closed} />
       {target && wallet.status === "connected" ? (
         // Outside the list: the row leaves once the index sees the cancel,
         // and the outcome must stay visible until the ledger confirms it.
@@ -1135,6 +1143,7 @@ export default function MarketPage() {
               </ul>
             )}
           </Panel>
+          <OfferWatchPanel />
           <ActionCard
             icon={ReceiptText}
             title="Repayment"
