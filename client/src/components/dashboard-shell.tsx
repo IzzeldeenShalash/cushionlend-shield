@@ -8,6 +8,7 @@ import {
   ChevronsRight,
   CodeXml,
   FileText,
+  HandCoins,
   House,
   Layers,
   type LucideIcon,
@@ -97,6 +98,12 @@ function sections(creditPath: string): { title: string; items: NavItem[] }[] {
           icon: Wallet,
           to: "/app/market",
           current: at("/app/market"),
+        },
+        {
+          label: "Loan Requests",
+          icon: HandCoins,
+          to: "/app/requests",
+          current: at("/app/requests"),
         },
         {
           label: "Protection",

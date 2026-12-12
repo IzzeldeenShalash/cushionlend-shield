@@ -30,8 +30,10 @@ export type Notification = {
    * "offer": a new open offer matched one of the wallet's offer watches.
    * "alert": a collateral health alert the wallet set on an agreement.
    * "reserve": a repayment returned (part of) the wallet's protector reserve.
+   * "request": a new loan request matched one of the wallet's request alerts
+   * (loanId then holds the request ID).
    */
-  kind: "confirmed" | "maturity" | "offer" | "alert" | "reserve";
+  kind: "confirmed" | "maturity" | "offer" | "alert" | "reserve" | "request";
   loanId: string;
   role: Role;
   title: string;
