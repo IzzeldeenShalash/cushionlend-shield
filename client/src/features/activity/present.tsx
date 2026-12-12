@@ -10,6 +10,7 @@ import {
   RefreshCw,
   ShieldAlert,
   ShieldPlus,
+  TriangleAlert,
   Wallet,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -61,6 +62,7 @@ export type Category =
   | "closed"
   | "updated"
   | "reminder"
+  | "alert"
   | "other";
 
 export const CATEGORY: Record<string, Category> = {
@@ -75,7 +77,11 @@ export const CATEGORY: Record<string, Category> = {
   "Agreement updated": "updated",
 };
 export const categoryOf = (n: Notification): Category =>
-  n.kind === "maturity" ? "reminder" : (CATEGORY[n.title] ?? "other");
+  n.kind === "maturity"
+    ? "reminder"
+    : n.kind === "alert"
+      ? "alert"
+      : (CATEGORY[n.title] ?? "other");
 
 export const HEADLINE: Record<string, string> = {
   "Partial repayment confirmed": "Partial Repayment",
@@ -87,6 +93,7 @@ export const HEADLINE: Record<string, string> = {
   "Agreement closed": "Agreement Closed",
   "Agreement updated": "Agreement Updated",
   "Maturity reminder": "Maturity Reminder",
+  "Collateral health alert": "Collateral Health Alert",
   "Confirmed transaction": "Confirmed Transaction",
 };
 export function headline(n: Notification): string {
@@ -110,6 +117,7 @@ export const TYPE_LABEL: Record<Category, string> = {
   closed: "Agreement closed",
   updated: "Agreement updated",
   reminder: "Maturity reminder",
+  alert: "Price alert (your assumption)",
   other: "Confirmed transaction",
 };
 
@@ -131,6 +139,8 @@ export function iconOf(n: Notification): LucideIcon {
       return ArrowRight;
     case "reminder":
       return AlarmClock;
+    case "alert":
+      return TriangleAlert;
     case "closed":
       return CircleCheck;
     default:
@@ -208,7 +218,7 @@ export function StatusPill({ n }: { n: Notification }) {
         Rolled back
       </span>
     );
-  if (n.kind === "maturity")
+  if (n.kind === "maturity" || n.kind === "alert")
     return (
       <span
         className={cn(
@@ -216,7 +226,7 @@ export function StatusPill({ n }: { n: Notification }) {
           "bg-[color:var(--tc-f9dfe7)] text-[color:var(--tc-a3112e)]",
         )}
       >
-        Reminder
+        {n.kind === "alert" ? "Alert" : "Reminder"}
       </span>
     );
   return (

@@ -22,12 +22,14 @@ import { useWallet } from "../wallet/wallet-context";
 import {
   type ActivityLoan,
   buildNotifications,
+  loadAlerts,
   loadMarks,
   loadReminders,
   loadWatch,
   type Marks,
   type Notification,
   type Role,
+  saveAlerts,
   saveMarks,
   saveReminders,
   saveWatch,
@@ -50,6 +52,12 @@ type Value = {
   unwatch: (loanId: string) => void;
   reminders: boolean;
   setReminders: (on: boolean) => void;
+  /**
+   * Add a price alert the user's own assumption triggered. An alert with
+   * the same ID is kept as it is (with its read mark); a new one replaces
+   * the earlier alert for the same agreement and role.
+   */
+  raiseAlert: (n: Notification) => void;
   followed: number;
   connected: boolean;
   loading: boolean;
@@ -73,6 +81,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
   const [marks, setMarks] = useState<Marks>(loadMarks);
   const [watched, setWatched] = useState<string[]>(loadWatch);
   const [reminders, setRemindersState] = useState(loadReminders);
+  const [alerts, setAlerts] = useState<Notification[]>(loadAlerts);
   const [live, setLive] = useState<LiveEntry[]>([]);
   const [rollback, setRollback] = useState<{
     toHeight: number;
@@ -182,17 +191,32 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     ];
   });
 
-  const all = buildNotifications(
-    loans,
-    now.data !== undefined ? Number(now.data) : null,
-    rollback,
-    live,
-    Object.fromEntries(live.map((x) => [x.eventId, x.loanId])),
-    reminders,
-  );
+  const all = [
+    ...buildNotifications(
+      loans,
+      now.data !== undefined ? Number(now.data) : null,
+      rollback,
+      live,
+      Object.fromEntries(live.map((x) => [x.eventId, x.loanId])),
+      reminders,
+    ),
+    ...alerts,
+  ].sort((a, b) => (b.atMs ?? 0) - (a.atMs ?? 0));
   const dismissedSet = new Set(marks.dismissed);
   const readSet = new Set(marks.read);
   const notifications = all.filter((n) => !dismissedSet.has(n.id));
+
+  const raiseAlert = useCallback((n: Notification) => {
+    setAlerts((prev) => {
+      if (prev.some((x) => x.id === n.id)) return prev;
+      const next = [
+        ...prev.filter((x) => !(x.loanId === n.loanId && x.role === n.role)),
+        n,
+      ];
+      saveAlerts(next);
+      return next;
+    });
+  }, []);
 
   const update = useCallback((f: (m: Marks) => Marks) => {
     setMarks((m) => {
@@ -242,6 +266,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
       saveReminders(on);
       setRemindersState(on);
     },
+    raiseAlert,
     followed: ids.length,
     connected: Boolean(address),
     loading:

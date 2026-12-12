@@ -43,6 +43,7 @@ import {
   spendable,
   useChainNow,
 } from "../loans/model";
+import { EXPIRY_MARGIN_MS } from "../loans/refinance-saver";
 import { FreshnessNote, useDeploymentMatches } from "../market/market-page";
 import {
   duration,
@@ -62,9 +63,6 @@ import { useReviewedFlow } from "../transactions/flow";
 import { ReviewSteps } from "../transactions/review-steps";
 import { TxPanel } from "../transactions/tx-panel";
 import { useWallet } from "../wallet/wallet-context";
-
-/** Commitments must outlive the signing window by a margin. */
-const EXPIRY_MARGIN_MS = 180_000n;
 
 /** Pure checks for a selection; every message is shown, none is hidden. */
 export function selectionProblems(

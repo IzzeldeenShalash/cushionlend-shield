@@ -2,7 +2,8 @@
  * In-app notifications (MCP F22): confirmed transitions of the agreements
  * the user is party to or watches, and maturity reminders by ledger time.
  * Everything is derived from the index; only read/dismiss marks, the watch
- * list and preferences are stored locally. Nothing is sent by email or push,
+ * list, preferences and the user's own price alerts (kind "alert", raised
+ * in the app at a price the user assumed) are stored locally. Nothing is sent by email or push,
  * and delivery is not guaranteed.
  */
 export type Role = "borrower" | "lender" | "protector" | "watching";
@@ -25,7 +26,7 @@ export type ActivityLoan = {
 
 export type Notification = {
   id: string;
-  kind: "confirmed" | "maturity";
+  kind: "confirmed" | "maturity" | "alert";
   loanId: string;
   role: Role;
   title: string;

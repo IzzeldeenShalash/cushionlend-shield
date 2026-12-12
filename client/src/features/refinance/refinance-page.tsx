@@ -9,7 +9,7 @@ import {
   Store,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import art from "../../assets/dashboard/secondary-hero.webp";
 import {
   accentAction,
@@ -33,7 +33,6 @@ import {
   acceptanceBody,
   draftLoan,
   feeAllowance,
-  type LoanView,
   live,
   loanCommon,
   loanTarget,
@@ -46,10 +45,10 @@ import {
   useChainNow,
   useLoan,
 } from "../loans/model";
+import { incompatibility } from "../loans/refinance-saver";
 import {
   duration,
   NATIVE_LANE,
-  type OfferView,
   ownerOf,
   units,
   useOffers,
@@ -64,23 +63,8 @@ import { ReviewSteps } from "../transactions/review-steps";
 import { TxPanel } from "../transactions/tx-panel";
 import { useWallet } from "../wallet/wallet-context";
 
-/** Why an offer cannot replace this agreement, or null when it can. */
-export function incompatibility(
-  loan: LoanView,
-  offer: OfferView,
-  me: string | null,
-): string | null {
-  if (offer.lane !== "native")
-    return "Programmable-lane offers are not refinanced here.";
-  if (offer.status !== "open") return "This offer is no longer open.";
-  if (BigInt(offer.principal) < BigInt(loan.remainingDebt))
-    return `Insufficient funding: its principal ${units(offer.principal)} is below the remaining debt ${units(loan.remainingDebt)}.`;
-  if (me && offer.lender === me)
-    return "You cannot refinance into your own offer.";
-  if (offer.allowedBorrower && offer.allowedBorrower !== me)
-    return "This offer is reserved for another borrower.";
-  return null;
-}
+/** Why an offer cannot replace this agreement (shared with the saver). */
+export { incompatibility };
 
 export default function RefinancePage() {
   const { id } = useParams();
@@ -91,7 +75,11 @@ export default function RefinancePage() {
   const flow = useReviewedFlow();
   const scope = useChainScope();
   const queryClient = useQueryClient();
-  const [offerRef, setOfferRef] = useState<string | null>(null);
+  // "?offer=" opens the screen with that offer chosen (the saver's link).
+  const [params] = useSearchParams();
+  const [offerRef, setOfferRef] = useState<string | null>(() =>
+    params.get("offer"),
+  );
   const [chosen, setChosen] = useState<string[]>([]);
   const [acknowledged, setAcknowledged] = useState(false);
   const [newId, setNewId] = useState<string | null>(null);
