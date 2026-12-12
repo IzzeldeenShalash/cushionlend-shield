@@ -46,6 +46,9 @@
     "src/features/share/qr.ts",
     "src/features/labels/labels.ts",
     "src/features/protection/exposure.ts",
-    "src/features/credit/milestones.ts"
+    "src/features/credit/milestones.ts",
+    "src/features/status/lag.ts",
+    "src/features/reserves/model.ts",
+    "src/features/loans/timeline.ts"
   ]
 }

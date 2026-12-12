@@ -372,6 +372,56 @@ export class ReadService {
     };
   }
 
+  /**
+   * The block the index has read up to (height, slot and hash from the
+   * checkpoint), when the indexer last advanced, and the newest protocol
+   * transition it holds. Null when the index has not been built.
+   */
+  async indexTip() {
+    const [checkpoint, last] = await Promise.all([
+      this.db.collection("indexerCheckpoints").findOne(this.scope, {
+        projection: { cursor: 1, slot: 1, blockHash: 1, lastSuccess: 1 },
+      }),
+      this.db
+        .collection("transitions")
+        .find(this.scope, {
+          projection: {
+            txHash: 1,
+            action: 1,
+            kind: 1,
+            loanId: 1,
+            blockHeight: 1,
+            slot: 1,
+          },
+        })
+        .sort({ blockHeight: -1, seq: -1 })
+        .limit(1)
+        .maxTimeMS(5_000)
+        .next(),
+    ]);
+    if (!checkpoint) return null;
+    return {
+      height: Number(checkpoint.cursor),
+      slot: checkpoint.slot == null ? null : str(checkpoint.slot),
+      blockHash:
+        checkpoint.blockHash == null ? null : str(checkpoint.blockHash),
+      updatedAt:
+        checkpoint.lastSuccess instanceof Date
+          ? checkpoint.lastSuccess.toISOString()
+          : null,
+      lastTransition: last
+        ? {
+            txHash: str(last.txHash),
+            action: str(last.action),
+            kind: str(last.kind),
+            loanId: last.loanId ? str(last.loanId) : null,
+            blockHeight: Number(last.blockHeight),
+            slot: str(last.slot),
+          }
+        : null,
+    };
+  }
+
   /** Checkpoint plus its recent block hashes, for SSE rollback detection. */
   async checkpoint() {
     return this.db.collection("indexerCheckpoints").findOne(this.scope);

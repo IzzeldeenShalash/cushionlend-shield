@@ -1629,6 +1629,240 @@ function keyOfAddress(address: string): string | null {
     .join("");
 }
 
+/** Payment and stake credentials (hex) of a bech32 test address. */
+function credsOf(address: string) {
+  const bytes: number[] = [];
+  let acc = 0;
+  let bits = 0;
+  for (const c of address.slice("addr_test1".length, -6)) {
+    const v = CHARSET.indexOf(c);
+    if (v < 0) return null;
+    acc = ((acc << 5) | v) & 0xfff;
+    bits += 5;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push((acc >> bits) & 0xff);
+    }
+  }
+  const type = (bytes[0] ?? 0xff) >> 4;
+  const hex = (from: number) =>
+    bytes
+      .slice(from, from + 28)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  return {
+    payment: type & 1 ? hex(1) : null,
+    stake: type <= 3 && bytes.length >= 57 ? hex(29) : null,
+  };
+}
+
+/* ------------------------------------------------------ reserves (demo) */
+
+/** The indexed block and the newest protocol transition (network route). */
+function indexTip(d: Data) {
+  const t = tip(d);
+  const last = d.events.reduce<Stamped | null>(
+    (best, e) => (!best || e.at > best.at ? e : best),
+    null,
+  );
+  return {
+    height: t.height,
+    slot: String(t.slot),
+    blockHash: t.hash,
+    updatedAt: new Date().toISOString(),
+    lastTransition: last
+      ? {
+          txHash: last.ev.txHash,
+          action: last.ev.action,
+          kind: last.ev.kind,
+          loanId: last.ev.loanId,
+          blockHeight: last.ev.blockHeight,
+          slot: last.ev.slot,
+        }
+      : null,
+  };
+}
+
+/**
+ * Every output the demo scripts hold: open offers and commitments with
+ * their principal or reserve and deposit, and active agreements with
+ * collateral, the state deposit, remaining reserves and the auth token.
+ */
+function reserves(d: Data, q: URLSearchParams) {
+  const created = new Map(
+    d.events
+      .filter((e) => e.ev.outputRef)
+      .map((e) => [e.ev.outputRef as string, e]),
+  );
+  const lanes = [preprod.native, preprod.programmable];
+  const scripts = (["native", "programmable"] as const).map((lane, i) => {
+    const l = lanes[i] as (typeof lanes)[number];
+    const c = credsOf(l.vaultAddress);
+    return {
+      lane,
+      vaultAddress: l.vaultAddress,
+      paymentScriptHash: c?.payment ?? null,
+      stakeCredential: c?.stake ?? null,
+      loanAuthPolicy: l.loanAuthPolicy,
+      principalUnit: l.principalUnit,
+    };
+  });
+  const AUTH = preprod.native.loanAuthPolicy;
+  const none = {
+    loanId: null,
+    offerRef: null,
+    collateralLovelace: null,
+    reserve: null,
+    reserveUnit: null,
+    principal: null,
+    principalUnit: null,
+  };
+  const at = (ref: string) => {
+    const e = created.get(ref);
+    return {
+      slot: e?.ev.slot ?? null,
+      blockHeight: e?.ev.blockHeight ?? null,
+      key: e ? e.at * 1000 + e.seq : 0,
+    };
+  };
+  const items = [
+    ...d.offers.map((o) => ({
+      ...none,
+      ref: o.ref,
+      kind: "offer" as const,
+      lane: "native" as const,
+      address: preprod.native.vaultAddress,
+      ...at(o.ref),
+      value: { lovelace: o.depositLovelace, [UNIT]: o.principal },
+      principal: o.principal,
+      principalUnit: UNIT,
+    })),
+    ...d.protections.map((p) => ({
+      ...none,
+      ref: p.ref,
+      kind: "protection" as const,
+      lane: "native" as const,
+      address: preprod.native.vaultAddress,
+      ...at(p.ref),
+      offerRef: p.offerRef,
+      value: { lovelace: p.depositLovelace, [UNIT]: p.reserve },
+      reserve: p.reserve,
+      reserveUnit: UNIT,
+    })),
+    ...[...d.loans.values()]
+      .filter((r) => r.view.status === "active")
+      .map((r) => {
+        const v = r.view;
+        const reserve = v.protectors.reduce(
+          (n, p) => n + BigInt(p.remainingReserve),
+          0n,
+        );
+        return {
+          ...none,
+          ref: v.currentRef,
+          kind: "agreement" as const,
+          lane: "native" as const,
+          address: preprod.native.vaultAddress,
+          ...at(v.currentRef),
+          loanId: v.loanId,
+          value: {
+            lovelace: (
+              BigInt(v.remainingCollateralLovelace) + STATE_DEPOSIT
+            ).toString(),
+            ...(reserve > 0n ? { [UNIT]: reserve.toString() } : {}),
+            [`${AUTH}${v.loanId}`]: "1",
+          },
+          collateralLovelace: v.remainingCollateralLovelace,
+          reserve: reserve.toString(),
+          reserveUnit: UNIT,
+        };
+      }),
+  ].sort((a, b) => b.key - a.key);
+
+  type Total = {
+    unit: string;
+    class: string;
+    quantity: bigint;
+    outputs: number;
+  };
+  const add = (m: Map<string, Total>, unit: string, quantity: bigint) => {
+    const auth = unit.startsWith(AUTH);
+    const key = auth ? AUTH : unit;
+    const t = m.get(key) ?? {
+      unit: key,
+      class:
+        unit === "lovelace"
+          ? "ada"
+          : auth
+            ? "auth"
+            : unit === UNIT
+              ? "principal"
+              : "other",
+      quantity: 0n,
+      outputs: 0,
+    };
+    t.quantity += quantity;
+    t.outputs++;
+    m.set(key, t);
+  };
+  const list = (m: Map<string, Total>) =>
+    [...m.values()]
+      .sort((x, y) =>
+        x.class === "ada"
+          ? -1
+          : y.class === "ada"
+            ? 1
+            : x.unit < y.unit
+              ? -1
+              : 1,
+      )
+      .map((t) => ({ ...t, quantity: t.quantity.toString() }));
+  const all = new Map<string, Total>();
+  const kinds = (["agreement", "protection", "offer"] as const).map((kind) => {
+    const m = new Map<string, Total>();
+    const mine = items.filter((i) => i.kind === kind);
+    for (const i of mine)
+      for (const [unit, qty] of Object.entries(i.value)) {
+        add(m, unit, BigInt(qty));
+        add(all, unit, BigInt(qty));
+      }
+    return { kind, outputs: mine.length, assets: list(m) };
+  });
+  const sum = (xs: (string | null)[]) =>
+    xs.reduce((n, x) => n + BigInt(x ?? "0"), 0n).toString();
+
+  const kind = q.get("kind");
+  const listed = items.filter((i) => !kind || i.kind === kind);
+  const limit = Math.min(100, Math.max(1, Number(q.get("limit") ?? 50) || 50));
+  const offset = Math.max(0, Number(q.get("cursor") ?? 0) || 0);
+  const f = freshness(d);
+  const t = tip(d);
+  return {
+    asOf: {
+      ...f,
+      slot: String(t.slot),
+      blockHash: t.hash,
+    },
+    scripts,
+    truncated: false,
+    totals: {
+      outputs: items.length,
+      unvalued: 0,
+      byAsset: list(all),
+      byKind: kinds,
+      collateralLovelace: sum(items.map((i) => i.collateralLovelace)),
+      reserves: [{ unit: UNIT, quantity: sum(items.map((i) => i.reserve)) }],
+      offeredPrincipal: [
+        { unit: UNIT, quantity: sum(items.map((i) => i.principal)) },
+      ],
+    },
+    items: listed
+      .slice(offset, offset + limit)
+      .map(({ key: _key, ...item }) => item),
+    nextCursor: offset + limit < listed.length ? String(offset + limit) : null,
+  };
+}
+
 /* ----------------------------------------------------------- envelopes */
 
 type Reply = { status: number; body: unknown };
@@ -1833,7 +2067,11 @@ export function demoResponse(
           },
         ],
         freshness: freshness(d),
+        index: indexTip(d),
       });
+
+    case "reserves":
+      return ok(reserves(d, q));
 
     case "protocol-parameters":
       return ok({

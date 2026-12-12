@@ -34,6 +34,9 @@ const PUBLIC = {
   // A hypothetical revenue simulator and three use-case stories.
   "/business": lazy(() => import("./routes/home/business-page")),
   "/stories": lazy(() => import("./routes/home/stories-page")),
+  // Proof of reserves and service status: public, read-only.
+  "/reserves": lazy(() => import("./routes/home/reserves-page")),
+  "/status": lazy(() => import("./routes/home/status-page")),
 };
 const Pending = lazy(() => import("./routes/pending"));
 const NotFound = lazy(() => import("./routes/not-found"));

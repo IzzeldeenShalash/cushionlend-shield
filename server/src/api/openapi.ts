@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DescribeBody } from "../ai/describe.js";
 import { API_ERROR_CODES } from "../middleware/envelope.js";
+import { ReservesQuery, ReservesView } from "./reserves.js";
 import {
   AnalyticsView,
   AnomalyView,
@@ -378,6 +379,11 @@ export function openApiDocument() {
         "Indexed protocol events in one transaction, with coverage.",
         ExplorerTxView,
         [path("hash", TxHash)],
+      ),
+      "/api/v1/reserves": read(
+        "Proof of reserves: every output the protocol's scripts hold as the index knows it (open lending offers, open protection commitments and active agreements), newest first and paged, each with its exact value from the transaction that created it, the creating block and links by reference; exact totals per asset and per kind over all of them (agreement auth tokens grouped by policy), the agreements' collateral and protector reserves from their datums, the scripts from the deployment manifest, and the indexed block they are as of. Nothing is priced or estimated; the ledger is authoritative.",
+        ReservesView,
+        query(ReservesQuery),
       ),
       "/api/v1/analytics/pricing": read(
         "Pricing history: interest rates and protector premium rates of indexed agreements with the same principal asset and term bucket, split by outcome (repaid, defaulted, refinanced, open), as 25th percentile, median and 75th percentile with the sample size; no range below three samples. A record of past agreements, not a quote or recommendation.",

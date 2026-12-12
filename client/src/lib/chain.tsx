@@ -22,6 +22,23 @@ export type NetworkInfo = {
     principalUnit: string | null;
   }[];
   freshness: Freshness;
+  /** The indexed block and its newest protocol transition (newer servers). */
+  index?: IndexTip | null;
+};
+
+export type IndexTip = {
+  height: number;
+  slot: string | null;
+  blockHash: string | null;
+  updatedAt: string | null;
+  lastTransition: {
+    txHash: string;
+    action: string;
+    kind: string;
+    loanId: string | null;
+    blockHeight: number;
+    slot: string;
+  } | null;
 };
 
 /** The server's network, deployment and index freshness. */

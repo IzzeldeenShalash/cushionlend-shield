@@ -36,6 +36,7 @@ import { useWallet } from "../wallet/wallet-context";
 import { ExplainLoan } from "./explain-card";
 import { ExtendLoan } from "./extend-card";
 import { CollateralHealth } from "./health-panel";
+import { LoanTimeline } from "./loan-timeline";
 import { MaturityReminder } from "./maturity-reminder";
 import {
   type LoanView,
@@ -340,6 +341,8 @@ export default function LoanPage() {
               ))}
             </ol>
           </GlassPanel>
+
+          <LoanTimeline detail={detail.data} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-[16px]">
