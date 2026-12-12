@@ -198,7 +198,7 @@ export function SharePassport({
             Lenders can check this record for themselves at the link. The card
             shows the same figures as this page.
           </p>
-          <canvas ref={canvas} className="hidden" aria-hidden="true" />
+          <canvas ref={canvas} className="hidden" />
           {image ? (
             <img
               src={image}
