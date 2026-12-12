@@ -2,6 +2,7 @@ import { Router } from "express";
 import { ApiError, sendOk } from "../middleware/envelope.js";
 import { parse } from "../middleware/guard.js";
 import type { AnalyticsService } from "../services/analytics/index.js";
+import { type Badge, badgeOf, badgeSvg, UNAVAILABLE } from "./badge.js";
 import { paymentKeyHash } from "./read.js";
 import { EmptyQuery, Hash32 } from "./schemas.js";
 
@@ -32,6 +33,27 @@ export function analyticsRouter(
   router.get("/api/v1/analytics", async (request, response) => {
     parse(EmptyQuery, request.query);
     send(response, await need().overview());
+  });
+  // The embeddable badge: an image other sites may show, so it is served
+  // cross-origin with a short cache. Query strings (cache busters) are ignored.
+  router.get("/api/v1/credit/:address/badge.svg", async (request, response) => {
+    const credential = paymentKeyHash(request.params.address);
+    const svg = (status: number, badge: Badge, cache: string) =>
+      response
+        .status(status)
+        .set({
+          "Content-Type": "image/svg+xml; charset=utf-8",
+          "Cache-Control": cache,
+          "Cross-Origin-Resource-Policy": "cross-origin",
+        })
+        .send(badgeSvg(badge));
+    if (!analytics) return void svg(503, UNAVAILABLE, "no-store");
+    const record = await analytics.credit(credential);
+    svg(
+      200,
+      badgeOf(record.borrower),
+      record.coverage.stale ? "public, max-age=60" : "public, max-age=300",
+    );
   });
   router.get("/api/v1/credit/:address", async (request, response) => {
     parse(EmptyQuery, request.query);
