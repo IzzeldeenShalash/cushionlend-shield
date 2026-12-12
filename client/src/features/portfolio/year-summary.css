@@ -1,0 +1,98 @@
+/*
+ * Year summary on paper: while "Print or save as PDF" is in progress the
+ * summary carries data-printing, and only it prints, on A4, in black on
+ * white. Printing any other screen, or this one otherwise, is unchanged.
+ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm 16mm;
+  }
+
+  html:has(.year-summary[data-printing="true"]),
+  body:has(.year-summary[data-printing="true"]) {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  /* Everything that neither holds the summary nor sits inside it. */
+  body:has(.year-summary[data-printing="true"])
+    :not(
+      :has(.year-summary[data-printing="true"]),
+      .year-summary[data-printing="true"],
+      .year-summary[data-printing="true"] *
+    ) {
+    display: none !important;
+  }
+
+  /* The frames around the summary become plain page flow. */
+  body:has(.year-summary[data-printing="true"])
+    :has(.year-summary[data-printing="true"]) {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    animation: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    background: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  .year-summary[data-printing="true"] {
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #1e0a10;
+    font-size: 10pt;
+    background: #fff !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  .year-summary[data-printing="true"],
+  .year-summary[data-printing="true"] * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    animation: none !important;
+    transition: none !important;
+  }
+  .year-summary[data-printing="true"]::before,
+  .year-summary[data-printing="true"]::after,
+  .year-summary[data-printing="true"] :is(.dash-glass, .dash-tile)::before,
+  .year-summary[data-printing="true"] :is(.dash-glass, .dash-tile)::after {
+    display: none !important;
+  }
+  .year-summary[data-printing="true"] :is(.dash-glass, .dash-tile) {
+    background: #fff !important;
+    box-shadow: none !important;
+    border: 0.75pt solid #e3cfd7;
+  }
+  .year-summary .year-toolbar {
+    display: none !important;
+  }
+  .year-summary .year-print-only {
+    display: block !important;
+  }
+  .year-summary table {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 9pt;
+  }
+  .year-summary :is(tr, .year-block) {
+    break-inside: avoid;
+  }
+}
+
+.year-summary .year-print-only {
+  display: none;
+}
