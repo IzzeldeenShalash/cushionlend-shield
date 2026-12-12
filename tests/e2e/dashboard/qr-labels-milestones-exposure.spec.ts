@@ -307,12 +307,21 @@ test("milestones: the latest from the wallet's own record, as a card to share", 
   page,
 }, info) => {
   await setup(page);
+  // Agreement details the page reads; the eight repaid loans are only in
+  // the history, so only the reserve check reads them.
+  const repaidIds = Array.from({ length: 8 }, (_, i) => id(`2930${i}`));
+  const detailReads: string[] = [];
+  page.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.startsWith("/api/v1/loans/"))
+      detailReads.push(decodeURIComponent(path.split("/").pop() ?? ""));
+  });
   const address = await openOwnPassport(page, info.project.name === "mobile");
   const origin = new URL(page.url()).origin;
   await mockClipboard(page);
 
-  // Eight loans repaid (steps 1, 3 and 5), loan 51a9 funded 26 hours ago
-  // (3482 was bought, so it does not count), 9051 protected 5 hours ago.
+  // From the history alone: eight loans repaid (steps 1, 3 and 5), 9051
+  // protected 5 hours ago, and the earliest lender agreement, 3482.
   const card = page.getByTestId("milestone-card");
   await expect(card).toHaveAttribute("data-milestone", "first-protected");
   await expect(
@@ -328,11 +337,32 @@ test("milestones: the latest from the wallet's own record, as a card to share", 
       .locator("li")
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-milestone"))),
   ).toEqual(["first-funded", "repaid-5", "repaid-3", "repaid-1"]);
+  const funded = card.locator('[data-milestone="first-funded"]');
+  await expect(funded).toHaveAttribute("data-loan", id("3482"));
   await expect(card).not.toContainText("1,000 tUSDM protected");
 
   // The branded image, at the size social sites preview.
   const image = card.getByTestId("milestone-image");
   await expect(image).toHaveAttribute("src", /^data:image\/png;base64,/);
+  // Loading the passport read no agreement only the history names.
+  expect(detailReads.filter((x) => repaidIds.includes(x))).toEqual([]);
+
+  // Asked for, the reserve check reads each agreement once: 3482 was
+  // bought, so the first offer funded is 51a9, 26 hours ago; 250 tUSDM
+  // of reserve is short of the 1,000 milestone.
+  await card.getByRole("button", { name: "Check reserve milestones" }).click();
+  await expect(card.getByTestId("milestone-refine-status")).toHaveText(
+    "Checked against each agreement's reserve amounts.",
+  );
+  await expect(funded).toHaveAttribute("data-loan", id("51a9"));
+  await expect(card).toHaveAttribute("data-milestone", "first-protected");
+  await expect(card).not.toContainText("1,000 tUSDM protected");
+  await expect(
+    card.getByRole("button", { name: "Check reserve milestones" }),
+  ).toHaveCount(0);
+  expect(
+    [...new Set(detailReads.filter((x) => repaidIds.includes(x)))].sort(),
+  ).toEqual([...repaidIds].sort());
   await expect(image).toHaveAttribute(
     "alt",
     /^Milestone card: First loan protected, [A-Z][a-z]{2} \d{1,2}, \d{4}$/,

@@ -1,8 +1,16 @@
-import { Award, Check, Copy, Download, Share2 } from "lucide-react";
+import {
+  Award,
+  Check,
+  Copy,
+  Download,
+  Share2,
+  ShieldCheck,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../components/ui/button";
 import type { Credit } from "../analytics/model";
 import { Panel, TICKER } from "../dashboard/parts";
+import type { AccountingRow } from "../report/accounting";
 import { useAccountingRows } from "../report/use-accounting";
 import {
   type Milestone,
@@ -99,18 +107,25 @@ export function MilestoneCard({
   address: string;
   network: string;
 }) {
-  // The accounting rows tell opened agreements from bought positions and
-  // carry the reserve amounts; they are read only when they can matter.
-  const needRows = c.protector.loans.length + c.lender.loans.length > 0;
-  const { rows } = useAccountingRows(needRows);
-  const settled = !needRows || rows.data !== undefined || rows.isError;
-  const list = useMemo(
-    () =>
-      settled
-        ? milestones(c, needRows ? (rows.data ?? null) : null, TICKER)
-        : [],
-    [c, needRows, rows.data, settled],
-  );
+  // On load, milestones come from the history alone. The accounting rows
+  // (which tell opened agreements from bought positions and carry the
+  // reserve amounts) need every agreement's detail, so they are read only
+  // when asked, once, sharing the CSV export's cache.
+  const canRefine = c.protector.loans.length + c.lender.loans.length > 0;
+  const [requested, setRequested] = useState(false);
+  const [loaded, setLoaded] = useState<AccountingRow[] | null>(null);
+  const { rows } = useAccountingRows(requested);
+  useEffect(() => {
+    if (!rows.data) return;
+    setLoaded(rows.data);
+    // One read per request: a later refresh of the history does not
+    // read every agreement again.
+    setRequested(false);
+  }, [rows.data]);
+  const refined = rows.data ?? loaded;
+  const checking = requested && !rows.data && !rows.isError;
+  const failed = !refined && rows.isError;
+  const list = useMemo(() => milestones(c, refined, TICKER), [c, refined]);
   const m = list[0];
   const canvas = useRef<HTMLCanvasElement>(null);
   const [image, setImage] = useState<string | null>(null);
@@ -223,12 +238,48 @@ export function MilestoneCard({
                 data-testid="milestone-list"
               >
                 {list.slice(1, 6).map((x) => (
-                  <li key={x.id} data-milestone={x.id}>
+                  <li key={x.id} data-milestone={x.id} data-loan={x.loanId}>
                     <span className="font-semibold">{x.title}</span> ·{" "}
                     {milestoneDate(x.atMs)}
                   </li>
                 ))}
               </ul>
+            </div>
+          ) : null}
+          {canRefine ? (
+            <div className="mt-[12px] flex flex-col gap-[6px]">
+              {!refined ? (
+                <>
+                  <p className="text-[13.5px] text-[color:var(--tc-3a2a31)]">
+                    These come from your history. Checking reads each of your
+                    agreements once, to leave out positions you bought and to
+                    add up the reserves you committed (1,000 and 10,000 {TICKER}{" "}
+                    milestones).
+                  </p>
+                  <Button
+                    variant="secondary"
+                    className="self-start"
+                    disabled={checking}
+                    onClick={() => setRequested(true)}
+                  >
+                    <ShieldCheck aria-hidden="true" className="size-[18px]" />
+                    {checking
+                      ? "Checking reserve milestones…"
+                      : "Check reserve milestones"}
+                  </Button>
+                </>
+              ) : null}
+              <p
+                role="status"
+                data-testid="milestone-refine-status"
+                className="min-h-[20px] text-[13.5px] text-[color:var(--tc-3a2a31)]"
+              >
+                {refined
+                  ? "Checked against each agreement's reserve amounts."
+                  : failed
+                    ? "The agreements could not be read. Try again."
+                    : ""}
+              </p>
             </div>
           ) : null}
         </div>
