@@ -52,6 +52,7 @@ import { AccountingExport } from "../report/export-button";
 import { ConsolidatePayouts } from "../transactions/consolidate";
 import { useWallet } from "../wallet/wallet-context";
 import { openWalletPanel } from "../wallet/wallet-panel";
+import { MonthlyFlows } from "./flows-chart";
 
 /*
  * Portfolio (design/portfolio-reference.png): the connected key's agreements,
@@ -811,6 +812,8 @@ export default function PortfolioPage() {
           ]}
         />
       </div>
+
+      <MonthlyFlows className="mt-[20px]" />
 
       <div className="mt-[20px] grid items-start gap-[24px] 2xl:grid-cols-[797fr_563fr]">
         {p ? (
