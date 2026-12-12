@@ -11,6 +11,7 @@ export const REDACTED_PATHS = [
   "*.signedCbor",
   "*.cbor",
   "*.witness",
+  "*.signature",
 ];
 
 export function createLogger(level = process.env.LOG_LEVEL ?? "info") {

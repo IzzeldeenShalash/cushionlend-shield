@@ -32,6 +32,12 @@ import {
   Hash32,
   LabBody,
   LabView,
+  LeaderboardChallengeBody,
+  LeaderboardChallengeView,
+  LeaderboardProofBody,
+  LeaderboardStatusQuery,
+  LeaderboardStatusView,
+  LeaderboardView,
   ListingChallengeBody,
   ListingChallengeView,
   ListingDeletedView,
@@ -446,6 +452,70 @@ export function openApiDocument() {
           responses: {
             "200": ok(ListingDeletedView, "Withdrawn"),
             ...errors(400, 403, 404, 409, 429, 503),
+          },
+        },
+      },
+      "/api/v1/leaderboard": read(
+        "The opt-in public leaderboard: top borrowers by repayment record (the passport's grade) and top protectors by premiums earned and loans protected, computed from indexed chain data. Only wallets that proved control of their address and opted in appear.",
+        LeaderboardView,
+        [],
+      ),
+      "/api/v1/leaderboard/status": read(
+        "Whether one address is opted in to the public leaderboard",
+        LeaderboardStatusView,
+        query(LeaderboardStatusQuery),
+      ),
+      "/api/v1/leaderboard/challenges": {
+        post: {
+          summary:
+            'A short-lived, single-use nonce for one address and one action (opt-in or opt-out), and the exact message the wallet signs with CIP-30 signData: "Show my CushionLend record on the public leaderboard: <nonce>" or "Remove my CushionLend record from the public leaderboard: <nonce>".',
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: json(LeaderboardChallengeBody, "input"),
+              },
+            },
+          },
+          responses: {
+            "200": ok(LeaderboardChallengeView, "Challenge"),
+            ...errors(400, 429, 503),
+          },
+        },
+      },
+      "/api/v1/leaderboard/opt-in": {
+        post: {
+          summary:
+            "Show this address on the public leaderboard. Requires the CIP-8 proof by the address's payment key over the opt-in message with an unused, unexpired opt-in nonce for this address. The challenge is consumed once; no key, signature or nonce is stored.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: json(LeaderboardProofBody, "input"),
+              },
+            },
+          },
+          responses: {
+            "200": ok(LeaderboardStatusView, "Opted in"),
+            ...errors(400, 403, 409, 429, 503),
+          },
+        },
+      },
+      "/api/v1/leaderboard/opt-out": {
+        post: {
+          summary:
+            "Remove this address from the public leaderboard, with the same kind of proof over the opt-out message and an opt-out nonce. The stored opt-in is deleted.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: json(LeaderboardProofBody, "input"),
+              },
+            },
+          },
+          responses: {
+            "200": ok(LeaderboardStatusView, "Opted out"),
+            ...errors(400, 403, 409, 429, 503),
           },
         },
       },

@@ -516,6 +516,57 @@ export const ListingDeletedView = z.object({
   listingId: Hash32,
   status: z.literal("withdrawn"),
 });
+const LeaderboardAction = z.enum(["opt-in", "opt-out"]);
+export const LeaderboardChallengeBody = z.strictObject({
+  address: TestAddress,
+  action: LeaderboardAction,
+});
+export const LeaderboardChallengeView = z.object({
+  nonce: Hash32,
+  action: LeaderboardAction,
+  message: z.string(),
+  expiresAt: z.string(),
+});
+export const LeaderboardProofBody = z.strictObject({
+  address: TestAddress,
+  nonce: Hash32,
+  signature: ProofHex(4000),
+  key: ProofHex(400),
+});
+export const LeaderboardStatusQuery = z.strictObject({ address: TestAddress });
+export const LeaderboardStatusView = z.object({
+  address: TestAddress,
+  optedIn: z.boolean(),
+});
+export const LeaderboardView = z.object({
+  optedIn: z.number().int(),
+  truncated: z.boolean(),
+  borrowers: z.array(
+    z.object({
+      rank: z.number().int(),
+      address: TestAddress,
+      paymentKeyHash: Hash28,
+      agreements: z.number().int(),
+      active: z.number().int(),
+      repaid: z.number().int(),
+      defaulted: z.number().int(),
+      grade: z.enum(["A+", "A", "B", "C", "D", "F", "New"]),
+    }),
+  ),
+  protectors: z.array(
+    z.object({
+      rank: z.number().int(),
+      address: TestAddress,
+      paymentKeyHash: Hash28,
+      loansProtected: z.number().int(),
+      active: z.number().int(),
+      repaid: z.number().int(),
+      defaulted: z.number().int(),
+      premiumsEarned: Amount,
+    }),
+  ),
+  limitations: z.array(z.string()),
+});
 const CoverageView = Freshness.extend({
   complete: z.boolean(),
   rollbacks: z.number().int(),
