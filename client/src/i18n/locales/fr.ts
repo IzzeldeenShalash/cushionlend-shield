@@ -203,6 +203,19 @@ const messages: Messages = {
   "home.tourNote": "· données de démo, sans portefeuille",
   "home.noRegistration1": "Aucune inscription",
   "home.noRegistration2": "requise",
+  "home.builtOn": "Construit sur Cardano",
+  "home.leadShort":
+    "Un protocole non dépositaire de prêt, d’emprunt et de protection pour l’écosystème Cardano.",
+  "home.connectWallet": "Connecter le portefeuille",
+  "home.learnMore": "En savoir plus",
+  "home.card.lendBody": "Prêtez des tUSDM et gagnez un intérêt fixe.",
+  "home.card.borrowBody": "Obtenez des liquidités contre une garantie en ADA.",
+  "home.card.protect": "Protéger",
+  "home.card.protectBody":
+    "Couvrez des prêts contre des primes, ou prêtez avec un coussin.",
+  "home.card.credit": "Crédit",
+  "home.card.creditBody":
+    "Construisez votre historique de remboursement on-chain.",
   "home.check.title": "Vérifiez n’importe quelle transaction",
   "home.check.lead":
     "Collez le hash d’une transaction Preprod et lisez ce qu’elle fait en termes simples. Aucun portefeuille nécessaire.",

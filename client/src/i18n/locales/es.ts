@@ -200,6 +200,18 @@ const messages: Messages = {
   "home.tourNote": "· datos de demostración, sin billetera",
   "home.noRegistration1": "Sin necesidad",
   "home.noRegistration2": "de registro",
+  "home.builtOn": "Construido en Cardano",
+  "home.leadShort":
+    "Un protocolo sin custodia de préstamos, endeudamiento y protección para el ecosistema Cardano.",
+  "home.connectWallet": "Conectar billetera",
+  "home.learnMore": "Más información",
+  "home.card.lendBody": "Presta tUSDM y gana un interés fijo.",
+  "home.card.borrowBody": "Obtén liquidez con garantía en ADA.",
+  "home.card.protect": "Proteger",
+  "home.card.protectBody":
+    "Cubre préstamos a cambio de primas, o presta con un colchón.",
+  "home.card.credit": "Crédito",
+  "home.card.creditBody": "Construye tu historial de pagos en la cadena.",
   "home.check.title": "Comprueba cualquier transacción",
   "home.check.lead":
     "Pega el hash de una transacción de Preprod y lee lo que hace en palabras sencillas. No necesitas billetera.",

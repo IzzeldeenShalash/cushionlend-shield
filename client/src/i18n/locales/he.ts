@@ -192,6 +192,17 @@ const messages: Messages = {
   "home.tourNote": "· נתוני הדגמה, בלי ארנק",
   "home.noRegistration1": "לא נדרשת",
   "home.noRegistration2": "הרשמה",
+  "home.builtOn": "נבנה על Cardano",
+  "home.leadShort":
+    "פרוטוקול ללא משמורת להלוואה, לשאילה ולהגנה באקוסיסטם של Cardano.",
+  "home.connectWallet": "חיבור ארנק",
+  "home.learnMore": "מידע נוסף",
+  "home.card.lendBody": "הלוו tUSDM והרוויחו ריבית קבועה.",
+  "home.card.borrowBody": "קבלו נזילות מול בטוחה ב-ADA.",
+  "home.card.protect": "הגנה",
+  "home.card.protectBody": "כסו הלוואות תמורת פרמיות, או הלוו עם כרית ביטחון.",
+  "home.card.credit": "אשראי",
+  "home.card.creditBody": "בנו היסטוריית החזרים על השרשרת.",
   "home.check.title": "בדקו כל עסקה",
   "home.check.lead":
     "הדביקו גיבוב (hash) של עסקה ב-Preprod וקראו מה היא עושה במילים פשוטות. לא נדרש ארנק.",

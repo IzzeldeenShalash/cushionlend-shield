@@ -197,6 +197,18 @@ const messages: Messages = {
   "home.tourNote": "· داده‌های نمایشی، بدون کیف پول",
   "home.noRegistration1": "بدون نیاز",
   "home.noRegistration2": "به ثبت‌نام",
+  "home.builtOn": "ساخته‌شده روی کاردانو",
+  "home.leadShort":
+    "پروتکلی غیرامانی برای وام‌دهی، وام‌گیری و حفاظت در اکوسیستم کاردانو.",
+  "home.connectWallet": "اتصال کیف پول",
+  "home.learnMore": "بیشتر بدانید",
+  "home.card.lendBody": "tUSDM وام بدهید و سود ثابت بگیرید.",
+  "home.card.borrowBody": "در برابر وثیقهٔ ADA نقدینگی بگیرید.",
+  "home.card.protect": "حفاظت",
+  "home.card.protectBody":
+    "وام‌ها را در ازای حق بیمه پوشش دهید، یا با پشتوانه وام بدهید.",
+  "home.card.credit": "اعتبار",
+  "home.card.creditBody": "سابقهٔ بازپرداخت خود را روی زنجیره بسازید.",
   "home.check.title": "هر تراکنشی را بررسی کنید",
   "home.check.lead":
     "هش یک تراکنش Preprod را جای‌گذاری کنید و ببینید به زبان ساده چه می‌کند. به کیف پول نیازی نیست.",

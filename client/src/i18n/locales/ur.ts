@@ -198,6 +198,18 @@ const messages: Messages = {
   "home.tourNote": "· ڈیمو ڈیٹا، والیٹ کے بغیر",
   "home.noRegistration1": "رجسٹریشن کی",
   "home.noRegistration2": "ضرورت نہیں",
+  "home.builtOn": "Cardano پر بنایا گیا",
+  "home.leadShort":
+    "Cardano ایکو سسٹم کے لیے قرض دینے، قرض لینے اور تحفظ کا ایک غیر تحویلی پروٹوکول۔",
+  "home.connectWallet": "والیٹ جوڑیں",
+  "home.learnMore": "مزید جانیں",
+  "home.card.lendBody": "tUSDM قرض دیں اور مقررہ سود کمائیں۔",
+  "home.card.borrowBody": "ADA کی ضمانت پر لیکویڈیٹی حاصل کریں۔",
+  "home.card.protect": "تحفظ",
+  "home.card.protectBody":
+    "پریمیم کے بدلے قرضوں کو تحفظ دیں، یا حفاظتی گدی کے ساتھ قرض دیں۔",
+  "home.card.credit": "کریڈٹ",
+  "home.card.creditBody": "آن چین ادائیگی کا ریکارڈ بنائیں۔",
   "home.check.title": "کوئی بھی ٹرانزیکشن چیک کریں",
   "home.check.lead":
     "Preprod ٹرانزیکشن ہیش پیسٹ کریں اور آسان الفاظ میں پڑھیں کہ یہ کیا کرتی ہے۔ والیٹ کی ضرورت نہیں۔",

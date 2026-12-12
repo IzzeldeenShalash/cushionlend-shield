@@ -198,6 +198,18 @@ const messages: Messages = {
   "home.tourNote": "· demo verisi, cüzdan gerekmez",
   "home.noRegistration1": "Kayıt",
   "home.noRegistration2": "gerekmez",
+  "home.builtOn": "Cardano üzerinde",
+  "home.leadShort":
+    "Cardano ekosistemi için emanetsiz bir borç verme, borç alma ve koruma protokolü.",
+  "home.connectWallet": "Cüzdanı Bağla",
+  "home.learnMore": "Daha Fazla Bilgi",
+  "home.card.lendBody": "tUSDM borç verin, sabit faiz kazanın.",
+  "home.card.borrowBody": "ADA teminatıyla likidite edinin.",
+  "home.card.protect": "Koru",
+  "home.card.protectBody":
+    "Prim karşılığında kredileri koruyun ya da güvenceyle borç verin.",
+  "home.card.credit": "Kredi",
+  "home.card.creditBody": "Zincir üstü geri ödeme geçmişinizi oluşturun.",
   "home.check.title": "Herhangi bir işlemi kontrol edin",
   "home.check.lead":
     "Bir Preprod işlem hash’ini yapıştırın ve işlemin ne yaptığını sade bir dille okuyun. Cüzdan gerekmez.",

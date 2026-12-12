@@ -192,6 +192,18 @@ const messages: Messages = {
   "home.tourNote": "· डेमो डेटा, वॉलेट नहीं",
   "home.noRegistration1": "कोई पंजीकरण",
   "home.noRegistration2": "आवश्यक नहीं",
+  "home.builtOn": "Cardano पर निर्मित",
+  "home.leadShort":
+    "Cardano इकोसिस्टम के लिए उधार देने, उधार लेने और सुरक्षा का एक गैर-कस्टोडियल प्रोटोकॉल।",
+  "home.connectWallet": "वॉलेट कनेक्ट करें",
+  "home.learnMore": "और जानें",
+  "home.card.lendBody": "tUSDM उधार दें और निश्चित ब्याज कमाएँ।",
+  "home.card.borrowBody": "ADA गिरवी रखकर तरलता पाएँ।",
+  "home.card.protect": "सुरक्षा",
+  "home.card.protectBody":
+    "प्रीमियम के बदले ऋणों को कवर करें, या सुरक्षा के साथ उधार दें।",
+  "home.card.credit": "क्रेडिट",
+  "home.card.creditBody": "ऑन-चेन पुनर्भुगतान रिकॉर्ड बनाएँ।",
   "home.check.title": "कोई भी लेनदेन जाँचें",
   "home.check.lead":
     "Preprod लेनदेन हैश पेस्ट करें और सरल शब्दों में पढ़ें कि वह क्या करता है। वॉलेट की ज़रूरत नहीं।",

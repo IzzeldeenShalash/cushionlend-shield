@@ -130,7 +130,7 @@ test("another language is translated on the device, with a banner and a way back
   await setup(page);
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Connect Wallet to Get Started" }),
+    page.getByRole("heading", { name: "Protect", exact: true }),
   ).toBeVisible();
 
   await picker(page).selectOption("nl");
@@ -141,13 +141,11 @@ test("another language is translated on the device, with a banner and a way back
   await expect(html(page)).toHaveAttribute("lang", "nl");
   await expect(html(page)).toHaveAttribute("dir", "ltr");
   await expect(
-    page.getByRole("heading", {
-      name: "[nl] Connect Wallet to Get Started",
-    }),
+    page.getByRole("heading", { name: "[nl] Protect", exact: true }),
   ).toBeVisible();
   // Names, tickers and the protocol's own name stay as they are.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "CushionLendShield",
+    "CushionLend Shield",
   );
   await accessible(page);
 
@@ -156,7 +154,7 @@ test("another language is translated on the device, with a banner and a way back
   await expect(html(page)).toHaveAttribute("lang", "en");
   await expect(banner).toBeHidden();
   await expect(
-    page.getByRole("heading", { name: "Connect Wallet to Get Started" }),
+    page.getByRole("heading", { name: "Protect", exact: true }),
   ).toBeVisible();
 });
 
@@ -177,7 +175,7 @@ test("without an on-device translator the app stays in English and says so", asy
   );
   await expect(html(page)).toHaveAttribute("lang", "en");
   await expect(
-    page.getByRole("heading", { name: "Connect Wallet to Get Started" }),
+    page.getByRole("heading", { name: "Protect", exact: true }),
   ).toBeVisible();
   await accessible(page);
 });

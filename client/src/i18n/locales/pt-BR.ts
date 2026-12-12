@@ -198,6 +198,18 @@ const messages: Messages = {
   "home.tourNote": "· dados de demonstração, sem carteira",
   "home.noRegistration1": "Sem necessidade",
   "home.noRegistration2": "de cadastro",
+  "home.builtOn": "Construído na Cardano",
+  "home.leadShort":
+    "Um protocolo não custodial de empréstimo, captação e proteção para o ecossistema Cardano.",
+  "home.connectWallet": "Conectar carteira",
+  "home.learnMore": "Saiba mais",
+  "home.card.lendBody": "Empreste tUSDM e ganhe juros fixos.",
+  "home.card.borrowBody": "Obtenha liquidez com garantia em ADA.",
+  "home.card.protect": "Proteger",
+  "home.card.protectBody":
+    "Cubra empréstimos em troca de prêmios, ou empreste com uma reserva.",
+  "home.card.credit": "Crédito",
+  "home.card.creditBody": "Construa seu histórico de pagamentos on-chain.",
   "home.check.title": "Verifique qualquer transação",
   "home.check.lead":
     "Cole o hash de uma transação da Preprod e leia o que ela faz em palavras simples. Não é preciso carteira.",

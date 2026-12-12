@@ -201,6 +201,18 @@ const messages: Messages = {
   "home.tourNote": "· Demo-Daten, keine Wallet",
   "home.noRegistration1": "Keine Registrierung",
   "home.noRegistration2": "erforderlich",
+  "home.builtOn": "Basiert auf Cardano",
+  "home.leadShort":
+    "Ein nicht-verwahrendes Protokoll für Verleihen, Leihen und Absicherung im Cardano-Ökosystem.",
+  "home.connectWallet": "Wallet verbinden",
+  "home.learnMore": "Mehr erfahren",
+  "home.card.lendBody": "Verleihe tUSDM und erhalte festen Zins.",
+  "home.card.borrowBody": "Liquidität gegen ADA-Sicherheiten.",
+  "home.card.protect": "Absichern",
+  "home.card.protectBody":
+    "Sichere Kredite gegen Prämien ab oder verleihe mit Polster.",
+  "home.card.credit": "Kredit",
+  "home.card.creditBody": "Baue eine On-Chain-Rückzahlungshistorie auf.",
   "home.check.title": "Beliebige Transaktion prüfen",
   "home.check.lead":
     "Fügen Sie einen Preprod-Transaktionshash ein und lesen Sie in einfachen Worten, was die Transaktion bewirkt. Keine Wallet erforderlich.",

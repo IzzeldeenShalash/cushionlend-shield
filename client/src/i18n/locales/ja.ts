@@ -199,6 +199,18 @@ const messages: Messages = {
   "home.tourNote": "· デモデータ、ウォレット不要",
   "home.noRegistration1": "登録",
   "home.noRegistration2": "不要",
+  "home.builtOn": "Cardano上に構築",
+  "home.leadShort":
+    "Cardanoエコシステムのための、ノンカストディアルな貸付・借入・保護プロトコル。",
+  "home.connectWallet": "ウォレットを接続",
+  "home.learnMore": "詳しく見る",
+  "home.card.lendBody": "tUSDMを貸して固定金利を得る。",
+  "home.card.borrowBody": "ADAを担保に流動性を得る。",
+  "home.card.protect": "保護",
+  "home.card.protectBody":
+    "プレミアムと引き換えにローンを保護、またはクッション付きで貸す。",
+  "home.card.credit": "クレジット",
+  "home.card.creditBody": "オンチェーンの返済実績を築く。",
   "home.check.title": "任意のトランザクションを確認",
   "home.check.lead":
     "Preprod のトランザクションハッシュを貼り付けると、その内容をわかりやすい言葉で読めます。ウォレットは不要です。",

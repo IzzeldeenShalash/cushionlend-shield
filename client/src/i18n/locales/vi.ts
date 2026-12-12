@@ -199,6 +199,18 @@ const messages: Messages = {
   "home.tourNote": "· dữ liệu demo, không cần ví",
   "home.noRegistration1": "Không cần",
   "home.noRegistration2": "đăng ký",
+  "home.builtOn": "Xây dựng trên Cardano",
+  "home.leadShort":
+    "Giao thức cho vay, vay và bảo vệ không lưu ký dành cho hệ sinh thái Cardano.",
+  "home.connectWallet": "Kết nối ví",
+  "home.learnMore": "Tìm hiểu thêm",
+  "home.card.lendBody": "Cho vay tUSDM và nhận lãi cố định.",
+  "home.card.borrowBody": "Nhận thanh khoản bằng tài sản thế chấp ADA.",
+  "home.card.protect": "Bảo vệ",
+  "home.card.protectBody":
+    "Bảo hiểm khoản vay để nhận phí, hoặc cho vay có đệm an toàn.",
+  "home.card.credit": "Tín dụng",
+  "home.card.creditBody": "Xây dựng lịch sử trả nợ trên chuỗi.",
   "home.check.title": "Kiểm tra bất kỳ giao dịch nào",
   "home.check.lead":
     "Dán mã băm giao dịch Preprod để đọc giao dịch đó làm gì bằng lời dễ hiểu. Không cần ví.",

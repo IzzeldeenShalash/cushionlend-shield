@@ -194,6 +194,17 @@ const messages: Messages = {
   "home.tourNote": "· 데모 데이터, 지갑 불필요",
   "home.noRegistration1": "회원가입",
   "home.noRegistration2": "필요 없음",
+  "home.builtOn": "Cardano 기반",
+  "home.leadShort": "Cardano 생태계를 위한 비수탁형 대출·차입·보호 프로토콜.",
+  "home.connectWallet": "지갑 연결",
+  "home.learnMore": "자세히 알아보기",
+  "home.card.lendBody": "tUSDM을 빌려주고 고정 이자를 받으세요.",
+  "home.card.borrowBody": "ADA 담보로 유동성을 확보하세요.",
+  "home.card.protect": "보호",
+  "home.card.protectBody":
+    "프리미엄을 받고 대출을 보장하거나, 완충 장치와 함께 빌려주세요.",
+  "home.card.credit": "신용",
+  "home.card.creditBody": "온체인 상환 기록을 쌓으세요.",
   "home.check.title": "모든 트랜잭션 확인",
   "home.check.lead":
     "Preprod 트랜잭션 해시를 붙여 넣으면 그 트랜잭션이 하는 일을 쉬운 말로 읽을 수 있습니다. 지갑은 필요 없습니다.",

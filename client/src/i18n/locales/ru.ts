@@ -198,6 +198,19 @@ const messages: Messages = {
   "home.tourNote": "· демо-данные, без кошелька",
   "home.noRegistration1": "Регистрация",
   "home.noRegistration2": "не требуется",
+  "home.builtOn": "Построено на Cardano",
+  "home.leadShort":
+    "Некастодиальный протокол кредитования, заимствования и защиты для экосистемы Cardano.",
+  "home.connectWallet": "Подключить кошелёк",
+  "home.learnMore": "Подробнее",
+  "home.card.lendBody":
+    "Давайте tUSDM в долг и получайте фиксированный процент.",
+  "home.card.borrowBody": "Получайте ликвидность под залог ADA.",
+  "home.card.protect": "Защита",
+  "home.card.protectBody":
+    "Страхуйте займы за премию или кредитуйте с подушкой.",
+  "home.card.credit": "Кредит",
+  "home.card.creditBody": "Создайте историю погашений в блокчейне.",
   "home.check.title": "Проверьте любую транзакцию",
   "home.check.lead":
     "Вставьте хеш транзакции Preprod и прочитайте простыми словами, что она делает. Кошелёк не нужен.",

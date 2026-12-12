@@ -198,6 +198,18 @@ const messages: Messages = {
   "home.tourNote": "· data demo, tanpa dompet",
   "home.noRegistration1": "Tidak Perlu",
   "home.noRegistration2": "Pendaftaran",
+  "home.builtOn": "Dibangun di Cardano",
+  "home.leadShort":
+    "Protokol non-kustodian untuk meminjamkan, meminjam, dan perlindungan di ekosistem Cardano.",
+  "home.connectWallet": "Hubungkan Dompet",
+  "home.learnMore": "Pelajari Lebih Lanjut",
+  "home.card.lendBody": "Pinjamkan tUSDM dan dapatkan bunga tetap.",
+  "home.card.borrowBody": "Dapatkan likuiditas dengan jaminan ADA.",
+  "home.card.protect": "Lindungi",
+  "home.card.protectBody":
+    "Tanggung pinjaman demi premi, atau pinjamkan dengan bantalan.",
+  "home.card.credit": "Kredit",
+  "home.card.creditBody": "Bangun catatan pembayaran on-chain Anda.",
   "home.check.title": "Periksa transaksi apa pun",
   "home.check.lead":
     "Tempel hash transaksi Preprod dan baca apa yang dilakukannya dalam bahasa sederhana. Tidak perlu dompet.",

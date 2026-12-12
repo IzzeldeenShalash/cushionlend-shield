@@ -201,6 +201,18 @@ const messages: Messages = {
   "home.tourNote": "· dati demo, senza wallet",
   "home.noRegistration1": "Nessuna registrazione",
   "home.noRegistration2": "richiesta",
+  "home.builtOn": "Costruito su Cardano",
+  "home.leadShort":
+    "Un protocollo non custodial di prestito, finanziamento e protezione per l’ecosistema Cardano.",
+  "home.connectWallet": "Connetti wallet",
+  "home.learnMore": "Scopri di più",
+  "home.card.lendBody": "Presta tUSDM e guadagna un interesse fisso.",
+  "home.card.borrowBody": "Ottieni liquidità con garanzia in ADA.",
+  "home.card.protect": "Proteggi",
+  "home.card.protectBody":
+    "Copri i prestiti in cambio di premi, o presta con un cuscinetto.",
+  "home.card.credit": "Credito",
+  "home.card.creditBody": "Costruisci il tuo storico di rimborsi on-chain.",
   "home.check.title": "Verifica qualsiasi transazione",
   "home.check.lead":
     "Incolla l’hash di una transazione Preprod e leggi cosa fa in parole semplici. Non serve un wallet.",

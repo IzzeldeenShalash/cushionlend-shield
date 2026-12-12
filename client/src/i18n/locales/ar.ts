@@ -190,6 +190,17 @@ const messages: Messages = {
   "home.tourNote": "· بيانات تجريبية، بلا محفظة",
   "home.noRegistration1": "لا يلزم",
   "home.noRegistration2": "أي تسجيل",
+  "home.builtOn": "مبني على كاردانو",
+  "home.leadShort":
+    "بروتوكول غير احتجازي للإقراض والاقتراض والحماية في منظومة كاردانو.",
+  "home.connectWallet": "ربط المحفظة",
+  "home.learnMore": "اعرف المزيد",
+  "home.card.lendBody": "أقرض tUSDM واربح فائدة ثابتة.",
+  "home.card.borrowBody": "احصل على سيولة مقابل ضمان من ADA.",
+  "home.card.protect": "الحماية",
+  "home.card.protectBody": "غطِّ القروض مقابل أقساط، أو أقرض مع وسادة أمان.",
+  "home.card.credit": "الائتمان",
+  "home.card.creditBody": "ابنِ سجل سداد على السلسلة.",
   "home.check.title": "افحص أي معاملة",
   "home.check.lead":
     "الصق تجزئة معاملة على Preprod واقرأ ما تفعله بكلمات بسيطة. لا حاجة إلى محفظة.",

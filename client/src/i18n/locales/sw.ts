@@ -198,6 +198,18 @@ const messages: Messages = {
   "home.tourNote": "· data ya onyesho, bila pochi",
   "home.noRegistration1": "Hakuna usajili",
   "home.noRegistration2": "unaohitajika",
+  "home.builtOn": "Imejengwa kwenye Cardano",
+  "home.leadShort":
+    "Itifaki isiyo ya uhifadhi ya kukopesha, kukopa na ulinzi kwa mfumo wa Cardano.",
+  "home.connectWallet": "Unganisha Pochi",
+  "home.learnMore": "Jifunze Zaidi",
+  "home.card.lendBody": "Kopesha tUSDM upate riba isiyobadilika.",
+  "home.card.borrowBody": "Pata ukwasi kwa dhamana ya ADA.",
+  "home.card.protect": "Linda",
+  "home.card.protectBody":
+    "Funika mikopo kwa malipo ya bima, au kopesha ukiwa na kinga.",
+  "home.card.credit": "Mkopo",
+  "home.card.creditBody": "Jenga rekodi yako ya ulipaji kwenye mnyororo.",
   "home.check.title": "Kagua muamala wowote",
   "home.check.lead":
     "Bandika hashi ya muamala wa Preprod na usome kwa maneno rahisi unachofanya. Hakuna pochi inayohitajika.",

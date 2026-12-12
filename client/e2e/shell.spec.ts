@@ -36,13 +36,13 @@ test("landing page renders the thesis, roles, risks and testnet badge", async ({
 }, info) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "CushionLendShield",
+    "CushionLend Shield",
   );
   await expect(
     page.getByRole("link", { name: /^Cardano Preprod, network settings$/ }),
   ).toBeVisible();
-  await expect(page.getByTestId("connect-card")).toContainText(
-    "No registration. No password.",
+  await expect(page.getByTestId("home-hero")).toContainText(
+    "A non-custodial lending, borrowing, and protection protocol",
   );
   for (const name of [
     "Features",

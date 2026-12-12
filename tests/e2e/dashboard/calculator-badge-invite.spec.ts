@@ -195,6 +195,6 @@ test("passport: embed badge and invite a friend, then the invited home page", as
 
   // A malformed code shows nothing.
   await page.goto("/?invite=<b>");
-  await expect(page.getByTestId("connect-card")).toBeVisible();
+  await expect(page.getByTestId("home-hero")).toBeVisible();
   await expect(banner).toHaveCount(0);
 });

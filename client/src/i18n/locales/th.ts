@@ -189,6 +189,17 @@ const messages: Messages = {
   "home.tourNote": "· ข้อมูลเดโม ไม่ต้องใช้วอลเล็ต",
   "home.noRegistration1": "ไม่ต้อง",
   "home.noRegistration2": "ลงทะเบียน",
+  "home.builtOn": "สร้างบน Cardano",
+  "home.leadShort":
+    "โปรโตคอลแบบไม่ฝากทรัพย์สินสำหรับการให้กู้ การกู้ยืม และการคุ้มครองในระบบนิเวศ Cardano",
+  "home.connectWallet": "เชื่อมต่อวอลเล็ต",
+  "home.learnMore": "ดูเพิ่มเติม",
+  "home.card.lendBody": "ให้กู้ tUSDM และรับดอกเบี้ยคงที่",
+  "home.card.borrowBody": "รับสภาพคล่องโดยใช้ ADA เป็นหลักประกัน",
+  "home.card.protect": "คุ้มครอง",
+  "home.card.protectBody": "คุ้มครองเงินกู้เพื่อรับเบี้ย หรือให้กู้พร้อมเบาะรองรับ",
+  "home.card.credit": "เครดิต",
+  "home.card.creditBody": "สร้างประวัติการชำระคืนบนเชน",
   "home.check.title": "ตรวจสอบธุรกรรมใดก็ได้",
   "home.check.lead":
     "วางแฮชธุรกรรม Preprod แล้วอ่านว่าธุรกรรมนั้นทำอะไรด้วยภาษาที่เข้าใจง่าย ไม่ต้องใช้วอลเล็ต",

@@ -215,6 +215,17 @@ export const en = {
   "home.tourNote": "· demo data, no wallet",
   "home.noRegistration1": "No Registration",
   "home.noRegistration2": "Required",
+  "home.builtOn": "Built on Cardano",
+  "home.leadShort":
+    "A non-custodial lending, borrowing, and protection protocol for the Cardano ecosystem.",
+  "home.connectWallet": "Connect Wallet",
+  "home.learnMore": "Learn More",
+  "home.card.lendBody": "Lend tUSDM and earn fixed interest.",
+  "home.card.borrowBody": "Access liquidity against ADA collateral.",
+  "home.card.protect": "Protect",
+  "home.card.protectBody": "Cover loans for premiums, or lend with a cushion.",
+  "home.card.credit": "Credit",
+  "home.card.creditBody": "Build your on-chain repayment record.",
   "home.check.title": "Check any transaction",
   "home.check.lead":
     "Paste a Preprod transaction hash and read what it does in plain words. No wallet needed.",
