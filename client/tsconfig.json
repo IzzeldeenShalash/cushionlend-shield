@@ -10,6 +10,8 @@
     "src/query-keys.ts",
     "src/features/activity/notifications.ts",
     "src/features/credit/grade.ts",
-    "src/features/credit/share-card.ts"
+    "src/features/credit/share-card.ts",
+    "src/features/positions/yield.ts",
+    "src/features/protection/basket.ts"
   ]
 }
