@@ -34,7 +34,7 @@ function screen<T extends ComponentType<any>>(
 }
 
 /**
- * Fetches the other screens' code one after another when the browser is
+ * Fetches the other screens' code, three at a time, while the browser is
  * idle, so moving between screens never waits on a download.
  */
 function preloadScreens() {
@@ -52,7 +52,10 @@ function preloadScreens() {
       () => idle(step),
     );
   };
-  window.setTimeout(() => idle(step), 2500);
+  // Shortly after the first screen, three downloads at a time.
+  window.setTimeout(() => {
+    for (let lane = 0; lane < 3; lane++) idle(step);
+  }, 800);
 }
 
 // Route-level code splitting (MCP §8.1).
