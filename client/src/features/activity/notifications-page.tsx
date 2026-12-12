@@ -61,6 +61,7 @@ type GroupId = (typeof GROUPS)[number]["id"];
 
 function groupOf(n: Notification): GroupId {
   if (n.kind === "maturity") return "reminders";
+  if (n.kind === "reserve") return "protection";
   if (n.role === "watching") return "watched";
   if (categoryOf(n) === "repayment") return "repayments";
   if (n.role === "protector") return "protection";
@@ -96,7 +97,7 @@ const money = (a: Amount | undefined) =>
 /** One plain sentence about the step, from what the index states. */
 function sentence(n: Notification, amount: Amount | undefined): string {
   const ref = refOf(n);
-  if (n.kind === "maturity") return n.body;
+  if (n.kind === "maturity" || n.kind === "reserve") return n.body;
   switch (categoryOf(n)) {
     case "opened":
       return n.role === "lender"
@@ -318,6 +319,11 @@ function RowMenu({
               Mark as read
             </button>
           ) : null}
+          {n.href ? (
+            <Link to={n.href} className={item}>
+              Open the protection market
+            </Link>
+          ) : null}
           <Link to={`/app/loans/${n.loanId}`} className={item}>
             Open agreement {short(n.loanId)}
           </Link>
@@ -385,12 +391,26 @@ function Row({
             </span>
           ) : null}
         </h3>
-        <p className="truncate text-[14.5px] leading-[20px] text-[color:var(--tc-2a1218)]">
+        <p
+          className={cn(
+            "text-[14.5px] leading-[20px] text-[color:var(--tc-2a1218)]",
+            n.href ? "line-clamp-2" : "truncate",
+          )}
+        >
           {sentence(n, amount)}
           {n.rolledBack
             ? " The index rolled back past this block; it may confirm again."
             : ""}
         </p>
+        {n.href ? (
+          <Link
+            to={n.href}
+            data-testid="reserve-alert-link"
+            className="mt-[2px] inline-flex items-center gap-[5px] text-[14px] font-semibold text-[color:var(--tc-a3112e)] underline underline-offset-2 hover:text-[color:var(--tc-7a0c22)]"
+          >
+            Protect a basket in the protection market
+          </Link>
+        ) : null}
       </div>
       <p className="relative hidden shrink-0 text-[14px] whitespace-nowrap text-[color:var(--tc-2a1218)] sm:block">
         {whenOf(n, now)}

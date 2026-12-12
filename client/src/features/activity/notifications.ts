@@ -25,7 +25,7 @@ export type ActivityLoan = {
 
 export type Notification = {
   id: string;
-  kind: "confirmed" | "maturity";
+  kind: "confirmed" | "maturity" | "reserve";
   loanId: string;
   role: Role;
   title: string;
@@ -35,6 +35,10 @@ export type Notification = {
   /** Ledger time in ms, for ordering; null when unknown. */
   atMs: number | null;
   rolledBack: boolean;
+  /** Base units the step paid this wallet, where the index states it. */
+  amount?: string | null;
+  /** Where to act on it next, e.g. the protection market. */
+  href?: string;
 };
 
 const SLOT_ZERO_MS = 1_655_683_200_000;
