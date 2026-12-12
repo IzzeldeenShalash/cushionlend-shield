@@ -1,6 +1,6 @@
-import { FlaskConical } from "lucide-react";
+import { FileText, FlaskConical } from "lucide-react";
 import { type HTMLAttributes, type ReactNode, useMemo, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import {
   Bar,
   BarChart,
@@ -829,6 +829,13 @@ export default function RiskPage() {
                 Model and stress-test your positions with your own price
                 assumptions; nothing here is a live price, a forecast or advice.
               </p>
+              <Link
+                to="/app/report"
+                className="mt-[10px] inline-flex min-h-11 items-center gap-2 rounded-[12px] px-1 text-[14px] font-semibold text-[color:var(--tc-a3112e)] hover:underline"
+              >
+                <FileText aria-hidden="true" className="size-[17px]" />
+                Treasury report of your positions
+              </Link>
             </header>
             <PortfolioRisk inputs={inputs} part="stats" />
           </div>

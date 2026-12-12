@@ -2,6 +2,7 @@ import {
   ArrowUp,
   ChartColumnIncreasing,
   ChevronRight,
+  FileText,
   Layers,
   type LucideIcon,
   Percent,
@@ -47,6 +48,7 @@ import {
 } from "../loans/model";
 import { FreshnessNote, lapsed } from "../market/market-page";
 import { NATIVE_LANE, units } from "../market/model";
+import { AccountingExport } from "../report/export-button";
 import { ConsolidatePayouts } from "../transactions/consolidate";
 import { useWallet } from "../wallet/wallet-context";
 import { openWalletPanel } from "../wallet/wallet-panel";
@@ -665,6 +667,16 @@ export default function PortfolioPage() {
                 to see your positions.
               </p>
             ) : null}
+            <div className="mt-[12px] flex flex-wrap items-start gap-[12px]">
+              <Link
+                to="/app/report"
+                className="dash-accent inline-flex min-h-11 items-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold text-white"
+              >
+                <FileText aria-hidden="true" className="size-[17px]" />
+                Treasury report
+              </Link>
+              <AccountingExport />
+            </div>
           </header>
           <div className="stat-grid mt-[22px] grid gap-[16px] sm:grid-cols-2 2xl:grid-cols-[324fr_162fr_174fr_165fr_178fr] lg:grid-cols-6 five-tiles">
             <div className="sm:col-span-2 lg:col-span-1">

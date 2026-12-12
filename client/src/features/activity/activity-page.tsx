@@ -36,6 +36,7 @@ import {
   Trend,
 } from "../dashboard/parts";
 import { short, useChainNow } from "../loans/model";
+import { AccountingExport } from "../report/export-button";
 import { useWallet } from "../wallet/wallet-context";
 import { useActivity } from "./activity-context";
 import type { Notification } from "./model";
@@ -737,6 +738,7 @@ export default function ActivityPage() {
           Your activity history: confirmed transactions and maturity reminders
           for your agreements, read from the chain index.
         </p>
+        <AccountingExport className="mt-[10px]" />
       </header>
 
       <div className="stat-grid mt-[12px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[323fr_182fr_172fr_189fr_422fr]">

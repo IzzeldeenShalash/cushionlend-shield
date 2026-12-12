@@ -1,0 +1,138 @@
+/*
+ * Treasury Desk report on paper: only the report prints, on A4, in black on
+ * white with thin rules. The rules apply only while a report is on the page,
+ * so printing any other screen is unchanged.
+ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm 16mm;
+  }
+
+  html:has(.treasury-report),
+  body:has(.treasury-report) {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  /* The app shell, navigation, assistant, banners and the report toolbar:
+     everything that neither holds the report nor sits inside it. */
+  body:has(.treasury-report)
+    :not(:has(.treasury-report), .treasury-report, .treasury-report *) {
+    display: none !important;
+  }
+
+  /* The frames around the report become plain page flow. */
+  body:has(.treasury-report) :has(.treasury-report) {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    animation: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    background: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  .treasury-report {
+    display: flex !important;
+    gap: 9pt !important;
+    margin: 0 !important;
+    color: #1e0a10;
+    font-size: 10pt;
+  }
+  .treasury-report,
+  .treasury-report * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .treasury-report :is(.dash-glass, .dash-tile) {
+    background: #fff !important;
+    box-shadow: none !important;
+    border: 0.75pt solid #e3cfd7;
+    overflow: visible !important;
+  }
+  .treasury-report :is(.dash-glass, .dash-tile)::before,
+  .treasury-report :is(.dash-glass, .dash-tile)::after {
+    display: none !important;
+  }
+  .treasury-report .report-head {
+    border-width: 0 0 1.5pt;
+    border-color: #a3112e;
+    border-radius: 0;
+    padding: 0 0 8pt !important;
+  }
+
+  .report-section,
+  .report-tile,
+  .report-head,
+  .treasury-report tr {
+    break-inside: avoid;
+  }
+  .report-section {
+    padding: 8pt 10pt 10pt !important;
+  }
+  .report-section h2 {
+    font-size: 12.5pt;
+    line-height: 1.3;
+  }
+
+  /* Tiles sit side by side however many there are. */
+  .report-tiles {
+    display: grid !important;
+    grid-template-columns: none !important;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 6pt !important;
+  }
+  .report-tile dd {
+    font-size: 12pt;
+    line-height: 1.3;
+  }
+
+  /* Tables fit the page width; their headers repeat on each page. */
+  .report-table {
+    overflow: visible !important;
+  }
+  .report-table table {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 8.5pt;
+  }
+  .report-table thead {
+    display: table-header-group;
+  }
+  .report-table :is(th, td) {
+    padding: 3pt 4pt !important;
+  }
+  .report-pill {
+    padding: 0 4pt !important;
+    font-size: 8pt !important;
+  }
+
+  .treasury-report a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .report-foot {
+    margin-top: 4pt;
+    padding-top: 6pt !important;
+    border-top: 0.75pt solid #e3cfd7;
+    color: #3a2a31;
+  }
+}

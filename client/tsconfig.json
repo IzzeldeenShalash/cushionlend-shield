@@ -15,6 +15,8 @@
     "src/features/protection/basket.ts",
     "src/features/check/reading.ts",
     "src/features/loans/reminders.ts",
-    "src/features/assistant/coach.ts"
+    "src/features/assistant/coach.ts",
+    "src/features/report/accounting.ts",
+    "src/features/report/summary.ts"
   ]
 }
