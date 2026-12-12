@@ -184,7 +184,7 @@ export default function CreditPage() {
               protection on this protocol.
             </p>
             {c?.paymentKeyHash ? (
-              <p
+              <div
                 className="mt-[6px] flex flex-wrap items-center gap-x-[8px] gap-y-[4px] text-[14.5px] text-[color:var(--tc-3a2a31)]"
                 data-testid="passport-holder"
               >
@@ -194,7 +194,7 @@ export default function CreditPage() {
                   who="passport holder"
                   className="justify-start"
                 />
-              </p>
+              </div>
             ) : null}
             {c ? (
               <div className="mt-[10px]">

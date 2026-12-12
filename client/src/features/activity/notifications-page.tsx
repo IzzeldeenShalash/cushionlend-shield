@@ -464,7 +464,7 @@ function Row({
           </Link>
         ) : null}
         {party ? (
-          <p
+          <div
             className="mt-[2px] flex flex-wrap items-center gap-x-[6px] text-[13.5px] text-[color:var(--tc-2a1218)]"
             data-testid="notification-party"
           >
@@ -474,7 +474,7 @@ function Row({
               who={party.role}
               className="justify-start"
             />
-          </p>
+          </div>
         ) : null}
       </div>
       <p className="relative hidden shrink-0 text-[14px] whitespace-nowrap text-[color:var(--tc-2a1218)] sm:block">
