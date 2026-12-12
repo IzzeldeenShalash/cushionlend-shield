@@ -458,6 +458,8 @@ export function actionText(a: Action): string {
         }[a.target] ?? "Here it is."
       );
     case "rank":
+      if (a.target === "cheapest" && a.values?.amount)
+        return `Comparing the cheapest open offers that lend at least ${a.values.amount} tUSDM, side by side: interest, total to repay, term, collateral and protection, all from the offers themselves. Pick one to open it on Borrow, where you review the transaction and sign in your wallet; I never sign. This is a comparison, not advice.`;
       return `Ranking the open offers: ${RANK_TEXT[a.target] ?? a.target}. This is a sort by one rule, not advice; check the terms before you borrow.`;
     case "draft-offer":
       return a.values?.amount &&

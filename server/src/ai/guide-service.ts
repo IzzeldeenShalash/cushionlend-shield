@@ -503,7 +503,9 @@ export class GuideService {
       )
         return rules("invalid-output");
       // The words' own ranking rule wins over the model's (a borrower's
-      // "best" is the cheapest, never the highest return).
+      // "best" is the cheapest, never the highest return), and the amount
+      // the words asked to borrow is kept when the model leaves it out, so
+      // the loan coach compares offers for that amount.
       const said = intents.find((x) => x.type === "rank");
       // Likewise a filter the fixed patterns read from the words wins.
       const read = intents.find((x) => x.type === "query");
@@ -511,7 +513,13 @@ export class GuideService {
         .filter((a, i) => proposed.findIndex((b) => b.type === a.type) === i)
         .map((a) =>
           a.type === "rank" && said
-            ? { ...a, target: said.target }
+            ? {
+                ...a,
+                target: said.target,
+                ...(!a.values?.amount && said.values?.amount
+                  ? { values: { amount: said.values.amount } }
+                  : {}),
+              }
             : a.type === "query" && read
               ? read
               : a,
