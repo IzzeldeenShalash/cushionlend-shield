@@ -285,7 +285,10 @@ function NavLinks({
                       current ? "text-white" : "text-[color:var(--tc-5c1626)]",
                     )}
                   />
-                  <span className={cn(collapsed && "sr-only")}>
+                  <span
+                    title={collapsed ? undefined : t(item.label)}
+                    className={cn("min-w-0 truncate", collapsed && "sr-only")}
+                  >
                     {t(item.label)}
                   </span>
                   {item.unread && !collapsed ? <UnreadCount /> : null}
