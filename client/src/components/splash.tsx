@@ -51,7 +51,7 @@ export function Splash() {
         Fixed-term credit with funded protection · Cardano Preprod
       </p>
       <div className="relative mt-[22px] h-[4px] w-[180px] overflow-hidden rounded-full bg-[color:var(--tc-f3dbe3)]">
-        <div className="splash-bar dash-accent h-full rounded-full" />
+        <div className="splash-bar dash-accent h-full w-full rounded-full" />
       </div>
     </div>
   );

@@ -383,6 +383,8 @@ export async function connect(page: Page) {
     { timeout: 30_000 },
   );
   await page.keyboard.press("Escape");
+  // The page takes clicks again once the panel has finished closing.
+  await expect(page.getByRole("dialog", { name: "Wallet" })).toHaveCount(0);
 }
 
 export async function accessible(page: Page) {

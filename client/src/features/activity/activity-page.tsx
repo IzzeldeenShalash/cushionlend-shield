@@ -844,7 +844,7 @@ export default function ActivityPage() {
             );
           })}
         </div>
-        <label className="dash-glass relative flex h-[46px] items-center gap-[10px] rounded-[16px] pr-[16px] pl-[18px] text-[15px] text-[color:var(--tc-1e0a10)]">
+        <label className="dash-glass relative flex h-[46px] items-center gap-[10px] rounded-[16px] pr-[16px] pl-[18px] text-[15px] text-[color:var(--tc-1e0a10)] has-[select:focus-visible]:outline-[3px] has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-[color:var(--tc-a3112e)] has-[select:focus-visible]:outline-solid">
           <CalendarDays
             aria-hidden="true"
             strokeWidth={1.7}
@@ -854,7 +854,7 @@ export default function ActivityPage() {
           <select
             value={period}
             onChange={(e) => setPeriod(e.target.value as PeriodId)}
-            className="cursor-pointer appearance-none bg-transparent pr-[40px] font-medium outline-none"
+            className="field-bare cursor-pointer appearance-none bg-transparent pr-[40px] font-medium outline-none"
           >
             {PERIODS.map((p) => (
               <option key={p.id} value={p.id}>
