@@ -14,6 +14,7 @@
     "src/features/positions/yield.ts",
     "src/features/protection/basket.ts",
     "src/features/check/reading.ts",
-    "src/features/loans/reminders.ts"
+    "src/features/loans/reminders.ts",
+    "src/features/assistant/coach.ts"
   ]
 }

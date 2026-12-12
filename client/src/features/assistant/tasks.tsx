@@ -54,6 +54,7 @@ import {
   ratePercent,
   themeFor,
 } from "./agent";
+import { LoanCoach } from "./coach-task";
 import { QueryTask } from "./query-task";
 
 export const ROUTE_PATHS: Record<string, string> = {
@@ -143,6 +144,8 @@ export function taskTitle(a: AgentAction): string {
         }[a.target] ?? "Show"
       );
     case "rank":
+      if (isCoach(a))
+        return `Borrow ${n(Number(a.values?.amount))} ${TICKER}: compare the cheapest offers`;
       return `Rank offers: ${RANK_LABEL[a.target] ?? a.target}${a.values?.amount ? ` (at least ${n(Number(a.values.amount))} ${TICKER})` : ""}`;
     case "draft-offer":
       return completeOffer(a)
@@ -166,6 +169,10 @@ export function taskTitle(a: AgentAction): string {
       );
   }
 }
+
+/** A request to borrow an amount: the loan coach compares the best offers. */
+const isCoach = (a: AgentAction) =>
+  a.type === "rank" && a.target === "cheapest" && Boolean(a.values?.amount);
 
 const ICONS: Record<AgentAction["type"], LucideIcon> = {
   navigate: Compass,
@@ -698,7 +705,14 @@ function RankTask({ task }: { task: TaskRecord }) {
       task={task}
       state={offers.isError ? "failed" : loading ? "running" : "done"}
     >
-      {!loading && offers.data ? (
+      {!loading && offers.data && isCoach(task.action) ? (
+        <LoanCoach
+          ranked={rows}
+          amount={task.action.values?.amount ?? "0"}
+          nowMs={BigInt(Math.floor(clock))}
+          total={all.length}
+        />
+      ) : !loading && offers.data ? (
         <>
           {rows.length === 0 ? (
             <p>

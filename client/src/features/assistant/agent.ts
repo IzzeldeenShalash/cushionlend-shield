@@ -132,15 +132,8 @@ export function rankOffers(
   };
 }
 
-/** Interest as a share of principal, two places, exact rounding half-up. */
-export function ratePercent(interest: string, principal: string): string {
-  const p = BigInt(principal);
-  if (p === 0n) return "–";
-  const bps = (BigInt(interest) * 1_000_000n + p / 2n) / p; // 1e-4 %
-  const whole = bps / 10_000n;
-  const frac = ((bps % 10_000n) / 100n).toString().padStart(2, "0");
-  return `${whole}.${frac}%`;
-}
+/** Interest as a share of principal (kept with the loan coach's maths). */
+export { ratePercent } from "./coach";
 
 /** The address of a path the browser opens for an action, if any. */
 export function pathFor(a: AgentAction, routes: Record<string, string>) {
