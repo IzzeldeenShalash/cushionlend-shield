@@ -138,6 +138,110 @@
                             "coverageStartHeight"
                           ],
                           "additionalProperties": false
+                        },
+                        "index": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "height": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "slot": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "blockHash": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "pattern": "^[a-f0-9]{64}$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "updatedAt": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "lastTransition": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "txHash": {
+                                          "type": "string",
+                                          "pattern": "^[a-f0-9]{64}$"
+                                        },
+                                        "action": {
+                                          "type": "string"
+                                        },
+                                        "kind": {
+                                          "type": "string"
+                                        },
+                                        "loanId": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "pattern": "^[a-f0-9]{64}$"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "blockHeight": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "slot": {
+                                          "type": "string",
+                                          "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                        }
+                                      },
+                                      "required": [
+                                        "txHash",
+                                        "action",
+                                        "kind",
+                                        "loanId",
+                                        "blockHeight",
+                                        "slot"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "height",
+                                "slot",
+                                "blockHash",
+                                "updatedAt",
+                                "lastTransition"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -145,7 +249,8 @@
                         "deploymentId",
                         "provider",
                         "lanes",
-                        "freshness"
+                        "freshness",
+                        "index"
                       ],
                       "additionalProperties": false
                     },
@@ -6621,6 +6726,636 @@
                         "txHash",
                         "events",
                         "coverage"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "network",
+                        "asOf",
+                        "stale",
+                        "requestId"
+                      ],
+                      "properties": {
+                        "network": {
+                          "enum": [
+                            "preprod",
+                            "devnet"
+                          ]
+                        },
+                        "asOf": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "chainSlot": {
+                          "type": "string"
+                        },
+                        "stale": {
+                          "type": "boolean"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/reserves": {
+      "get": {
+        "summary": "Proof of reserves: every output the protocol's scripts hold as the index knows it (open lending offers, open protection commitments and active agreements), newest first and paged, each with its exact value from the transaction that created it, the creating block and links by reference; exact totals per asset and per kind over all of them (agreement auth tokens grouped by policy), the agreements' collateral and protector reserves from their datums, the scripts from the deployment manifest, and the indexed block they are as of. Nothing is priced or estimated; the ledger is authoritative.",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "offer",
+                "protection",
+                "agreement"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proof of reserves: every output the protocol's scripts hold as the index knows it (open lending offers, open protection commitments and active agreements), newest first and paged, each with its exact value from the transaction that created it, the creating block and links by reference; exact totals per asset and per kind over all of them (agreement auth tokens grouped by policy), the agreements' collateral and protector reserves from their datums, the scripts from the deployment manifest, and the indexed block they are as of. Nothing is priced or estimated; the ledger is authoritative.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "asOf": {
+                          "type": "object",
+                          "properties": {
+                            "indexedHeight": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "tipHeight": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "stale": {
+                              "type": "boolean"
+                            },
+                            "staleReason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "coverageStartHeight": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "slot": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "blockHash": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "indexedHeight",
+                            "tipHeight",
+                            "stale",
+                            "staleReason",
+                            "coverageStartHeight",
+                            "slot",
+                            "blockHash"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "scripts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "lane": {
+                                "type": "string",
+                                "enum": [
+                                  "native",
+                                  "programmable"
+                                ]
+                              },
+                              "vaultAddress": {
+                                "type": "string"
+                              },
+                              "paymentScriptHash": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{56}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "stakeCredential": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{56}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "loanAuthPolicy": {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{56}$"
+                              },
+                              "principalUnit": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^(?:lovelace|[a-f0-9]{56}(?:[a-f0-9]{2}){0,32})$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "lane",
+                              "vaultAddress",
+                              "paymentScriptHash",
+                              "stakeCredential",
+                              "loanAuthPolicy",
+                              "principalUnit"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        },
+                        "totals": {
+                          "type": "object",
+                          "properties": {
+                            "outputs": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "unvalued": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "byAsset": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "unit": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^(?:lovelace|[a-f0-9]{56}(?:[a-f0-9]{2}){0,32})$"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^[a-f0-9]{56}$"
+                                      }
+                                    ]
+                                  },
+                                  "class": {
+                                    "type": "string",
+                                    "enum": [
+                                      "ada",
+                                      "principal",
+                                      "auth",
+                                      "other"
+                                    ]
+                                  },
+                                  "quantity": {
+                                    "type": "string",
+                                    "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                  },
+                                  "outputs": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "unit",
+                                  "class",
+                                  "quantity",
+                                  "outputs"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "byKind": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "offer",
+                                      "protection",
+                                      "agreement"
+                                    ]
+                                  },
+                                  "outputs": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "assets": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "unit": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "pattern": "^(?:lovelace|[a-f0-9]{56}(?:[a-f0-9]{2}){0,32})$"
+                                            },
+                                            {
+                                              "type": "string",
+                                              "pattern": "^[a-f0-9]{56}$"
+                                            }
+                                          ]
+                                        },
+                                        "class": {
+                                          "type": "string",
+                                          "enum": [
+                                            "ada",
+                                            "principal",
+                                            "auth",
+                                            "other"
+                                          ]
+                                        },
+                                        "quantity": {
+                                          "type": "string",
+                                          "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                        },
+                                        "outputs": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "unit",
+                                        "class",
+                                        "quantity",
+                                        "outputs"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "outputs",
+                                  "assets"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "collateralLovelace": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                            },
+                            "reserves": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "unit": {
+                                    "type": "string",
+                                    "pattern": "^(?:lovelace|[a-f0-9]{56}(?:[a-f0-9]{2}){0,32})$"
+                                  },
+                                  "quantity": {
+                                    "type": "string",
+                                    "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                  }
+                                },
+                                "required": [
+                                  "unit",
+                                  "quantity"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "offeredPrincipal": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "unit": {
+                                    "type": "string",
+                                    "pattern": "^(?:lovelace|[a-f0-9]{56}(?:[a-f0-9]{2}){0,32})$"
+                                  },
+                                  "quantity": {
+                                    "type": "string",
+                                    "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                  }
+                                },
+                                "required": [
+                                  "unit",
+                                  "quantity"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "outputs",
+                            "unvalued",
+                            "byAsset",
+                            "byKind",
+                            "collateralLovelace",
+                            "reserves",
+                            "offeredPrincipal"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "ref": {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{64}#(?:0|[1-9]\\d{0,4})$"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "offer",
+                                  "protection",
+                                  "agreement"
+                                ]
+                              },
+                              "lane": {
+                                "type": "string",
+                                "enum": [
+                                  "native",
+                                  "programmable"
+                                ]
+                              },
+                              "address": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "loanId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "offerRef": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}#(?:0|[1-9]\\d{0,4})$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "slot": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "blockHeight": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "value": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "propertyNames": {
+                                      "type": "string"
+                                    },
+                                    "additionalProperties": {
+                                      "type": "string",
+                                      "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "collateralLovelace": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "reserve": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "reserveUnit": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^(?:lovelace|[a-f0-9]{56}(?:[a-f0-9]{2}){0,32})$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "principal": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "principalUnit": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^(?:lovelace|[a-f0-9]{56}(?:[a-f0-9]{2}){0,32})$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "ref",
+                              "kind",
+                              "lane",
+                              "address",
+                              "loanId",
+                              "offerRef",
+                              "slot",
+                              "blockHeight",
+                              "value",
+                              "collateralLovelace",
+                              "reserve",
+                              "reserveUnit",
+                              "principal",
+                              "principalUnit"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "nextCursor": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "asOf",
+                        "scripts",
+                        "truncated",
+                        "totals",
+                        "items",
+                        "nextCursor"
                       ],
                       "additionalProperties": false
                     },

@@ -113,6 +113,8 @@ export function readRouter(
           staleReason: "The chain index is not available.",
           coverageStartHeight: null,
         };
+    // The indexed block's slot and hash, for "data as of block N" labels.
+    const index = read ? await read.indexTip() : null;
     sendOk(
       response,
       config.network,
@@ -121,6 +123,7 @@ export function readRouter(
         provider: config.provider,
         ...deployment,
         freshness,
+        index,
       },
       { stale: freshness.stale },
     );

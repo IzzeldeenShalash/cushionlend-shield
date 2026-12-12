@@ -28,7 +28,7 @@ from `PROVIDER_RATE_LIMIT`, which reports the chain provider's limit).
 
 | Endpoint | Source |
 | --- | --- |
-| `GET /api/v1/network` | Manifest identity and index freshness |
+| `GET /api/v1/network` | Manifest identity, index freshness and the indexed block (`index`: height, slot, hash, when the indexer last advanced and its newest protocol transition) |
 | `GET /api/v1/offers` | Index: open, unexpired lending offers; filters `lane`, `asset`, `minPrincipal`, `maxPrincipal`, `maxDurationMs`, `maxInterest` |
 | `GET /api/v1/offers/{ref}` | Index, plus a live check of whether the output is still unspent (`live: null` when the provider is unavailable) |
 | `GET /api/v1/protection-offers?offerRef=` | Index: open commitments whose terms hash still matches the offer |
@@ -44,6 +44,7 @@ from `PROVIDER_RATE_LIMIT`, which reports the chain provider's limit).
 | `GET /api/v1/analytics` | Index: aggregates recomputed per request (agreements by outcome, volume, outstanding debt, reserve coverage, recent confirmations, daily protocol transactions), with coverage and rollback labels; no estimates |
 | `GET /api/v1/credit/{address}` | Index: credit passport, the agreement history of one payment credential by role, with window, transaction links and limitations; not an identity or rating |
 | `GET /api/v1/credit/{address}/badge.svg` | Index: embeddable SVG badge of the same record ("CushionLend · Grade A+ · 8/8 repaid", or a neutral "No record"); cross-origin image, `Cache-Control: public, max-age=300`, every text escaped, 400 for an invalid address, a neutral 503 badge without the index |
+| `GET /api/v1/reserves?kind=&cursor=&limit=` | Index: proof of reserves, every output the scripts hold (open offers, open commitments, active agreements) with its exact value, newest first and paged; exact totals per asset and per kind, collateral and protector reserves from the datums, the manifest's scripts and the block they are as of; no prices or estimates |
 | `GET /api/v1/explorer/tx/{hash}` | Index: the protocol events in one transaction, with coverage |
 | `GET /api/v1/analytics/pricing?unit=&termDays=` | Index: pricing history, the interest and premium rates of agreements with the same principal asset and term bucket, by outcome, with sample sizes and coverage; history, not a quote |
 | `GET /api/v1/analytics/anomaly/{hash}` | Index: the X-Ray's learned anomaly check (experimental): an isolation-forest score for one indexed transaction, its percentile among the training set, the training size and the features that set it apart; `insufficient-data` below 50 indexed transactions |

@@ -369,6 +369,24 @@ export const Paged = <T extends z.ZodType>(item: T) =>
     freshness: Freshness,
   });
 
+/** The block the index has read up to and its newest protocol transition. */
+export const IndexTipView = z.object({
+  height: z.number().int(),
+  slot: Amount.nullable(),
+  blockHash: Hash32.nullable(),
+  /** When the indexer last advanced (server clock). */
+  updatedAt: z.string().nullable(),
+  lastTransition: z
+    .object({
+      txHash: Hash32,
+      action: z.string(),
+      kind: z.string(),
+      loanId: Hash32.nullable(),
+      blockHeight: z.number().int(),
+      slot: Amount,
+    })
+    .nullable(),
+});
 export const NetworkView = z.object({
   network: z.enum(["preprod", "devnet"]),
   deploymentId: Hash32,
@@ -382,6 +400,8 @@ export const NetworkView = z.object({
     }),
   ),
   freshness: Freshness,
+  /** Null when no index is configured or it has not been built. */
+  index: IndexTipView.nullable(),
 });
 export const OfferDetail = z.object({
   offer: OfferView,

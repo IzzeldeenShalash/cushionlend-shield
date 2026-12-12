@@ -24,6 +24,7 @@ import {
   publicDeployment,
   readRouter,
 } from "./api/read.js";
+import { reservesRouter } from "./api/reserves.js";
 import { simulateRouter } from "./api/simulate.js";
 import type { ServerConfig } from "./config.js";
 import { errorHandler, notFound, requestId } from "./middleware/envelope.js";
@@ -40,6 +41,7 @@ import type { BuilderService } from "./services/builder.js";
 import { LeaderboardService } from "./services/leaderboard.js";
 import { ListingService } from "./services/listings.js";
 import type { ReadService } from "./services/read.js";
+import { ReservesService } from "./services/reserves.js";
 
 export type AppOptions = {
   /** Repository root used to resolve the deployment manifest. */
@@ -244,6 +246,12 @@ export function createApp(config: ServerConfig, options: AppOptions) {
     ),
   );
   app.use(anomalyRouter(config.network, analytics));
+  app.use(
+    reservesRouter(
+      config.network,
+      read ? new ReservesService(read.db, read.scope, read, deployment) : null,
+    ),
+  );
   app.use(notFound);
   app.use(errorHandler(options.log ?? (() => undefined)));
   return app;
