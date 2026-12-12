@@ -42,6 +42,7 @@ import {
 } from "../dashboard/parts";
 import { type LoanView, useLoanPositions } from "../loans/model";
 import { Onboarding, principalBalance } from "../onboarding/onboarding";
+import { PrivateBorrowerNote } from "../requests/borrower-check";
 import { ConsolidatePayouts } from "../transactions/consolidate";
 import { useReviewedFlow } from "../transactions/flow";
 import { TxPanel } from "../transactions/tx-panel";
@@ -711,9 +712,12 @@ export default function NewOfferPage() {
       ? { ...DEFAULTS, ...again.fields }
       : { ...DEFAULTS, ...draftFields(params) };
   });
-  // A ladder rung fills the same fields but has its own note.
+  // A ladder rung or a loan request fills the same fields but has its own note.
   const drafted =
-    !repeat && draftFields(params) !== null && params.get("from") !== "ladder";
+    !repeat &&
+    draftFields(params) !== null &&
+    params.get("from") !== "ladder" &&
+    params.get("from") !== "request";
   const draftKey = params.toString();
   // A new draft from the assistant (or a repeat) while this screen is open.
   useEffect(() => {
@@ -1115,6 +1119,7 @@ export default function NewOfferPage() {
               </p>
             ) : null}
             <LadderRungNote params={params} />
+            <PrivateBorrowerNote params={params} />
             <form
               ref={formRef}
               onSubmit={submit}

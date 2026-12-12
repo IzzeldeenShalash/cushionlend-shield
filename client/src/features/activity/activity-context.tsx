@@ -20,6 +20,7 @@ import {
   useLoanPositions,
 } from "../loans/model";
 import { useOfferNotifications } from "../market/offer-watch-context";
+import { useRequestNotifications } from "../requests/request-alerts-context";
 import { useWallet } from "../wallet/wallet-context";
 import {
   type ActivityLoan,
@@ -257,12 +258,14 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     [...alerts, ...(key ? reserveReturned(key, protectedLoans, rollback) : [])],
   );
   const offerMatches = useOfferNotifications();
+  const requestMatches = useRequestNotifications();
   const dismissedSet = new Set(marks.dismissed);
   const readSet = new Set(marks.read);
   const notifications = all.filter((n) => !dismissedSet.has(n.id));
   const inbox = [
     ...notifications,
     ...offerMatches.filter((n) => !dismissedSet.has(n.id)),
+    ...requestMatches.filter((n) => !dismissedSet.has(n.id)),
   ].sort((a, b) => (b.atMs ?? 0) - (a.atMs ?? 0));
 
   const raiseAlert = useCallback((n: Notification) => {
@@ -306,7 +309,8 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
           ? m.dismissed
           : [...m.dismissed, id],
       })),
-    dismissed: all.length + offerMatches.length - inbox.length,
+    dismissed:
+      all.length + offerMatches.length + requestMatches.length - inbox.length,
     restoreDismissed: () => update((m) => ({ ...m, dismissed: [] })),
     watched,
     watch: (loanId) =>

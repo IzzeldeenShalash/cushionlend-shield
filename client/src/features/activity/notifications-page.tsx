@@ -68,7 +68,7 @@ const GROUPS = [
 type GroupId = (typeof GROUPS)[number]["id"];
 
 function groupOf(n: Notification): GroupId {
-  if (n.kind === "offer") return "offers";
+  if (n.kind === "offer" || n.kind === "request") return "offers";
   if (n.kind === "reserve") return "protection";
   if (n.kind !== "confirmed") return "reminders";
   if (n.role === "watching") return "watched";
@@ -332,10 +332,12 @@ function RowMenu({
             <Link to={n.href} className={item}>
               {n.kind === "offer"
                 ? "Borrow with this offer"
-                : "Open the protection market"}
+                : n.kind === "request"
+                  ? "Open the loan request"
+                  : "Open the protection market"}
             </Link>
           ) : null}
-          {n.kind !== "offer" ? (
+          {n.kind !== "offer" && n.kind !== "request" ? (
             <Link to={`/app/loans/${n.loanId}`} className={item}>
               Open agreement {short(n.loanId)}
             </Link>
@@ -432,7 +434,11 @@ function Row({
               className="truncate hover:underline"
             >
               {headline(n)}
-              <span className="sr-only">: open the offer to borrow</span>
+              <span className="sr-only">
+                {n.kind === "request"
+                  ? ": open the loan request"
+                  : ": open the offer to borrow"}
+              </span>
             </Link>
           ) : (
             <span className="truncate">{headline(n)}</span>
@@ -454,7 +460,15 @@ function Row({
             ? " The index rolled back past this block; it may confirm again."
             : ""}
         </p>
-        {n.href ? (
+        {n.href && n.kind === "request" ? (
+          <Link
+            to={n.href}
+            data-testid="request-alert-link"
+            className="mt-[2px] inline-flex items-center gap-[5px] text-[14px] font-semibold text-[color:var(--tc-a3112e)] underline underline-offset-2 hover:text-[color:var(--tc-7a0c22)]"
+          >
+            Check the borrower and make a private offer
+          </Link>
+        ) : n.href ? (
           <Link
             to={n.href}
             data-testid="reserve-alert-link"

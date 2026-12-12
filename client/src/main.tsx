@@ -12,6 +12,7 @@ import { ActivityProvider } from "./features/activity/activity-context";
 import { demoFromUrl, isDemo } from "./features/demo/demo-mode";
 import { DemoAutoConnect, DemoBanner } from "./features/demo/demo-ui";
 import { OfferWatchProvider } from "./features/market/offer-watch-context";
+import { RequestAlertsProvider } from "./features/requests/request-alerts-context";
 import { WalletProvider } from "./features/wallet/wallet-context";
 import { ChainEventsProvider } from "./lib/chain-events";
 import { applyMotion, captureInstallPrompt } from "./lib/preferences";
@@ -43,6 +44,7 @@ const NotFound = lazy(() => import("./routes/not-found"));
 const Market = lazy(() => import("./features/market/market-page"));
 const NewOffer = lazy(() => import("./features/market/new-offer-page"));
 const Protection = lazy(() => import("./features/protection/protection-page"));
+const Requests = lazy(() => import("./features/requests/requests-page"));
 const Borrow = lazy(() => import("./features/borrow/borrow-page"));
 const Portfolio = lazy(() => import("./features/portfolio/portfolio-page"));
 const Report = lazy(() => import("./features/report/report-page"));
@@ -98,6 +100,8 @@ const DESIGNED: Record<string, React.ComponentType> = {
   "/app/market/new": NewOffer,
   "/app/market": Market,
   "/app/protection": Protection,
+  // The loan request board (spec/DECISIONS.md), in the same frame.
+  "/app/requests": Requests,
   "/app/positions": Positions,
   "/app/risk": Risk,
   "/app/explorer": Explorer,
@@ -217,16 +221,18 @@ function start() {
                 {demo ? <DemoAutoConnect /> : null}
                 <ChainEventsProvider>
                   <OfferWatchProvider>
-                    <ActivityProvider>
-                      <Splash />
-                      <RouterProvider router={router} />
-                      {demo ? <DemoBanner /> : null}
-                      {demo ? (
-                        <Suspense fallback={null}>
-                          <DemoTour router={router} />
-                        </Suspense>
-                      ) : null}
-                    </ActivityProvider>
+                    <RequestAlertsProvider>
+                      <ActivityProvider>
+                        <Splash />
+                        <RouterProvider router={router} />
+                        {demo ? <DemoBanner /> : null}
+                        {demo ? (
+                          <Suspense fallback={null}>
+                            <DemoTour router={router} />
+                          </Suspense>
+                        ) : null}
+                      </ActivityProvider>
+                    </RequestAlertsProvider>
                   </OfferWatchProvider>
                 </ChainEventsProvider>
               </WalletProvider>

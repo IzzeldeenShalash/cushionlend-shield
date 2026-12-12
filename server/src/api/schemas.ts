@@ -558,6 +558,84 @@ export const LeaderboardStatusView = z.object({
   address: TestAddress,
   optedIn: z.boolean(),
 });
+// Loan request board: nonbinding, off-chain requests a borrower signs for.
+export const RequestId = z
+  .string()
+  .regex(/^[a-f0-9]{32}$/, "16-byte lowercase hex");
+const SmallInt = (min: number, max: number) =>
+  z.number().int().min(min).max(max);
+export const RequestTerms = z.strictObject({
+  /** Whole tUSDM, 1 to 1,000,000,000,000. */
+  principal: Amount,
+  /** Most interest for the whole term, in basis points of the principal. */
+  maxRateBps: SmallInt(1, 10_000),
+  termDays: SmallInt(1, 365),
+  /** Most ADA collateral the borrower will lock, whole ADA, 2 to 1,000,000. */
+  maxCollateralAda: Amount,
+  wantsProtection: z.boolean(),
+  /** Days the request stays open, 1 to 30. */
+  expiryDays: SmallInt(1, 30),
+});
+const RequestAction = z.enum(["post", "cancel"]);
+export const RequestChallengeBody = z.strictObject({
+  address: TestAddress,
+  action: RequestAction,
+  /** The terms to post (post only). */
+  terms: RequestTerms.nullable().default(null),
+  /** The request to cancel (cancel only). */
+  requestId: RequestId.nullable().default(null),
+});
+export const RequestChallengeView = z.object({
+  nonce: Hash32,
+  action: RequestAction,
+  message: z.string(),
+  expiresAt: z.string(),
+});
+const RequestProof = {
+  address: TestAddress,
+  nonce: Hash32,
+  signature: ProofHex(4000),
+  key: ProofHex(400),
+};
+export const CreateRequestBody = z.strictObject({
+  ...RequestProof,
+  terms: RequestTerms,
+});
+export const CancelRequestBody = z.strictObject(RequestProof);
+const SmallIntQuery = (min: number, max: number) =>
+  z.coerce.number().int().min(min).max(max);
+export const RequestsQuery = Page.extend({
+  minPrincipal: Amount.optional(),
+  maxPrincipal: Amount.optional(),
+  maxTermDays: SmallIntQuery(1, 365).optional(),
+  minRateBps: SmallIntQuery(0, 10_000).optional(),
+  protection: z.enum(["wanted", "not-needed"]).optional(),
+  borrower: TestAddress.optional(),
+});
+export const RequestView = z.object({
+  requestId: RequestId,
+  borrower: Hash28,
+  borrowerAddress: TestAddress,
+  principal: Amount,
+  maxRateBps: z.number().int(),
+  /** floor(principal × maxRateBps ÷ 10,000): the most interest asked for. */
+  maxInterest: Amount,
+  termDays: z.number().int(),
+  maxCollateralLovelace: Amount,
+  wantsProtection: z.boolean(),
+  createdAt: z.string(),
+  expiresAt: z.string(),
+  binding: z.literal(false),
+  holdsFunds: z.literal(false),
+});
+export const RequestsView = z.object({
+  items: z.array(RequestView),
+  nextCursor: Cursor.nullable(),
+});
+export const RequestCancelledView = z.object({
+  requestId: RequestId,
+  status: z.literal("cancelled"),
+});
 export const LeaderboardView = z.object({
   optedIn: z.number().int(),
   truncated: z.boolean(),

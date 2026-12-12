@@ -7,6 +7,7 @@ import {
   Briefcase,
   FlaskConical,
   Gauge,
+  HandCoins,
   Handshake,
   LayoutDashboard,
   type LucideIcon,
@@ -62,6 +63,14 @@ export const SCREENS: readonly ScreenRoute[] = [
     summary: "Commit a reserve to a loan offer and earn its premium.",
     stage: 27,
     nav: { group: "Markets", label: "Protection market", icon: Umbrella },
+  },
+  {
+    path: "/app/requests",
+    title: "Loan requests",
+    summary:
+      "Borrowers post nonbinding requests; lenders answer with a private offer.",
+    stage: 27,
+    nav: { group: "Markets", label: "Loan requests", icon: HandCoins },
   },
   {
     path: "/app/borrow/:offerRef",

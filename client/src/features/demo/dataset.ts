@@ -22,6 +22,7 @@ import type {
 import type { LoanDetail, LoanView } from "../loans/model";
 import type { OfferView, ProtectionView } from "../market/model";
 import type { Listing } from "../positions/model";
+import type { LoanRequest } from "../requests/board";
 
 /** The demo wallet's payment key hash (56 hex chars): the "logged in" user. */
 export const DEMO_KEY =
@@ -2235,9 +2236,78 @@ export function demoResponse(
       return ok({ items });
     }
 
+    case "requests": {
+      if (a) return null;
+      const num = (k: string) => {
+        const v = q.get(k);
+        return v && /^\d{1,15}$/.test(v) ? BigInt(v) : null;
+      };
+      const minP = num("minPrincipal");
+      const maxP = num("maxPrincipal");
+      const maxDays = num("maxTermDays");
+      const minBps = num("minRateBps");
+      const protection = q.get("protection");
+      const who = q.get("borrower");
+      const now = Date.now();
+      const items = demoRequests(d)
+        .filter((r) => Date.parse(r.expiresAt) > now)
+        .filter((r) => minP === null || BigInt(r.principal) >= minP)
+        .filter((r) => maxP === null || BigInt(r.principal) <= maxP)
+        .filter((r) => maxDays === null || BigInt(r.termDays) <= maxDays)
+        .filter((r) => minBps === null || BigInt(r.maxRateBps) >= minBps)
+        .filter(
+          (r) => !protection || r.wantsProtection === (protection === "wanted"),
+        )
+        .filter((r) => !who || r.borrowerAddress === who);
+      return ok({ items, nextCursor: null });
+    }
+
     default:
       return null;
   }
+}
+
+/* ------------------------------------------------------- loan requests */
+
+/**
+ * Made-up open loan requests: three from demo borrowers with a record, one
+ * from a newcomer, and one of the demo wallet's own. Some match the demo
+ * account's request alert, so the board and the inbox are not empty.
+ */
+function demoRequests(d: Data): LoanRequest[] {
+  const now = Date.now();
+  const borrowers = [
+    ...new Set(
+      d.loanOrder
+        .map((id) => d.loans.get(id)?.view.borrower)
+        .filter((k): k is string => Boolean(k) && k !== DEMO_KEY),
+    ),
+  ];
+  const newcomer = hexOf("party:newcomer", 28);
+  const rows: [string, number, number, number, number, boolean, number][] = [
+    // borrower, principal, bps, days, max ADA, protection, hours old
+    [borrowers[0] ?? newcomer, 2500, 450, 30, 2400, true, 3],
+    [borrowers[1] ?? newcomer, 1200, 320, 14, 1100, false, 9],
+    [DEMO_KEY, 1500, 400, 21, 1600, true, 20],
+    [newcomer, 600, 200, 7, 700, false, 30],
+    [borrowers[2] ?? newcomer, 8000, 600, 90, 9000, true, 52],
+  ];
+  return rows.map(([key, principal, bps, termDays, ada, protect, hours], i) => {
+    const created = now - hours * HOUR;
+    return {
+      requestId: hexOf(`request:${i}`, 16),
+      borrower: key,
+      borrowerAddress: addressOf(key),
+      principal: String(principal),
+      maxRateBps: bps,
+      maxInterest: String(Math.floor((principal * bps) / 10_000)),
+      termDays,
+      maxCollateralLovelace: String(ada * 1_000_000),
+      wantsProtection: protect,
+      createdAt: new Date(created).toISOString(),
+      expiresAt: new Date(created + (7 + i * 3) * DAY).toISOString(),
+    };
+  });
 }
 
 /* ---------------------------------------------------------- self-check */

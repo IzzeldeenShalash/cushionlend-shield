@@ -6,6 +6,7 @@ import {
   BellRing,
   CircleCheck,
   CircleDashed,
+  HandCoins,
   Layers,
   type LucideIcon,
   RefreshCw,
@@ -46,7 +47,7 @@ export const LETTER: Record<Notification["role"], string> = {
   watching: "A",
 };
 export const refOf = (n: Notification) =>
-  `#${n.kind === "offer" ? "O" : LETTER[n.role]}-${n.loanId.slice(0, 4).toUpperCase()}`;
+  `#${n.kind === "offer" ? "O" : n.kind === "request" ? "R" : LETTER[n.role]}-${n.loanId.slice(0, 4).toUpperCase()}`;
 
 export const utc = (ms: number | null) =>
   ms === null
@@ -65,6 +66,7 @@ export type Category =
   | "updated"
   | "reminder"
   | "offer"
+  | "request"
   | "alert"
   | "other";
 
@@ -84,9 +86,11 @@ export const categoryOf = (n: Notification): Category =>
     ? "reminder"
     : n.kind === "offer"
       ? "offer"
-      : n.kind === "alert"
-        ? "alert"
-        : (CATEGORY[n.title] ?? "other");
+      : n.kind === "request"
+        ? "request"
+        : n.kind === "alert"
+          ? "alert"
+          : (CATEGORY[n.title] ?? "other");
 
 export const HEADLINE: Record<string, string> = {
   "Partial repayment confirmed": "Partial Repayment",
@@ -99,6 +103,7 @@ export const HEADLINE: Record<string, string> = {
   "Agreement updated": "Agreement Updated",
   "Maturity reminder": "Maturity Reminder",
   "Matching offer": "Matching Offer",
+  "Matching request": "Matching Loan Request",
   "Collateral health alert": "Collateral Health Alert",
   "Reserve returned": "Reserve Returned",
   "Reserve partly returned": "Reserve Partly Returned",
@@ -126,6 +131,7 @@ export const TYPE_LABEL: Record<Category, string> = {
   updated: "Agreement updated",
   reminder: "Maturity reminder",
   offer: "Matching offer",
+  request: "Matching loan request",
   alert: "Price alert (your assumption)",
   other: "Confirmed transaction",
 };
@@ -151,6 +157,8 @@ export function iconOf(n: Notification): LucideIcon {
       return AlarmClock;
     case "offer":
       return BellRing;
+    case "request":
+      return HandCoins;
     case "alert":
       return TriangleAlert;
     case "closed":
@@ -230,7 +238,12 @@ export function StatusPill({ n }: { n: Notification }) {
         Rolled back
       </span>
     );
-  if (n.kind === "maturity" || n.kind === "offer" || n.kind === "alert")
+  if (
+    n.kind === "maturity" ||
+    n.kind === "offer" ||
+    n.kind === "request" ||
+    n.kind === "alert"
+  )
     return (
       <span
         className={cn(
@@ -240,9 +253,11 @@ export function StatusPill({ n }: { n: Notification }) {
       >
         {n.kind === "offer"
           ? "Offer match"
-          : n.kind === "alert"
-            ? "Alert"
-            : "Reminder"}
+          : n.kind === "request"
+            ? "Request match"
+            : n.kind === "alert"
+              ? "Alert"
+              : "Reminder"}
       </span>
     );
   return (
