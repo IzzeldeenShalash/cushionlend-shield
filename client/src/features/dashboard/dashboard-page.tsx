@@ -30,6 +30,7 @@ import { cn } from "../../lib/cn";
 import { type Credit, useAnalytics, useCredit } from "../analytics/model";
 import { GRADE_SCALE, grade } from "../credit/grade";
 import { useLoanPositions } from "../loans/model";
+import { GetStarted } from "../onboarding/get-started";
 import { useWallet } from "../wallet/wallet-context";
 import { openWalletPanel } from "../wallet/wallet-panel";
 import {
@@ -533,6 +534,7 @@ export default function DashboardPage() {
               </p>
             ) : null}
           </header>
+          <GetStarted />
           <div className="stat-grid mt-[20px] grid gap-[14px] sm:grid-cols-2 2xl:grid-cols-[279fr_166fr_170fr_169fr_169fr] lg:grid-cols-6 five-tiles">
             <div className="sm:col-span-2 lg:col-span-1">
               <StatCard
