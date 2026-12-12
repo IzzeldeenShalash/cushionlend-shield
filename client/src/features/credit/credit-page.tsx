@@ -19,6 +19,7 @@ import { Panel } from "../dashboard/parts";
 import { short, useChainNow } from "../loans/model";
 import { units } from "../market/model";
 import { PassportPanels, PassportStats, SECTIONS } from "./credit-view";
+import { SharePassport } from "./share-passport";
 import { RecordSummary } from "./summary-card";
 
 /** The record's detailed cards, in the designed frame's glass. */
@@ -171,6 +172,15 @@ export default function CreditPage() {
               Your verifiable, on-chain record across lending, borrowing and
               protection on this protocol.
             </p>
+            {c ? (
+              <div className="mt-[10px]">
+                <SharePassport
+                  c={c}
+                  address={address ?? c.address}
+                  network={network ?? "preprod"}
+                />
+              </div>
+            ) : null}
           </header>
           {c ? <PassportStats c={c} nowMs={nowMs} /> : null}
         </div>

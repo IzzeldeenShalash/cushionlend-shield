@@ -8,6 +8,8 @@
   "include": [
     "src/config.ts",
     "src/query-keys.ts",
-    "src/features/activity/notifications.ts"
+    "src/features/activity/notifications.ts",
+    "src/features/credit/grade.ts",
+    "src/features/credit/share-card.ts"
   ]
 }
