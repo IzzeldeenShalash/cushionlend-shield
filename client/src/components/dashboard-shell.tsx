@@ -725,7 +725,16 @@ function RouteEnter({ restore }: { restore: () => void }) {
                 transition: { duration: DURATION.press, ease: EASE_OUT },
               }
         }
-        transition={{ duration: still ? 0 : DURATION.reveal, ease: EASE_OUT }}
+        transition={
+          still
+            ? { duration: 0 }
+            : {
+                duration: DURATION.reveal,
+                ease: EASE_OUT,
+                // Visible at once; the glide into place takes longer.
+                opacity: { duration: DURATION.panel, ease: EASE_OUT },
+              }
+        }
       >
         {outlet}
       </motion.div>

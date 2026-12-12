@@ -458,6 +458,10 @@
     opacity: 0;
     transform: translateY(24px);
   }
+  /* Readable early; the glide into place continues. */
+  40% {
+    opacity: 1;
+  }
 }
 @keyframes fade-up {
   from {
