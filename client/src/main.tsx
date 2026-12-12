@@ -24,13 +24,31 @@ import "./styles/index.css";
 
 /** Every screen's code, fetched ahead once the app is idle (preloadScreens). */
 const screenLoaders: (() => Promise<unknown>)[] = [];
-/** A lazily loaded screen that is also preloaded, so a click never waits. */
+/**
+ * A lazily loaded screen that is also preloaded, so a click never waits.
+ * Once its code has arrived, lazy() is handed it at once (a thenable that
+ * answers synchronously), so the screen renders without suspending: a
+ * suspended screen is held back by React for up to 300 ms, which showed as
+ * a blank moment between screens.
+ */
 // biome-ignore lint/suspicious/noExplicitAny: React.lazy's own component bound
 function screen<T extends ComponentType<any>>(
   load: () => Promise<{ default: T }>,
 ) {
-  screenLoaders.push(load);
-  return lazy(load);
+  let loaded: { default: T } | null = null;
+  const fetchCode = () =>
+    load().then((module) => {
+      loaded = module;
+      return module;
+    });
+  screenLoaders.push(fetchCode);
+  return lazy(() => {
+    const ready = loaded;
+    if (!ready) return fetchCode();
+    // biome-ignore lint/suspicious/noThenProperty: a thenable that answers at once is how lazy() skips suspending
+    const now = { then: (ok: (m: { default: T }) => void) => ok(ready) };
+    return now as unknown as Promise<{ default: T }>;
+  });
 }
 
 /**

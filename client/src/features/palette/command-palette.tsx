@@ -398,12 +398,15 @@ export function PaletteButton({ className }: { className?: string }) {
       )}
     >
       <Command aria-hidden="true" className="size-[14px]" />
-      <span>
+      {/* In a narrow search box (a container query) the shortcut hint goes
+          first, then the words, leaving the icon: the button never spills
+          past the box's edge. */}
+      <span className="whitespace-nowrap @max-[190px]:sr-only">
         Jump to<span className="sr-only"> a screen, agreement or action</span>
       </span>
       <span
         aria-hidden="true"
-        className="font-sans text-[12.5px] text-[color:var(--tc-5a464e)] max-sm:hidden"
+        className="whitespace-nowrap font-sans text-[12.5px] text-[color:var(--tc-5a464e)] max-sm:hidden @max-[330px]:hidden"
       >
         {keys}
       </span>

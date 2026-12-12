@@ -521,7 +521,7 @@ function SearchBar() {
     <search className="flex min-w-0 flex-1">
       <form
         onSubmit={submit}
-        className="dash-glass relative flex h-[46px] min-w-0 flex-1 items-center gap-[13px] rounded-[16px] pe-[13px] ps-[18px] focus-within:ring-2 focus-within:ring-accent/40"
+        className="dash-glass @container relative flex h-[46px] min-w-0 flex-1 items-center gap-[13px] rounded-[16px] pe-[8px] ps-[18px] focus-within:ring-2 focus-within:ring-accent/40"
       >
         <Search
           aria-hidden="true"
@@ -791,7 +791,7 @@ export function DashboardShell() {
               <div className="hidden min-w-0 flex-1 md:flex md:max-w-[552px]">
                 <SearchBar />
               </div>
-              <div className="ms-auto flex items-center gap-[28px] lg:pe-[10px] max-md:gap-2">
+              <div className="ms-auto flex items-center gap-[14px] lg:pe-[10px] max-md:gap-2 2xl:gap-[28px]">
                 <IndexBadge className="max-md:hidden" />
                 <LanguagePicker />
                 <NetworkPill />

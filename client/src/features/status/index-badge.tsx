@@ -89,9 +89,15 @@ export function IndexBadge({
           lag.warning ? "text-[#b45309]" : "text-[color:var(--tc-c4142f)]",
         )}
       />
-      {/* In the header on a phone only the icon shows; the words stay for
+      {/* In the header below wide screens only the icon shows (a warning
+          keeps its words), leaving the search box room; the words stay for
           screen readers. */}
-      <span className={cn(variant === "header" && "max-xl:sr-only")}>
+      <span
+        className={cn(
+          variant === "header" && !lag.warning && "max-2xl:sr-only",
+          variant === "header" && lag.warning && "max-xl:sr-only",
+        )}
+      >
         {text}
         {lag.warning ? (
           <>
