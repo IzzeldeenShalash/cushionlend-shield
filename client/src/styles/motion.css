@@ -53,32 +53,8 @@
 }
 
 /* --------------------------------------------------------------------- art */
-.hero-art,
-.cl-dash .dash-art {
-  animation: art-float 7s ease-in-out infinite;
-}
-.cl-dash .dash-art-edge {
-  transform-origin: right center;
-  animation: art-breathe 9s ease-in-out infinite;
-}
-@keyframes art-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(0, -12px, 0) rotate(-1deg);
-  }
-}
-@keyframes art-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-}
+/* Art inside the panels rests: a blended image that moves is re-blended
+ * with everything under it on every frame. */
 
 /* A glowing halo with two orbiting glints under a public page's art. */
 .hero-halo {
@@ -105,6 +81,7 @@
   animation: halo-pulse 5s ease-in-out infinite;
 }
 .hero-orbit {
+  will-change: transform;
   position: absolute;
   inset: 4%;
   border-radius: 9999px;
@@ -202,13 +179,14 @@
 .cl-dash .bg-\[\#1f9d45\].rounded-full {
   animation: dot-breathe 2.4s ease-in-out infinite;
 }
+/* Opacity only: drawn by the compositor, never repainted. */
 @keyframes dot-breathe {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgb(31 157 69 / 0.45);
+    opacity: 1;
   }
   50% {
-    box-shadow: 0 0 0 5px rgb(31 157 69 / 0);
+    opacity: 0.55;
   }
 }
 

@@ -114,6 +114,9 @@ export async function apiGetEnvelope<T>(
 }
 
 /** POST a JSON body and read the envelope; errors keep their API code. */
+/** How long a POST or DELETE may wait for its answer. */
+const SEND_TIMEOUT_MS = 120_000;
+
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   return apiSend<T>("POST", path, body);
 }
@@ -133,12 +136,18 @@ export async function apiSend<T>(
         "Content-Type": "application/json",
       },
       body: JSON.stringify(body),
+      // Longer than the server's own limits (the AI model's is 90 s), so a
+      // lost answer ends in a message instead of waiting for ever.
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     });
-  } catch {
+  } catch (error) {
+    const late = error instanceof DOMException && error.name === "TimeoutError";
     throw new ApiFailure(
       0,
       "PROVIDER_UNAVAILABLE",
-      "The service is unreachable.",
+      late
+        ? "The service did not answer in time. Try again."
+        : "The service is unreachable.",
       true,
     );
   }

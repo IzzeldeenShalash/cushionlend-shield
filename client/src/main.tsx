@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { lazy, StrictMode, Suspense } from "react";
+import { type ComponentType, lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { ConfigProvider } from "./app/config-context";
@@ -22,59 +22,98 @@ import { applyTheme } from "./lib/theme";
 import ConfigError from "./routes/config-error";
 import "./styles/index.css";
 
+/** Every screen's code, fetched ahead once the app is idle (preloadScreens). */
+const screenLoaders: (() => Promise<unknown>)[] = [];
+/** A lazily loaded screen that is also preloaded, so a click never waits. */
+// biome-ignore lint/suspicious/noExplicitAny: React.lazy's own component bound
+function screen<T extends ComponentType<any>>(
+  load: () => Promise<{ default: T }>,
+) {
+  screenLoaders.push(load);
+  return lazy(load);
+}
+
+/**
+ * Fetches the other screens' code one after another when the browser is
+ * idle, so moving between screens never waits on a download.
+ */
+function preloadScreens() {
+  const idle = (next: () => void) => {
+    if (typeof window.requestIdleCallback === "function")
+      window.requestIdleCallback(next, { timeout: 4000 });
+    else window.setTimeout(next, 300);
+  };
+  const queue = [...screenLoaders];
+  const step = () => {
+    const load = queue.shift();
+    if (!load) return;
+    load().then(
+      () => idle(step),
+      () => idle(step),
+    );
+  };
+  window.setTimeout(() => idle(step), 2500);
+}
+
 // Route-level code splitting (MCP §8.1).
-const Landing = lazy(() => import("./routes/landing"));
+const Landing = screen(() => import("./routes/landing"));
 // The public pages beside Home, in its frame (spec/DECISIONS.md).
 const PUBLIC = {
-  "/features": lazy(() => import("./routes/home/features-page")),
-  "/documentation": lazy(() => import("./routes/home/documentation-page")),
-  "/security": lazy(() => import("./routes/home/security-page")),
-  "/protocol-status": lazy(() => import("./routes/home/protocol-status-page")),
+  "/features": screen(() => import("./routes/home/features-page")),
+  "/documentation": screen(() => import("./routes/home/documentation-page")),
+  "/security": screen(() => import("./routes/home/security-page")),
+  "/protocol-status": screen(
+    () => import("./routes/home/protocol-status-page"),
+  ),
   // Check any transaction: public, no wallet needed.
-  "/check": lazy(() => import("./routes/home/check-page")),
+  "/check": screen(() => import("./routes/home/check-page")),
   // Opt-in public leaderboard: public to read, signed to join or leave.
-  "/leaderboard": lazy(() => import("./routes/home/leaderboard-page")),
+  "/leaderboard": screen(() => import("./routes/home/leaderboard-page")),
   // A hypothetical revenue simulator and three use-case stories.
-  "/business": lazy(() => import("./routes/home/business-page")),
-  "/stories": lazy(() => import("./routes/home/stories-page")),
+  "/business": screen(() => import("./routes/home/business-page")),
+  "/stories": screen(() => import("./routes/home/stories-page")),
   // Proof of reserves and service status: public, read-only.
-  "/reserves": lazy(() => import("./routes/home/reserves-page")),
-  "/status": lazy(() => import("./routes/home/status-page")),
+  "/reserves": screen(() => import("./routes/home/reserves-page")),
+  "/status": screen(() => import("./routes/home/status-page")),
 };
-const Pending = lazy(() => import("./routes/pending"));
-const NotFound = lazy(() => import("./routes/not-found"));
-const Market = lazy(() => import("./features/market/market-page"));
-const NewOffer = lazy(() => import("./features/market/new-offer-page"));
-const Protection = lazy(() => import("./features/protection/protection-page"));
-const Requests = lazy(() => import("./features/requests/requests-page"));
-const Borrow = lazy(() => import("./features/borrow/borrow-page"));
-const Portfolio = lazy(() => import("./features/portfolio/portfolio-page"));
-const Report = lazy(() => import("./features/report/report-page"));
-const Loan = lazy(() => import("./features/loans/loan-page"));
-const Repay = lazy(() => import("./features/repayment/repay-page"));
-const Refinance = lazy(() => import("./features/refinance/refinance-page"));
-const Positions = lazy(() => import("./features/positions/positions-page"));
-const AssignSession = lazy(() => import("./features/positions/session-page"));
-const Explorer = lazy(() => import("./features/explorer/explorer-page"));
-const Credit = lazy(() => import("./features/credit/credit-page"));
-const Analytics = lazy(() => import("./features/analytics/analytics-page"));
-const Risk = lazy(() => import("./features/risk/risk-page"));
-const Visualizer = lazy(() => import("./features/visualizer/visualizer-page"));
-const Activity = lazy(() => import("./features/activity/activity-page"));
-const Notifications = lazy(
+const Pending = screen(() => import("./routes/pending"));
+const NotFound = screen(() => import("./routes/not-found"));
+const Market = screen(() => import("./features/market/market-page"));
+const NewOffer = screen(() => import("./features/market/new-offer-page"));
+const Protection = screen(
+  () => import("./features/protection/protection-page"),
+);
+const Requests = screen(() => import("./features/requests/requests-page"));
+const Borrow = screen(() => import("./features/borrow/borrow-page"));
+const Portfolio = screen(() => import("./features/portfolio/portfolio-page"));
+const Report = screen(() => import("./features/report/report-page"));
+const Loan = screen(() => import("./features/loans/loan-page"));
+const Repay = screen(() => import("./features/repayment/repay-page"));
+const Refinance = screen(() => import("./features/refinance/refinance-page"));
+const Positions = screen(() => import("./features/positions/positions-page"));
+const AssignSession = screen(() => import("./features/positions/session-page"));
+const Explorer = screen(() => import("./features/explorer/explorer-page"));
+const Credit = screen(() => import("./features/credit/credit-page"));
+const Analytics = screen(() => import("./features/analytics/analytics-page"));
+const Risk = screen(() => import("./features/risk/risk-page"));
+const Visualizer = screen(
+  () => import("./features/visualizer/visualizer-page"),
+);
+const Activity = screen(() => import("./features/activity/activity-page"));
+const Notifications = screen(
   () => import("./features/activity/notifications-page"),
 );
-const Digest = lazy(() => import("./features/push/digest-page"));
-const Settings = lazy(() => import("./features/settings/settings-page"));
-const Security = lazy(() => import("./features/security/security-page"));
-const Dashboard = lazy(() => import("./features/dashboard/dashboard-page"));
-const XRay = lazy(() => import("./features/xray/xray-page"));
-const Docs = lazy(() => import("./features/docs/docs-page"));
-const Contracts = lazy(() => import("./features/contracts/contracts-page"));
-const Status = lazy(() => import("./features/status/status-page"));
+const Digest = screen(() => import("./features/push/digest-page"));
+const Settings = screen(() => import("./features/settings/settings-page"));
+const Security = screen(() => import("./features/security/security-page"));
+const Dashboard = screen(() => import("./features/dashboard/dashboard-page"));
+const XRay = screen(() => import("./features/xray/xray-page"));
+const Docs = screen(() => import("./features/docs/docs-page"));
+const Contracts = screen(() => import("./features/contracts/contracts-page"));
+const Status = screen(() => import("./features/status/status-page"));
 // The guided demo tour loads only in demo mode, with the demo data.
-const DemoTour = lazy(() => import("./features/demo/demo-tour"));
-const Presenter = lazy(() => import("./features/analytics/presenter-page"));
+const DemoTour = screen(() => import("./features/demo/demo-tour"));
+const Presenter = screen(() => import("./features/analytics/presenter-page"));
 
 /**
  * Screens with no design reference of their own, restyled in the designs'
@@ -216,6 +255,7 @@ else start();
 
 function start() {
   const router = buildRouter();
+  preloadScreens();
   createRoot(container).render(
     <StrictMode>
       <AppMotion>

@@ -62,7 +62,7 @@ export function ScreenTop({
           <img
             src={art}
             alt=""
-            className="pointer-events-none absolute -top-[10px] right-0 h-[250px] w-[300px] object-contain select-none"
+            className="dash-art absolute -top-[10px] right-0 h-[250px] w-[300px] object-contain"
           />
         </div>
       ) : null}

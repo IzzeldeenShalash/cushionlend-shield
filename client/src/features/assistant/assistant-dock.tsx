@@ -697,7 +697,7 @@ export function AssistantDock() {
               send(draft);
             }}
           >
-            <div className="flex items-end gap-[8px] rounded-[18px] bg-white/85 py-[6px] pe-[6px] ps-[14px] shadow-[inset_0_0_0_1px_rgb(160_60_90/0.12)]">
+            <div className="flex items-end gap-[8px] rounded-[18px] bg-white/85 py-[6px] pe-[6px] ps-[14px] shadow-[inset_0_0_0_1px_rgb(160_60_90/0.12)] transition-[box-shadow,background-color] duration-300 focus-within:bg-white focus-within:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tc-c4142f)_45%,transparent),0_0_0_4px_color-mix(in_oklab,var(--tc-e36a86)_16%,transparent)]">
               <label className="sr-only" htmlFor={`${panelId}-q`}>
                 {tr("assistant.ask")}
               </label>
@@ -715,7 +715,7 @@ export function AssistantDock() {
                     send(draft);
                   }
                 }}
-                className="max-h-[96px] min-h-[36px] flex-1 resize-none bg-transparent py-[7px] text-[14.5px] text-[color:var(--tc-2a0d14)] outline-none placeholder:text-[color:var(--tc-6a5560)]"
+                className="field-bare max-h-[96px] min-h-[36px] flex-1 resize-none bg-transparent py-[7px] text-[14.5px] text-[color:var(--tc-2a0d14)] outline-none placeholder:text-[color:var(--tc-6a5560)]"
               />
               <button
                 type="submit"

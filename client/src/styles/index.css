@@ -157,9 +157,9 @@
   outline: 3px solid var(--tc-a3112e);
   outline-offset: 2px;
 }
-/* The palette's search box shows focus on its whole row (a soft ring), so
- * the field itself draws no second outline over it. */
-.cl-dash .palette-input:focus-visible {
+/* Fields inside a box that shows focus as a soft ring (the palette's search,
+ * the assistant's question) draw no second outline over it. */
+.cl-dash .field-bare:focus-visible {
   outline: none;
 }
 .palette-key {
@@ -181,9 +181,10 @@
 }
 
 /*
- * Liquid glass (components/ui/liquid-glass.tsx): ::before is the backdrop,
- * blurred over the element's white tint (no SVG distortion: it was redrawn
- * on the processor for every panel on every frame of a scroll or hover); ::after carries the inset specular highlights. Content sits
+ * Liquid glass (components/ui/liquid-glass.tsx): a white tint over the
+ * still backdrop, with ::after carrying the specular highlights. No blur and
+ * no SVG distortion behind the panels: either one is redrawn for every
+ * panel on every frame of a scroll, hover or animation; ::after carries the inset specular highlights. Content sits
  * above both, so text is never distorted. Elements must be positioned.
  */
 @layer base {
@@ -210,7 +211,7 @@
 @utility dash-glass {
   isolation: isolate;
   overflow: clip;
-  background: rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.3);
   box-shadow:
     0 6px 6px color-mix(in oklab,var(--tc-6e1432) 8%,transparent),
     0 0 20px color-mix(in oklab,var(--tc-6e1432) 7%,transparent);
@@ -221,8 +222,6 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
     pointer-events: none;
   }
   &::after {
@@ -243,7 +242,7 @@
 @utility dash-tile {
   isolation: isolate;
   overflow: clip;
-  background: rgb(255 255 255 / 0.22);
+  background: rgb(255 255 255 / 0.36);
   box-shadow:
     0 3px 4px color-mix(in oklab,var(--tc-6e1432) 7%,transparent),
     0 0 12px color-mix(in oklab,var(--tc-6e1432) 5%,transparent);
@@ -254,8 +253,6 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
     pointer-events: none;
   }
   &::after {
@@ -304,7 +301,7 @@
   isolation: isolate;
   border-color: transparent;
   border-radius: 18px;
-  background: rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.3);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow:
@@ -316,8 +313,6 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
     pointer-events: none;
   }
   &::after {
@@ -685,9 +680,9 @@
 /* The assistant floats over busy screens: nearly opaque glass so its text
    never mixes with the page beneath. */
 .assistant-panel {
-  background: rgb(255 251 253 / 0.94);
-  -webkit-backdrop-filter: blur(28px) saturate(1.3);
-  backdrop-filter: blur(28px) saturate(1.3);
+  /* Opaque enough not to need a blur of the page beneath (costly while
+     the page scrolls under it). */
+  background: rgb(255 251 253 / 0.97);
   box-shadow:
     0 24px 60px color-mix(in oklab, var(--tc-6e1432) 22%, transparent),
     0 2px 6px color-mix(in oklab, var(--tc-6e1432) 10%, transparent),

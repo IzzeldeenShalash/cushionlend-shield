@@ -262,7 +262,7 @@ export function CommandPalette() {
                       onKeyDown={onKeyDown}
                       placeholder="Screen, action, offer, agreement or tx hash…"
                       data-testid="palette-input"
-                      className="palette-input h-[52px] min-w-0 flex-1 bg-transparent text-[15.5px] text-[color:var(--tc-2a0d14)] outline-none placeholder:text-[color:var(--tc-6a5560)]"
+                      className="field-bare h-[52px] min-w-0 flex-1 bg-transparent text-[15.5px] text-[color:var(--tc-2a0d14)] outline-none placeholder:text-[color:var(--tc-6a5560)]"
                     />
                     <Dialog.Close asChild>
                       <button
