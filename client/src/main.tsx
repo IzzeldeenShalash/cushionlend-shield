@@ -13,6 +13,7 @@ import { demoFromUrl, isDemo } from "./features/demo/demo-mode";
 import { DemoAutoConnect, DemoBanner } from "./features/demo/demo-ui";
 import { OfferWatchProvider } from "./features/market/offer-watch-context";
 import { WalletProvider } from "./features/wallet/wallet-context";
+import { TranslationNotice } from "./i18n/picker";
 import { ChainEventsProvider } from "./lib/chain-events";
 import { applyMotion, captureInstallPrompt } from "./lib/preferences";
 import { applyTheme } from "./lib/theme";
@@ -213,6 +214,7 @@ function start() {
                   <OfferWatchProvider>
                     <ActivityProvider>
                       <Splash />
+                      <TranslationNotice />
                       <RouterProvider router={router} />
                       {demo ? <DemoBanner /> : null}
                       {demo ? (

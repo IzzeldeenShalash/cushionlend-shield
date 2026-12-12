@@ -19,6 +19,8 @@ import heroArt from "../../assets/dashboard/protection-hero.webp";
 import { RetryPanel } from "../../components/status";
 import { Term } from "../../components/term";
 import { Skeleton } from "../../components/ui/primitives";
+import { useT } from "../../i18n/context";
+import type { MessageKey } from "../../i18n/en";
 import { useChainScope } from "../../lib/chain";
 import { cn } from "../../lib/cn";
 import { ada } from "../../lib/format";
@@ -1012,9 +1014,16 @@ const TABS = [
   ["settled", "Settlements"],
 ] as const;
 
+const TAB_KEY: Record<(typeof TABS)[number][0], MessageKey> = {
+  mine: "protection.tab.mine",
+  market: "protection.tab.market",
+  settled: "protection.tab.settled",
+};
+
 const OPTION_ICONS: LucideIcon[] = [Shield, Layers, Umbrella, CalendarClock];
 
 export default function ProtectionPage() {
+  const t = useT();
   const [params] = useSearchParams();
   const selected = params.get("offer");
   const suggestedReserve = params.get("reserve");
@@ -1084,7 +1093,7 @@ export default function ProtectionPage() {
         <div className="min-w-0">
           <header className="pt-[16px]">
             <h1 className="flex items-center gap-[14px] text-[32px] leading-[40px] font-bold tracking-[-0.01em] text-[color:var(--tc-2a0d14)]">
-              Protection
+              {t("nav.protection")}
               <Shield
                 aria-hidden="true"
                 strokeWidth={1.9}
@@ -1092,55 +1101,62 @@ export default function ProtectionPage() {
               />
             </h1>
             <p className="mt-[4px] text-[16px] text-[color:var(--tc-3a2a31)]">
-              Commit a tUSDM reserve
-              <Term id="reserve" /> to an open offer, earn its premium
-              <Term id="premium" />, and follow the loans you cover until they
-              settle.
+              {t.rich("protection.lead", {
+                reserve: <Term id="reserve" />,
+                premium: <Term id="premium" />,
+              })}
             </p>
           </header>
           <div className="stat-grid mt-[16px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[318fr_216fr_216fr_212fr]">
             <StatCard
               icon={Layers}
-              label="Reserve Committed"
+              label={t("protection.committed")}
               variant="activity"
               wide
               loading={loading}
               value={address ? tokens(covered) : null}
               sub={
                 address
-                  ? `In ${native.length} ${native.length === 1 ? "loan" : "loans"} and ${commitments.length} open ${commitments.length === 1 ? "commitment" : "commitments"}`
-                  : "Connect a wallet"
+                  ? t("protection.inLoans", {
+                      loans: native.length,
+                      commitments: commitments.length,
+                    })
+                  : t("common.connectWallet")
               }
             />
             <StatCard
               icon={Shield}
-              label="Protected Loans"
+              label={t("protection.protectedLoans")}
               variant="activity"
               unit={null}
               loading={loading}
               value={address ? String(rows.length) : null}
               sub={
                 address
-                  ? `${rows.filter((r) => Number(r.loan.maturityMs) <= now).length} past maturity`
+                  ? t("protection.pastMaturity", {
+                      count: rows.filter(
+                        (r) => Number(r.loan.maturityMs) <= now,
+                      ).length,
+                    })
                   : ""
               }
             />
             <StatCard
               icon={Umbrella}
-              label="Commitments"
+              label={t("protection.commitments")}
               variant="activity"
               unit={null}
               loading={Boolean(address) && open.isPending}
               value={address ? String(commitments.length) : null}
-              sub={address ? "Waiting for a borrower" : ""}
+              sub={address ? t("protection.waiting") : ""}
             />
             <StatCard
               icon={Coins}
-              label="Premiums Earned"
+              label={t("protection.premiums")}
               variant="activity"
               loading={loading}
               value={address ? tokens(premiums) : null}
-              sub={address ? "On loans covered now" : ""}
+              sub={address ? t("protection.coveredNow") : ""}
             />
           </div>
         </div>
@@ -1160,7 +1176,7 @@ export default function ProtectionPage() {
 
       <div
         role="tablist"
-        aria-label="Protection views"
+        aria-label={t("protection.views")}
         className="dash-glass relative mt-[18px] flex max-w-full gap-[6px] self-start overflow-x-auto rounded-[16px] p-[5px]"
       >
         {TABS.map(([id, label]) => (
@@ -1179,7 +1195,7 @@ export default function ProtectionPage() {
                 : "font-medium text-[color:var(--tc-1e0a10)] hover:bg-white/50",
             )}
           >
-            {label}
+            {t(TAB_KEY[id]) || label}
           </button>
         ))}
       </div>

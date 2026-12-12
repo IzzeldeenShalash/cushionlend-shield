@@ -14,6 +14,7 @@ import { type HTMLAttributes, type ReactNode, useMemo, useState } from "react";
 import { Link } from "react-router";
 import totalArt from "../../assets/dashboard/total-wave.webp";
 import { Skeleton } from "../../components/ui/primitives";
+import { useT } from "../../i18n/context";
 import { cn } from "../../lib/cn";
 import type { Credit, RoleHistory } from "../analytics/model";
 import { type LoanView, useLoanPositions } from "../loans/model";
@@ -379,12 +380,13 @@ export function StatCard({
 
 export function Trend({
   change,
-  against = "last week",
+  against,
 }: {
   change: string | null;
   against?: string;
 }) {
-  if (change === null) return <span>No earlier figure yet</span>;
+  const t = useT();
+  if (change === null) return <span>{t("trend.none")}</span>;
   const down = change.startsWith("−");
   const Icon = down ? TrendingDown : ArrowUp;
   return (
@@ -398,7 +400,7 @@ export function Trend({
         <Icon aria-hidden="true" strokeWidth={2.4} className="size-[15px]" />
         {change}
       </span>
-      vs. {against}
+      {t("trend.vs", { period: against ?? t("trend.lastWeek") })}
     </span>
   );
 }

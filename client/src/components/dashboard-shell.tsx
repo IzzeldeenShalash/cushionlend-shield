@@ -33,6 +33,9 @@ import { useActivity } from "../features/activity/activity-context";
 import { AssistantDock } from "../features/assistant/assistant-dock";
 import { useWallet } from "../features/wallet/wallet-context";
 import { openWalletPanel, WalletPanel } from "../features/wallet/wallet-panel";
+import { useT } from "../i18n/context";
+import type { MessageKey } from "../i18n/en";
+import { LanguagePicker } from "../i18n/picker";
 import { useOnline } from "../lib/chain-events";
 import { cn } from "../lib/cn";
 import { BrandMark } from "./brand";
@@ -46,7 +49,7 @@ import { Skeleton } from "./ui/primitives";
  */
 
 type NavItem = {
-  label: string;
+  label: MessageKey;
   icon: LucideIcon;
   /** Route; absent for an item that opens a panel instead. */
   to?: string;
@@ -56,26 +59,33 @@ type NavItem = {
 
 const at = (route: string) => (path: string) => path === route;
 
-function sections(creditPath: string): { title: string; items: NavItem[] }[] {
+function sections(
+  creditPath: string,
+): { title: MessageKey; items: NavItem[] }[] {
   return [
     {
-      title: "Main",
+      title: "nav.section.main",
       items: [
-        { label: "Dashboard", icon: House, to: "/app", current: at("/app") },
         {
-          label: "Portfolio",
+          label: "nav.dashboard",
+          icon: House,
+          to: "/app",
+          current: at("/app"),
+        },
+        {
+          label: "nav.portfolio",
           icon: Wallet,
           to: "/app/portfolio",
           current: at("/app/portfolio"),
         },
         {
-          label: "Activity",
+          label: "nav.activity",
           icon: WavesHorizontal,
           to: "/app/activity",
           current: at("/app/activity"),
         },
         {
-          label: "Notifications",
+          label: "nav.notifications",
           icon: Bell,
           to: "/app/notifications",
           current: at("/app/notifications"),
@@ -84,28 +94,28 @@ function sections(creditPath: string): { title: string; items: NavItem[] }[] {
       ],
     },
     {
-      title: "Markets",
+      title: "nav.section.markets",
       items: [
         {
-          label: "Lend",
+          label: "nav.lend",
           icon: Layers,
           to: "/app/market/new",
           current: at("/app/market/new"),
         },
         {
-          label: "Borrow",
+          label: "nav.borrow",
           icon: Wallet,
           to: "/app/market",
           current: at("/app/market"),
         },
         {
-          label: "Protection",
+          label: "nav.protection",
           icon: ShieldPlus,
           to: "/app/protection",
           current: at("/app/protection"),
         },
         {
-          label: "Secondary Market",
+          label: "nav.secondary",
           icon: SlidersHorizontal,
           to: "/app/positions",
           current: at("/app/positions"),
@@ -113,34 +123,34 @@ function sections(creditPath: string): { title: string; items: NavItem[] }[] {
       ],
     },
     {
-      title: "Tools",
+      title: "nav.section.tools",
       items: [
         {
-          label: "Risk Lab",
+          label: "nav.risk",
           icon: ChartColumnIncreasing,
           to: "/app/risk",
           current: at("/app/risk"),
         },
         {
-          label: "3D Explorer",
+          label: "nav.explorer",
           icon: Box,
           to: "/app/explorer",
           current: at("/app/explorer"),
         },
         {
-          label: "Transaction X-Ray",
+          label: "nav.xray",
           icon: SquareActivity,
           to: "/app/xray",
           current: at("/app/xray"),
         },
         {
-          label: "Security Inspector",
+          label: "nav.security",
           icon: ShieldCheck,
           to: "/app/security",
           current: at("/app/security"),
         },
         {
-          label: "Credit Passport",
+          label: "nav.credit",
           icon: NotebookText,
           to: creditPath,
           current: (path: string) => path.startsWith("/app/credit/"),
@@ -148,22 +158,22 @@ function sections(creditPath: string): { title: string; items: NavItem[] }[] {
       ],
     },
     {
-      title: "Developer",
+      title: "nav.section.developer",
       items: [
         {
-          label: "Documentation",
+          label: "nav.docs",
           icon: FileText,
           to: "/docs",
           current: at("/docs"),
         },
         {
-          label: "Smart Contracts",
+          label: "nav.contracts",
           icon: CodeXml,
           to: "/app/contracts",
           current: at("/app/contracts"),
         },
         {
-          label: "Protocol Status",
+          label: "nav.status",
           icon: Settings,
           to: "/app/status",
           current: at("/app/status"),
@@ -185,20 +195,22 @@ const ITEM_HEIGHT = ["h-[34px]", "h-[30px]", "h-[29.5px]", "h-[29px]"];
 /** Unread notifications next to the Notifications link (text, not color alone). */
 function UnreadCount() {
   const { unread } = useActivity();
+  const t = useT();
   if (unread === 0) return null;
   return (
     <span
-      className="ml-auto grid size-6 place-items-center rounded-full bg-[color:var(--tc-a01834)] text-[13px] font-semibold text-white shadow-[0_3px_8px_color-mix(in_oklab,var(--tc-a01834)_35%,transparent)]"
+      className="ms-auto grid size-6 place-items-center rounded-full bg-[color:var(--tc-a01834)] text-[13px] font-semibold text-white shadow-[0_3px_8px_color-mix(in_oklab,var(--tc-a01834)_35%,transparent)]"
       data-testid="nav-unread"
     >
       {unread}
-      <span className="sr-only"> unread</span>
+      <span className="sr-only"> {t("shell.unread")}</span>
     </span>
   );
 }
 
 function OfflineBanner() {
   const online = useOnline();
+  const t = useT();
   if (online) return null;
   return (
     <div
@@ -206,9 +218,8 @@ function OfflineBanner() {
       data-testid="offline-banner"
       className="mt-3 rounded-[var(--radius-control)] border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning"
     >
-      <strong className="font-semibold">You are offline.</strong> Chain data on
-      screen may be out of date, and nothing can be built, signed or submitted
-      until you reconnect.
+      <strong className="font-semibold">{t("shell.offlineTitle")}</strong>{" "}
+      {t("shell.offlineBody")}
     </div>
   );
 }
@@ -222,6 +233,7 @@ function NavLinks({
 }) {
   const { pathname } = useLocation();
   const { state } = useWallet();
+  const t = useT();
   const creditPath =
     state.status === "connected"
       ? `/app/credit/${state.snapshot.changeAddress}`
@@ -237,7 +249,7 @@ function NavLinks({
               collapsed && "sr-only",
             )}
           >
-            {section.title}
+            {t(section.title)}
           </h2>
           <ul className="flex flex-col">
             {section.items.map((item, row) => {
@@ -262,7 +274,7 @@ function NavLinks({
                     )}
                   />
                   <span className={cn(collapsed && "sr-only")}>
-                    {item.label}
+                    {t(item.label)}
                   </span>
                   {item.unread && !collapsed ? <UnreadCount /> : null}
                 </>
@@ -274,7 +286,7 @@ function NavLinks({
                       to={item.to}
                       end
                       onClick={onNavigate}
-                      title={collapsed ? item.label : undefined}
+                      title={collapsed ? t(item.label) : undefined}
                       aria-current={current ? "page" : undefined}
                       className={() => style}
                     >
@@ -284,7 +296,7 @@ function NavLinks({
                     <button
                       type="button"
                       className={style}
-                      title={collapsed ? item.label : undefined}
+                      title={collapsed ? t(item.label) : undefined}
                       onClick={() => {
                         onNavigate?.();
                         openWalletPanel();
@@ -305,6 +317,7 @@ function NavLinks({
 
 function ProtocolCard() {
   const { network } = useClientConfig();
+  const t = useT();
   return (
     <div
       className="dash-glass relative mt-auto h-[140px] shrink-0 overflow-hidden rounded-[18px] px-[21px] pt-[80px]"
@@ -316,13 +329,17 @@ function ProtocolCard() {
         alt=""
         className="pointer-events-none absolute inset-x-0 top-0 h-[84px] w-full object-cover mix-blend-multiply [mask-image:linear-gradient(to_bottom,transparent,#000_40%,#000_62%,transparent)]"
       />
-      <p className="relative text-[15.5px] font-bold text-ink">Protocol v1</p>
+      <p className="relative text-[15.5px] font-bold text-ink">
+        {t("shell.protocolVersion")}
+      </p>
       <p className="relative mt-[6px] flex items-center gap-[10px] text-[14px] text-ink">
         <span
           aria-hidden="true"
           className="live-dot size-[10px] rounded-full bg-[#1f9d45] text-[#1f9d45] shadow-[0_0_0_3px_rgb(31_157_69/0.15)]"
         />
-        {network === "preprod" ? "Preprod Network" : "Local devnet"}
+        {network === "preprod"
+          ? t("shell.preprodNetwork")
+          : t("shell.localDevnet")}
       </p>
     </div>
   );
@@ -330,6 +347,7 @@ function ProtocolCard() {
 
 function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
+  const t = useT();
   return (
     <aside
       className={cn(
@@ -345,7 +363,7 @@ function Sidebar() {
       >
         <Link
           to="/"
-          aria-label="CushionLend Shield home"
+          aria-label={t("shell.home")}
           className="flex items-center gap-[6px]"
         >
           <BrandMark className="h-[50px] w-[54px] shrink-0" />
@@ -360,19 +378,27 @@ function Sidebar() {
         <button
           type="button"
           onClick={() => setCollapsed((c) => !c)}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={
+            collapsed ? t("shell.expandSidebar") : t("shell.collapseSidebar")
+          }
           aria-expanded={!collapsed}
           className="grid size-9 place-items-center rounded-full text-[color:var(--tc-2a1218)] hover:bg-white/70"
         >
           {collapsed ? (
-            <ChevronsRight aria-hidden="true" className="size-[22px]" />
+            <ChevronsRight
+              aria-hidden="true"
+              className="size-[22px] rtl:-scale-x-100"
+            />
           ) : (
-            <ChevronsLeft aria-hidden="true" className="size-[22px]" />
+            <ChevronsLeft
+              aria-hidden="true"
+              className="size-[22px] rtl:-scale-x-100"
+            />
           )}
         </button>
       </div>
       <nav
-        aria-label="Main"
+        aria-label={t("shell.navMain")}
         className="mt-[6px] min-h-0 flex-1 overflow-y-auto"
       >
         <NavLinks collapsed={collapsed} />
@@ -384,38 +410,39 @@ function Sidebar() {
 
 function MobileNav() {
   const [open, setOpen] = useState(false);
+  const t = useT();
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
         <button
           type="button"
           className="dash-glass relative grid size-[46px] shrink-0 place-items-center rounded-full text-ink lg:hidden"
-          aria-label="Open navigation"
+          aria-label={t("shell.openNav")}
         >
           <Menu aria-hidden="true" className="size-5" />
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-[color:var(--tc-2a0d14)]/30 backdrop-blur-sm" />
-        <Dialog.Content className="cl-dash fixed inset-y-0 left-0 z-50 flex w-[270px] max-w-[85vw] flex-col overflow-y-auto p-3 shadow-xl">
+        <Dialog.Content className="cl-dash fixed inset-y-0 start-0 z-50 flex w-[270px] max-w-[85vw] flex-col overflow-y-auto p-3 shadow-xl">
           <div className="flex items-center justify-between">
             <Dialog.Title asChild>
-              <span className="px-2 font-semibold">Navigation</span>
+              <span className="px-2 font-semibold">{t("shell.navTitle")}</span>
             </Dialog.Title>
             <Dialog.Close asChild>
               <button
                 type="button"
                 className="grid size-11 place-items-center rounded-full hover:bg-white/70"
-                aria-label="Close navigation"
+                aria-label={t("shell.closeNav")}
               >
                 <X aria-hidden="true" className="size-5" />
               </button>
             </Dialog.Close>
           </div>
           <Dialog.Description className="sr-only">
-            Main sections of the application.
+            {t("shell.navDescription")}
           </Dialog.Description>
-          <nav aria-label="Main">
+          <nav aria-label={t("shell.navMain")}>
             <NavLinks onNavigate={() => setOpen(false)} />
           </nav>
           <div className="mt-4">
@@ -429,6 +456,7 @@ function MobileNav() {
 
 function SearchBar() {
   const navigate = useNavigate();
+  const t = useT();
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -449,7 +477,7 @@ function SearchBar() {
     <search className="flex min-w-0 flex-1">
       <form
         onSubmit={submit}
-        className="dash-glass relative flex h-[46px] min-w-0 flex-1 items-center gap-[13px] rounded-[16px] pr-[13px] pl-[18px] focus-within:ring-2 focus-within:ring-accent/40"
+        className="dash-glass relative flex h-[46px] min-w-0 flex-1 items-center gap-[13px] rounded-[16px] pe-[13px] ps-[18px] focus-within:ring-2 focus-within:ring-accent/40"
       >
         <Search
           aria-hidden="true"
@@ -457,13 +485,13 @@ function SearchBar() {
           className="size-[21px] shrink-0 text-[color:var(--tc-b3123a)]"
         />
         <label htmlFor="dash-search" className="sr-only">
-          Search loans, positions, transactions
+          {t("shell.searchLabel")}
         </label>
         <input
           ref={input}
           id="dash-search"
           type="search"
-          placeholder="Search loans, positions, transactions..."
+          placeholder={t("shell.searchPlaceholder")}
           className="min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-[color:var(--tc-3d2a31)] focus:outline-none"
         />
         <kbd className="dash-tile relative hidden h-[26px] items-center rounded-[9px] px-[9px] font-sans text-[14px] font-semibold text-[color:var(--tc-2a1218)] sm:flex">
@@ -474,12 +502,16 @@ function SearchBar() {
   );
 }
 
-const NETWORK_NAME = { preprod: "Cardano Preprod", devnet: "Local devnet" };
+const NETWORK_NAME = {
+  preprod: "shell.networkPreprod",
+  devnet: "shell.localDevnet",
+} as const;
 
 /** Network and live service state; the status element carries the reading. */
 export function NetworkPill() {
   const { network } = useClientConfig();
   const health = useHealth();
+  const t = useT();
   const state = health.isPending
     ? "checking"
     : health.isError
@@ -489,19 +521,23 @@ export function NetworkPill() {
         : "online";
   const status =
     state === "checking"
-      ? "Checking service status"
+      ? t("shell.statusChecking")
       : state === "down"
-        ? "Service unavailable"
+        ? t("shell.statusDown")
         : state === "mismatch"
-          ? "Network mismatch"
-          : `Service online · ${health.data?.provider}`;
+          ? t("shell.statusMismatch")
+          : t("shell.statusOnline", {
+              provider: String(health.data?.provider),
+            });
   const visible =
-    state === "online" || state === "checking" ? NETWORK_NAME[network] : status;
+    state === "online" || state === "checking"
+      ? t(NETWORK_NAME[network])
+      : status;
   return (
     <Link
       to="/app/settings"
       className="dash-glass relative flex h-[46px] items-center gap-[9px] rounded-[16px] pr-[11px] pl-[13px] text-[14.5px] font-semibold text-[color:var(--tc-2a0d14)] hover:bg-white/80"
-      aria-label={`${visible}, network settings`}
+      aria-label={t("shell.networkSettings", { status: visible })}
     >
       {state === "checking" ? (
         <Skeleton className="size-[11px] rounded-full" />
@@ -537,13 +573,12 @@ export function NetworkPill() {
 
 function BellLink() {
   const { unread } = useActivity();
+  const t = useT();
   return (
     <Link
       to="/app/notifications"
       aria-label={
-        unread
-          ? `Notifications, ${unread} unread`
-          : "Notifications, none unread"
+        unread ? t("shell.bellUnread", { count: unread }) : t("shell.bellNone")
       }
       className="dash-glass relative grid size-[47px] shrink-0 place-items-center rounded-full text-[color:var(--tc-2a1218)] hover:bg-white/80"
     >
@@ -551,7 +586,7 @@ function BellLink() {
       {unread ? (
         <span
           aria-hidden="true"
-          className="absolute top-[5px] right-[6px] size-[11px] rounded-full bg-[color:var(--tc-e0102f)] ring-2 ring-white"
+          className="absolute top-[5px] end-[6px] size-[11px] rounded-full bg-[color:var(--tc-e0102f)] ring-2 ring-white"
         />
       ) : null}
     </Link>
@@ -695,9 +730,10 @@ function RouteEnter() {
 }
 
 function RouteFallback() {
+  const t = useT();
   return (
     <div role="status" className="flex flex-col gap-4">
-      <span className="sr-only">Loading screen</span>
+      <span className="sr-only">{t("shell.loading")}</span>
       <Skeleton className="h-8 w-64" />
       <Skeleton className="h-40 w-full" />
     </div>
@@ -705,6 +741,7 @@ function RouteFallback() {
 }
 
 export function DashboardShell() {
+  const t = useT();
   return (
     <div className="cl-dash cl-app">
       <GlassFilter />
@@ -713,7 +750,7 @@ export function DashboardShell() {
         href="#main"
         className="sr-only z-50 rounded-md bg-white px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
-        Skip to content
+        {t("shell.skip")}
       </a>
       {/* The window never scrolls: the sidebar and the top bar stay put and
           only the content area below the bar scrolls. */}
@@ -731,7 +768,7 @@ export function DashboardShell() {
               <MobileNav />
               <Link
                 to="/"
-                aria-label="CushionLend Shield home"
+                aria-label={t("shell.home")}
                 className="shrink-0 lg:hidden"
               >
                 <BrandMark className="h-10 w-11" />
@@ -739,7 +776,8 @@ export function DashboardShell() {
               <div className="hidden min-w-0 flex-1 md:flex md:max-w-[552px]">
                 <SearchBar />
               </div>
-              <div className="ml-auto flex items-center gap-[28px] lg:pr-[10px] max-md:gap-2">
+              <div className="ms-auto flex items-center gap-[28px] lg:pe-[10px] max-md:gap-2">
+                <LanguagePicker />
                 <NetworkPill />
                 <BellLink />
                 <WalletPanel variant="pill" />

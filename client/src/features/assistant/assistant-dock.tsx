@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
+import { useLanguage, useT } from "../../i18n/context";
 import { apiGet, apiPost } from "../../lib/api";
 import { cn } from "../../lib/cn";
 import {
@@ -58,6 +59,7 @@ const docsLink = (path: string) =>
   /^\/docs\?doc=[a-z0-9_%.-]+(#[a-z0-9-]+)?$/i.test(path) ? path : null;
 
 function Sources({ sources }: { sources: DocSource[] }) {
+  const tr = useT();
   const links = sources.flatMap((s) => {
     const to = docsLink(s.path);
     return to ? [{ ...s, to }] : [];
@@ -67,7 +69,7 @@ function Sources({ sources }: { sources: DocSource[] }) {
     <div className="mt-[9px]" data-testid="assistant-sources">
       <p className="flex items-center gap-[5px] text-[12.5px] font-semibold text-[color:var(--tc-5a464e)]">
         <BookOpen aria-hidden className="size-[13px]" />
-        From the documentation
+        {tr("assistant.fromDocs")}
       </p>
       <ul className="mt-[5px] flex flex-col gap-[5px]">
         {links.map((s) => (
@@ -251,6 +253,8 @@ function Answer({
  * never signs or moves funds.
  */
 export function AssistantDock() {
+  const tr = useT();
+  const { shown } = useLanguage();
   const [open, setOpen] = useState(false);
   const [wide, setWide] = useState(false);
   const [tab, setTab] = useState<"chat" | "tasks">("chat");
@@ -370,9 +374,9 @@ export function AssistantDock() {
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={open ? "Close Shield Assistant" : "Open Shield Assistant"}
+        aria-label={open ? tr("assistant.closeFab") : tr("assistant.openFab")}
         aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown"
-        title="Shield Assistant (drag to move)"
+        title={tr("assistant.fabTitle")}
         onClick={() => {
           if (dock.consumeDrag()) return;
           if (open) close();
@@ -414,7 +418,7 @@ export function AssistantDock() {
               : { right: 92, bottom: dock.spot.bottom + 18 }
           }
         >
-          Drag me anywhere
+          {tr("assistant.drag")}
         </p>
       ) : null}
       {open ? (
@@ -451,7 +455,7 @@ export function AssistantDock() {
                   id={titleId}
                   className="text-[17px] leading-[22px] font-bold text-[color:var(--tc-1e0a10)]"
                 >
-                  Shield Assistant
+                  {tr("assistant.title")}
                 </h2>
                 <p
                   className="mt-[2px] flex items-center gap-[6px] text-[12.5px] text-[color:var(--tc-5a464e)]"
@@ -467,19 +471,21 @@ export function AssistantDock() {
                     )}
                   />
                   {status.isPending
-                    ? "Checking the local model…"
+                    ? tr("assistant.checking")
                     : live
-                      ? `Local AI · ${s?.installed?.name ?? s?.model} · runs on this computer`
+                      ? tr("assistant.live", {
+                          model: String(s?.installed?.name ?? s?.model),
+                        })
                       : s?.available
-                        ? "App guide (rule-based) · local AI turned off"
-                        : "App guide (rule-based) · local model unavailable"}
+                        ? tr("assistant.guideOff")
+                        : tr("assistant.guideUnavailable")}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setWide((w) => !w)}
                 aria-label={
-                  wide ? "Make the assistant smaller" : "Expand the assistant"
+                  wide ? tr("assistant.smaller") : tr("assistant.expand")
                 }
                 className="grid size-[34px] shrink-0 place-items-center rounded-full text-[color:var(--tc-2a0d14)] hover:bg-white/70 max-sm:hidden"
               >
@@ -492,7 +498,7 @@ export function AssistantDock() {
               <button
                 type="button"
                 onClick={close}
-                aria-label="Close assistant"
+                aria-label={tr("assistant.close")}
                 className="grid size-[34px] shrink-0 place-items-center rounded-full text-[color:var(--tc-2a0d14)] hover:bg-white/70"
               >
                 <X aria-hidden className="size-[18px]" />
@@ -501,10 +507,12 @@ export function AssistantDock() {
             <div className="mt-[10px] flex gap-[6px]">
               {(
                 [
-                  ["chat", "Chat", MessageCircle],
+                  ["chat", tr("assistant.chat"), MessageCircle],
                   [
                     "tasks",
-                    `Tasks${tasks.length ? ` (${tasks.length})` : ""}`,
+                    tasks.length
+                      ? tr("assistant.tasksCount", { count: tasks.length })
+                      : tr("assistant.tasks"),
                     ListChecks,
                   ],
                 ] as const
@@ -529,9 +537,10 @@ export function AssistantDock() {
                 <button
                   type="button"
                   onClick={() => setMessages([])}
-                  className="ml-auto inline-flex h-[30px] items-center gap-[5px] rounded-full px-[10px] text-[12.5px] font-medium text-[color:var(--tc-5a464e)] hover:bg-white/70"
+                  className="ms-auto inline-flex h-[30px] items-center gap-[5px] rounded-full px-[10px] text-[12.5px] font-medium text-[color:var(--tc-5a464e)] hover:bg-white/70"
                 >
-                  <RotateCcw aria-hidden className="size-[13px]" /> New chat
+                  <RotateCcw aria-hidden className="size-[13px]" />{" "}
+                  {tr("assistant.newChat")}
                 </button>
               ) : null}
             </div>
@@ -545,11 +554,13 @@ export function AssistantDock() {
             {tab === "tasks" ? (
               tasks.length === 0 ? (
                 <p className="text-[14px] text-[color:var(--tc-5a464e)]">
-                  Tasks the assistant carries out for you appear here: screens
-                  it opened, checks it ran, rankings and data it showed.
+                  {tr("assistant.tasksEmpty")}
                 </p>
               ) : (
-                <ol className="flex flex-col gap-[8px]" aria-label="Tasks">
+                <ol
+                  className="flex flex-col gap-[8px]"
+                  aria-label={tr("assistant.tasks")}
+                >
                   {[...tasks].reverse().map((t) => (
                     <li key={t.id} className="flex flex-col gap-[3px]">
                       <span className="text-[11.5px] text-[color:var(--tc-5a464e)]">
@@ -570,12 +581,16 @@ export function AssistantDock() {
                 {messages.length === 0 ? (
                   <div className="assistant-bubble flex flex-col gap-[10px]">
                     <p className="max-w-[94%] rounded-[18px] rounded-tl-[6px] bg-white/85 px-[14px] py-[11px] text-[14.5px] leading-[21px] text-[color:var(--tc-2a0d14)]">
-                      Hi! I'm your Shield agent. Talk to me like a person: I can
-                      find and rank offers, show your loans, portfolio and
-                      profile, fill in a lending offer, search the chain, run
-                      checks, open any screen and restyle the whole app. You
-                      always review and sign transactions yourself.
+                      {tr("assistant.hello")}
                     </p>
+                    {shown === "en" ? null : (
+                      <p
+                        className="max-w-[94%] text-[12.5px] text-[color:var(--tc-5a464e)]"
+                        data-testid="assistant-english-note"
+                      >
+                        {tr("assistant.englishOnly")}
+                      </p>
+                    )}
                     <div className="flex flex-wrap gap-[7px]">
                       {STARTERS.map((q) => (
                         <button
@@ -616,13 +631,13 @@ export function AssistantDock() {
                       role="alert"
                       className="max-w-[92%] self-start rounded-[16px] bg-[#fde8ec] px-[14px] py-[10px] text-[14px] text-[#8a0f2a]"
                     >
-                      The assistant could not answer: {m.text}{" "}
+                      {tr("assistant.failed", { error: m.text })}{" "}
                       <button
                         type="button"
                         className="font-semibold underline"
                         onClick={() => send(m.question)}
                       >
-                        Try again
+                        {tr("assistant.retry")}
                       </button>
                     </div>
                   ),
@@ -632,7 +647,7 @@ export function AssistantDock() {
                     className="flex items-center gap-[8px] self-start rounded-[18px] rounded-tl-[6px] bg-white/85 px-[14px] py-[12px]"
                     role="status"
                   >
-                    <span className="sr-only">The assistant is thinking</span>
+                    <span className="sr-only">{tr("assistant.thinking")}</span>
                     <span
                       className="flex items-center gap-[5px]"
                       aria-hidden="true"
@@ -645,7 +660,9 @@ export function AssistantDock() {
                       aria-hidden="true"
                       className="text-[12.5px] text-[color:var(--tc-5a464e)]"
                     >
-                      {live ? "Thinking on your computer…" : "Working…"}
+                      {live
+                        ? tr("assistant.thinkingLocal")
+                        : tr("assistant.working")}
                     </span>
                   </div>
                 ) : null}
@@ -660,9 +677,9 @@ export function AssistantDock() {
               send(draft);
             }}
           >
-            <div className="flex items-end gap-[8px] rounded-[18px] bg-white/85 py-[6px] pr-[6px] pl-[14px] shadow-[inset_0_0_0_1px_rgb(160_60_90/0.12)]">
+            <div className="flex items-end gap-[8px] rounded-[18px] bg-white/85 py-[6px] pe-[6px] ps-[14px] shadow-[inset_0_0_0_1px_rgb(160_60_90/0.12)]">
               <label className="sr-only" htmlFor={`${panelId}-q`}>
-                Ask the assistant
+                {tr("assistant.ask")}
               </label>
               <textarea
                 id={`${panelId}-q`}
@@ -670,7 +687,7 @@ export function AssistantDock() {
                 rows={1}
                 value={draft}
                 maxLength={MAX_QUESTION}
-                placeholder="Ask anything or tell me what to do…"
+                placeholder={tr("assistant.placeholder")}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
@@ -682,7 +699,7 @@ export function AssistantDock() {
               />
               <button
                 type="submit"
-                aria-label="Send"
+                aria-label={tr("assistant.send")}
                 disabled={draft.trim().length < 3 || ask.isPending}
                 className="dash-accent grid size-[36px] shrink-0 place-items-center rounded-full text-white disabled:opacity-45"
               >
@@ -709,9 +726,9 @@ export function AssistantDock() {
                   className="size-[14px] accent-[color:var(--tc-c4142f)]"
                   data-testid="assistant-use-model-dock"
                 />
-                Use the local AI model
+                {tr("assistant.useModel")}
               </label>
-              <span>You sign every transaction</span>
+              <span>{tr("assistant.youSign")}</span>
             </div>
           </form>
         </section>

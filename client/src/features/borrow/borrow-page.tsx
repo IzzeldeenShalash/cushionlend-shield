@@ -27,6 +27,7 @@ import {
 } from "../../components/screen";
 import { RetryPanel } from "../../components/status";
 import { Skeleton } from "../../components/ui/primitives";
+import { useT } from "../../i18n/context";
 import { useChainScope } from "../../lib/chain";
 import { cn } from "../../lib/cn";
 import { ada } from "../../lib/format";
@@ -97,6 +98,7 @@ export function selectionProblems(
 }
 
 export default function BorrowPage() {
+  const t = useT();
   const { offerRef = "" } = useParams();
   const detail = useOffer(offerRef);
   const protections = useProtections(offerRef);
@@ -229,9 +231,9 @@ export default function BorrowPage() {
     <div className="flex flex-col">
       <ScreenTop art={art}>
         <ScreenHeader
-          title="Borrow against ADA"
+          title={t("borrow.title")}
           icon={HandCoins}
-          subtitle="Accept this offer as it stands. Its terms cannot change after you sign; the validator checks every amount."
+          subtitle={t("borrow.lead")}
         >
           <div className="mt-[8px]">
             <FreshnessNote freshness={detail.data?.freshness} />
@@ -240,27 +242,27 @@ export default function BorrowPage() {
         <div className="mt-[14px] grid grid-cols-2 gap-[10px] sm:gap-[16px] xl:grid-cols-4">
           <Figure
             icon={Wallet}
-            label="You Receive"
+            label={t("borrow.receive")}
             value={units(offer.principal)}
-            sub="Principal, on acceptance"
+            sub={t("borrow.receiveSub")}
           />
           <Figure
             icon={Coins}
-            label="You Repay"
+            label={t("borrow.repay")}
             value={units(debt.toString())}
-            sub={`Includes ${units(offer.interest)} interest`}
+            sub={t("borrow.repaySub", { amount: units(offer.interest) })}
           />
           <Figure
             icon={LockKeyhole}
-            label="Collateral You Lock"
+            label={t("borrow.lock")}
             value={adaShort(offer.collateralLovelace)}
-            sub="Returned on repayment"
+            sub={t("borrow.lockSub")}
           />
           <Figure
             icon={CalendarClock}
-            label="Term"
+            label={t("borrow.term")}
             value={duration(offer.durationMs)}
-            sub={`Due about ${due.slice(0, 10)}`}
+            sub={t("borrow.due", { date: due.slice(0, 10) })}
           />
         </div>
       </ScreenTop>
