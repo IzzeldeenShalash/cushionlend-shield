@@ -29,6 +29,7 @@ import { ada } from "../../lib/format";
 import { chainKeys } from "../../query-keys";
 import { selectionProblems } from "../borrow/borrow-page";
 import { MaturityStatus } from "../default/maturity";
+import { incompatibility } from "../loans/extend";
 import {
   acceptanceBody,
   draftLoan,
@@ -45,7 +46,6 @@ import {
   useChainNow,
   useLoan,
 } from "../loans/model";
-import { incompatibility } from "../loans/refinance-saver";
 import {
   duration,
   NATIVE_LANE,
@@ -63,7 +63,7 @@ import { ReviewSteps } from "../transactions/review-steps";
 import { TxPanel } from "../transactions/tx-panel";
 import { useWallet } from "../wallet/wallet-context";
 
-/** Why an offer cannot replace this agreement (shared with the saver). */
+/** Why an offer cannot replace this agreement (shared with "Extend your loan"). */
 export { incompatibility };
 
 export default function RefinancePage() {
@@ -75,7 +75,7 @@ export default function RefinancePage() {
   const flow = useReviewedFlow();
   const scope = useChainScope();
   const queryClient = useQueryClient();
-  // "?offer=" opens the screen with that offer chosen (the saver's link).
+  // "?offer=" opens the screen with that offer chosen ("Extend your loan" links here).
   const [params] = useSearchParams();
   const [offerRef, setOfferRef] = useState<string | null>(() =>
     params.get("offer"),

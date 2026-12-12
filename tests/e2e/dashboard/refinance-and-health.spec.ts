@@ -1,9 +1,10 @@
 /**
- * The refinance check and collateral health on an agreement page. The
- * refinance check compares what the borrower still owes with the cheapest
- * open offer the refinance flow accepts; the health panel values the
- * collateral at a price the user assumes and raises an in-app alert. API
- * and wallet are mocked; ledger time is the mocked tip (now).
+ * "Extend your loan" and collateral health on an agreement page. The card
+ * shows the open offer the refinance flow accepts with the lowest extra
+ * cost per extra day: more time, cash out, the collateral change and the
+ * extra cost. The health panel values the collateral at a price the user
+ * assumes and raises an in-app alert. API and wallet are mocked; ledger
+ * time is the mocked tip (now).
  */
 import { expect, type Page, test } from "@playwright/test";
 import {
@@ -35,30 +36,56 @@ async function serveLoan(page: Page, loan: ReturnType<typeof loanView>) {
   );
 }
 
-/* ------------------------------------------------------- refinance check */
+/* ------------------------------------------------------ extend your loan */
 
-test("refinance check: the cheapest offer the flow accepts, stated as a cost, opens the flow with it chosen", async ({
+test("extend your loan: the offer with the lowest extra cost per extra day, its time, cash, collateral and cost, opens the flow with it chosen", async ({
   page,
 }) => {
   let served: ReturnType<typeof offer>[] = [];
   await setup(page, {
+    // The scene's borrowing owes 2,100 on 20 ADA and matures in 24 days.
     offers: (key, now) => {
       const at = (o: Record<string, string | null>) =>
         offer({ expiryMs: String(now + 20 * HOUR), ...o });
       const list = [
+        // 30 days: 6 more days for 120, 20 a day.
         at({
           lender: "5".repeat(56),
           principal: "2100",
           interest: "120",
           durationMs: String(30 * DAY),
         }),
-        // The cheapest compatible offer: 90 interest, 400 paid out.
+        // 45 days: 21 more days for 90, about 4.29 a day. The pick.
         at({
           lender: "6".repeat(56),
           principal: "2500",
           interest: "90",
           collateralLovelace: "15000000",
           durationMs: String(45 * DAY),
+        }),
+        // The lowest extra cost, but 30 for one more day.
+        at({
+          lender: "2".repeat(56),
+          principal: "2100",
+          interest: "30",
+          durationMs: String(25 * DAY),
+        }),
+        // Requires protection: 60 interest + up to 40 of premiums, 6 days.
+        at({
+          lender: "4".repeat(56),
+          principal: "2200",
+          interest: "60",
+          minProtection: "500",
+          maxProtection: "1000",
+          maxPremium: "40",
+          durationMs: String(30 * DAY),
+        }),
+        // Compatible, but it would mature earlier than now: no more time.
+        at({
+          lender: "c".repeat(56),
+          principal: "2100",
+          interest: "5",
+          durationMs: String(20 * DAY),
         }),
         // Refused by the flow, however cheap.
         at({ lender: "7".repeat(56), principal: "2000", interest: "10" }),
@@ -74,15 +101,6 @@ test("refinance check: the cheapest offer the flow accepts, stated as a cost, op
           principal: "2400",
           interest: "2",
           expiryMs: String(now + 60_000),
-        }),
-        // Requires protection: 60 interest + up to 40 of premiums.
-        at({
-          lender: "4".repeat(56),
-          principal: "2200",
-          interest: "60",
-          minProtection: "500",
-          maxProtection: "1000",
-          maxPremium: "40",
         }),
       ];
       if (!served.length) served = list;
@@ -100,30 +118,34 @@ test("refinance check: the cheapest offer the flow accepts, stated as a cost, op
 
   const best = served[1];
   if (!best) throw new Error("No offers were served.");
-  const saver = page.getByRole("region", { name: "Refinance check" });
-  await expect(saver).toHaveAttribute("data-state", "no-saving");
-  await expect(saver).toContainText(
-    "The cheapest of 3 compatible offers, before network fees.",
+  const card = page.getByRole("region", { name: "Extend your loan" });
+  await expect(card).toHaveAttribute("data-offer", best.ref);
+  await expect(card).toContainText(
+    "Of 4 compatible offers that move your maturity later, the lowest extra cost per extra day. Before network fees.",
   );
-  // Fixed interest is paid in full either way: refinancing is a cost here.
-  await expect(saver.getByTestId("saver-verdict")).toHaveText(
-    "No saving: refinancing would add 90 tUSDM of interest. This agreement's interest is fixed and already in the remaining debt, which refinancing pays to your current lender in full. Refinancing buys time and cash, not a lower total.",
+  // The benefits, and the cost stated plainly.
+  await expect(card.getByTestId("extend-summary")).toHaveText(
+    "21 days more time for 90 tUSDM (4.29 tUSDM per extra day): the new interest. Your current interest is fixed and is paid to your lender in full either way, so extending costs more in total than keeping this loan.",
   );
-  await expect(saver.getByTestId("saver-old-total")).toHaveText("2,100 tUSDM");
-  await expect(saver.getByTestId("saver-new-total")).toHaveText("2,190 tUSDM");
-  await expect(saver.getByTestId("saver-new-term")).toContainText(
-    "45 days · matures about",
+  await expect(card.getByTestId("extend-maturity")).toHaveText(
+    /^\d{4}-\d{2}-\d{2} → about \d{4}-\d{2}-\d{2}$/,
   );
-  await expect(saver).toContainText("400 tUSDM");
-  await expect(saver).toContainText("5.000000 ADA released to you");
-  await expect(
-    page.getByRole("heading", { name: /Refinance and save/ }),
-  ).toHaveCount(0);
+  await expect(card.getByTestId("extend-cash")).toHaveText("400 tUSDM");
+  await expect(card.getByTestId("extend-collateral")).toHaveText(
+    "5.000000 ADA released to you",
+  );
+  await expect(card.getByTestId("extend-keep-total")).toHaveText("2,100 tUSDM");
+  await expect(card.getByTestId("extend-new-total")).toHaveText("2,190 tUSDM");
+  await expect(card.getByTestId("extend-extra-cost")).toHaveText("90 tUSDM");
+  await expect(card).toContainText(
+    "Net total: the new debt of 2,590 tUSDM, less the 400 tUSDM paid to you now. Network fees are extra.",
+  );
+  await expect(page.getByText(/Refinance and save/)).toHaveCount(0);
 
   await accessible(page);
 
   // "Review refinance" opens the existing flow with that offer chosen.
-  await saver.getByRole("link", { name: "Review refinance" }).click();
+  await card.getByRole("link", { name: "Review refinance" }).click();
   await page.waitForURL(
     (u) =>
       u.pathname === `/app/loans/${loanId}/refinance` &&
@@ -138,7 +160,7 @@ test("refinance check: the cheapest offer the flow accepts, stated as a cost, op
   );
 });
 
-test("refinance check: no qualifying offer is said plainly; other parties see none", async ({
+test("extend your loan: no card without an offer that gives more time, nor for other parties", async ({
   page,
 }) => {
   await setup(page, {
@@ -146,25 +168,31 @@ test("refinance check: no qualifying offer is said plainly; other parties see no
       const at = (o: Record<string, string | null>) =>
         offer({ expiryMs: String(now + 20 * HOUR), ...o });
       return [
-        at({ principal: "2099" }),
-        at({ lender: key, principal: "3000" }),
-        at({ lane: "programmable", principal: "3000" }),
+        at({ principal: "2099", durationMs: String(60 * DAY) }),
+        at({ lender: key, principal: "3000", durationMs: String(60 * DAY) }),
+        at({
+          lane: "programmable",
+          principal: "3000",
+          durationMs: String(60 * DAY),
+        }),
+        // Compatible, but shorter than the time left.
+        at({ principal: "2100", durationMs: String(7 * DAY) }),
       ];
     },
   });
+  const offersRead = page.waitForResponse((r) =>
+    r.url().includes("/api/v1/offers?"),
+  );
   await page.goto(`/app/loans/${id("7710")}`);
   await connect(page);
-  const saver = page.getByRole("region", { name: "Refinance check" });
-  await expect(saver).toHaveAttribute("data-state", "none");
-  await expect(saver).toContainText(
-    "None of the 3 open offers can refinance this agreement now",
-  );
-  await expect(saver.getByRole("link")).toHaveCount(0);
+  await offersRead;
+  await expect(page.getByTestId("collateral-health")).toBeVisible();
+  await expect(page.getByTestId("extend-loan")).toHaveCount(0);
 
-  // The wallet lends on this one: no refinance check, health still shown.
+  // The wallet lends on this one: no card, health still shown.
   await page.goto(`/app/loans/${id("3482")}`);
   await expect(page.getByTestId("collateral-health")).toBeVisible();
-  await expect(page.getByTestId("refi-saver")).toHaveCount(0);
+  await expect(page.getByTestId("extend-loan")).toHaveCount(0);
 });
 
 /* ------------------------------------------------------ collateral health */

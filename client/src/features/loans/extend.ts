@@ -1,25 +1,25 @@
 /**
- * Refinance saver: what the borrower still owes on an agreement against the
- * cheapest open offer the refinance flow would accept, in exact integers.
+ * Extend your loan: what refinancing an agreement into an open offer the
+ * refinance flow accepts would give the borrower (more time, cash and a
+ * collateral change) and what it costs, in exact integers.
  *
- * The comparison follows the refinance cash flows (spec/ECONOMICS.md): the
- * new lender's principal P pays the current remaining debt D to the current
- * lender, the borrower receives P − D, and then owes P + I on the new
- * agreement, plus any premiums the new terms require. So, before network
- * fees:
+ * The figures follow the refinance cash flows (spec/ECONOMICS.md): the new
+ * lender's principal P pays the remaining debt D to the current lender, the
+ * borrower receives P − D, and then owes P + I on the new agreement, plus
+ * any premiums the new terms require. Before network fees:
  *
- *   keepTotal      = D                         (owed here, by the current maturity)
- *   refinanceTotal = (P + I + premiums) − (P − D)
- *   saving         = keepTotal − refinanceTotal
+ *   keepTotal  = D                               (owed here, by the current maturity)
+ *   newTotal   = (P + I + premiums) − (P − D)    (= D + I + premiums)
+ *   extraCost  = newTotal − keepTotal            (= I + premiums)
+ *   extraTime  = new maturity − current maturity
  *
- * The protocol's interest is fixed and already inside D, and refinancing
- * pays D to the current lender in full, so the saving works out to
- * −(I + premiums): refinancing buys time and cash, never a lower total. The
- * saving is still computed from the flows, not assumed, so a card can only
- * claim a saving the flows show.
+ * Interest is fixed and already inside D, and refinancing pays D in full,
+ * so refinancing never lowers the total: it buys time and cash. The offer
+ * shown is the one with the lowest extra cost per extra day of time.
  */
+import { decimalText } from "./health.js";
 
-export type SaverLoan = {
+export type ExtendLoan = {
   status: "active" | "closed";
   principalAsset: string;
   remainingDebt: string;
@@ -27,7 +27,7 @@ export type SaverLoan = {
   maturityMs: string;
 };
 
-export type SaverOffer = {
+export type ExtendOffer = {
   ref: string;
   lane: "native" | "programmable";
   status: "open" | "spent";
@@ -46,6 +46,7 @@ export type SaverOffer = {
 
 /** Offers and commitments must outlive the signing window by a margin. */
 export const EXPIRY_MARGIN_MS = 180_000n;
+export const DAY_MS = 86_400_000n;
 
 /** The flow's time rules, passed in from the screens that enforce them. */
 export type RefinanceRules = {
@@ -64,8 +65,8 @@ const units = (value: string | bigint) =>
  * refinance screen lists these against each offer.
  */
 export function incompatibility(
-  loan: Pick<SaverLoan, "principalAsset" | "remainingDebt">,
-  offer: SaverOffer,
+  loan: Pick<ExtendLoan, "principalAsset" | "remainingDebt">,
+  offer: ExtendOffer,
   me: string | null,
 ): string | null {
   if (offer.lane !== "native")
@@ -84,7 +85,7 @@ export function incompatibility(
 
 /** Why no offer can replace this agreement now, or null when one may. */
 export function loanBlocker(
-  loan: SaverLoan,
+  loan: ExtendLoan,
   nowMs: bigint,
   rules: RefinanceRules,
 ): string | null {
@@ -100,8 +101,8 @@ export function loanBlocker(
  * protection limits must be satisfiable for the new debt.
  */
 export function offerBlocker(
-  loan: SaverLoan,
-  offer: SaverOffer,
+  loan: ExtendLoan,
+  offer: ExtendOffer,
   me: string | null,
   nowMs: bigint,
   rules: RefinanceRules,
@@ -119,9 +120,9 @@ export function offerBlocker(
   return null;
 }
 
-export type RefinanceQuote = {
+export type ExtendQuote = {
   ref: string;
-  /** D: still owed on this agreement, due by its maturity. */
+  /** D: owed on this agreement, due by its maturity. */
   keepTotal: bigint;
   /** P + I: owed on the new agreement by its maturity. */
   newDebt: bigint;
@@ -134,23 +135,26 @@ export type RefinanceQuote = {
    */
   premiumCap: bigint;
   needsProtection: boolean;
-  /** newDebt + premiumCap − cashOut. */
-  refinanceTotal: bigint;
-  /** keepTotal − refinanceTotal; a saving only when positive. */
-  saving: bigint;
+  /** newDebt + premiumCap − cashOut: the net total if you extend. */
+  newTotal: bigint;
+  /** newTotal − keepTotal = interest + premiumCap; never negative. */
+  extraCost: bigint;
   /** New collateral − current collateral, in lovelace (negative: released). */
   collateralChange: bigint;
   durationMs: bigint;
+  currentMaturityMs: bigint;
   /** About now + duration; the transaction's start fixes it exactly. */
   newMaturityMs: bigint;
+  /** newMaturityMs − currentMaturityMs; positive for a candidate. */
+  extraTimeMs: bigint;
 };
 
-/** The comparison for one offer, from the refinance cash flows. */
+/** The figures for one offer, from the refinance cash flows. */
 export function quote(
-  loan: SaverLoan,
-  offer: SaverOffer,
+  loan: ExtendLoan,
+  offer: ExtendOffer,
   nowMs: bigint,
-): RefinanceQuote {
+): ExtendQuote {
   const debt = BigInt(loan.remainingDebt);
   const principal = BigInt(offer.principal);
   const interest = BigInt(offer.interest);
@@ -158,8 +162,10 @@ export function quote(
   const premiumCap = needsProtection ? BigInt(offer.maxPremium) : 0n;
   const newDebt = principal + interest;
   const cashOut = principal - debt;
-  const refinanceTotal = newDebt + premiumCap - cashOut;
+  const newTotal = newDebt + premiumCap - cashOut;
   const durationMs = BigInt(offer.durationMs);
+  const currentMaturityMs = BigInt(loan.maturityMs);
+  const newMaturityMs = nowMs + durationMs;
   return {
     ref: offer.ref,
     keepTotal: debt,
@@ -168,62 +174,80 @@ export function quote(
     cashOut,
     premiumCap,
     needsProtection,
-    refinanceTotal,
-    saving: debt - refinanceTotal,
+    newTotal,
+    extraCost: newTotal - debt,
     collateralChange:
       BigInt(offer.collateralLovelace) -
       BigInt(loan.remainingCollateralLovelace),
     durationMs,
-    newMaturityMs: nowMs + durationMs,
+    currentMaturityMs,
+    newMaturityMs,
+    extraTimeMs: newMaturityMs - currentMaturityMs,
   };
 }
 
-export type SaverResult =
+export type ExtendResult =
   | { kind: "unavailable"; reason: string }
-  | { kind: "none"; considered: number }
+  | { kind: "none"; considered: number; compatible: number }
   | {
       kind: "candidate";
-      best: RefinanceQuote;
+      best: ExtendQuote;
+      /** Compatible offers that move the maturity later. */
       eligible: number;
       considered: number;
     };
 
-/** Cheapest total first; then the longer term, less collateral, then ref. */
-function better(a: RefinanceQuote, b: RefinanceQuote): boolean {
-  if (a.refinanceTotal !== b.refinanceTotal)
-    return a.refinanceTotal < b.refinanceTotal;
+/**
+ * The stated rule: lowest extra cost per extra day of time (compared
+ * exactly by cross-multiplying); ties go to the longer term, then less
+ * collateral, then the offer reference.
+ */
+export function better(a: ExtendQuote, b: ExtendQuote): boolean {
+  const l = a.extraCost * b.extraTimeMs;
+  const r = b.extraCost * a.extraTimeMs;
+  if (l !== r) return l < r;
   if (a.durationMs !== b.durationMs) return a.durationMs > b.durationMs;
   if (a.collateralChange !== b.collateralChange)
     return a.collateralChange < b.collateralChange;
   return a.ref < b.ref;
 }
 
-/** The cheapest offer the refinance flow would accept for this borrower. */
-export function bestRefinance(
-  loan: SaverLoan,
-  offers: SaverOffer[],
+/**
+ * The offer to extend into: among the offers the refinance flow accepts
+ * that move the maturity later, the best by `better`.
+ */
+export function bestExtension(
+  loan: ExtendLoan,
+  offers: ExtendOffer[],
   me: string | null,
   nowMs: bigint,
   rules: RefinanceRules,
-): SaverResult {
+): ExtendResult {
   const blocked = loanBlocker(loan, nowMs, rules);
   if (blocked) return { kind: "unavailable", reason: blocked };
-  let best: RefinanceQuote | null = null;
+  let best: ExtendQuote | null = null;
+  let compatible = 0;
   let eligible = 0;
   for (const o of offers) {
     if (offerBlocker(loan, o, me, nowMs, rules)) continue;
-    eligible++;
+    compatible++;
     const q = quote(loan, o, nowMs);
+    if (q.extraTimeMs <= 0n) continue;
+    eligible++;
     if (!best || better(q, best)) best = q;
   }
   return best
     ? { kind: "candidate", best, eligible, considered: offers.length }
-    : { kind: "none", considered: offers.length };
+    : { kind: "none", considered: offers.length, compatible };
 }
 
-/** Whether to show "Refinance and save": only for a strictly positive saving. */
-export const saves = (r: SaverResult): boolean =>
-  r.kind === "candidate" && r.best.saving > 0n;
+/** Extra cost per extra day, in tUSDM, rounded up to two places. */
+export const perDayText = (q: ExtendQuote) =>
+  decimalText(
+    { num: q.extraCost * DAY_MS, den: q.extraTimeMs > 0n ? q.extraTimeMs : 1n },
+    2,
+    "up",
+  );
 
 /** The refinance screen with this offer chosen. */
 export const reviewLink = (loanId: string, ref: string) =>

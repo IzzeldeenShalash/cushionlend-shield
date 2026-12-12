@@ -30,6 +30,7 @@ import { MaturityStatus } from "../default/maturity";
 import { FreshnessNote } from "../market/market-page";
 import { duration, ownerOf, units, when } from "../market/model";
 import { useWallet } from "../wallet/wallet-context";
+import { ExtendLoan } from "./extend-card";
 import { CollateralHealth } from "./health-panel";
 import { MaturityReminder } from "./maturity-reminder";
 import {
@@ -40,7 +41,6 @@ import {
   useChainNow,
   useLoan,
 } from "./model";
-import { RefinanceSaver } from "./refinance-saver-card";
 
 export type Action = {
   id: "repay" | "partial" | "claim" | "refinance";
@@ -341,7 +341,7 @@ export default function LoanPage() {
           </GlassPanel>
 
           {role === "borrower" ? (
-            <RefinanceSaver loan={loan} nowMs={now.data ?? null} me={me} />
+            <ExtendLoan loan={loan} nowMs={now.data ?? null} me={me} />
           ) : null}
 
           <CollateralHealth loan={loan} role={role} />

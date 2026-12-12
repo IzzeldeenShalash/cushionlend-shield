@@ -31,6 +31,7 @@ import { useChainScope } from "../../lib/chain";
 import { cn } from "../../lib/cn";
 import { ada } from "../../lib/format";
 import { chainKeys } from "../../query-keys";
+import { EXPIRY_MARGIN_MS } from "../loans/extend";
 import {
   acceptanceBody,
   draftLoan,
@@ -43,7 +44,6 @@ import {
   spendable,
   useChainNow,
 } from "../loans/model";
-import { EXPIRY_MARGIN_MS } from "../loans/refinance-saver";
 import { FreshnessNote, useDeploymentMatches } from "../market/market-page";
 import {
   duration,
