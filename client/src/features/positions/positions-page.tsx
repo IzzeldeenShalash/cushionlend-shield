@@ -59,6 +59,14 @@ import {
   useListings,
   withdrawListing,
 } from "./model";
+import {
+  bpsText,
+  compareAnnualized,
+  compareReturn,
+  type PositionYield,
+  positionYield,
+  signedText,
+} from "./yield";
 
 const LIFETIMES = [
   { label: "1 hour", ms: 3_600_000n },
@@ -83,6 +91,10 @@ const PILL: Record<Listing["validity"], string> = {
   withdrawn: "bg-white/70 text-[color:var(--tc-1e0a10)]",
   filled: "bg-[color:var(--tc-f9dfe7)] text-[color:var(--tc-a3112e)]",
 };
+
+/** The listings table's columns from medium widths up. */
+const LISTING_COLUMNS =
+  "md:grid-cols-[112px_1.25fr_0.8fr_0.85fr_1.15fr_0.95fr_0.8fr_74px]";
 
 const INPUT =
   "dash-tile figures relative h-[40px] min-w-0 rounded-[11px] px-[12px] text-[15px] font-semibold text-[color:var(--tc-1e0a10)] outline-none";
@@ -236,50 +248,17 @@ function useAgreements(ids: string[]) {
   return map;
 }
 
-/** What a buyer holds, its yield if repaid, and the time left on the loan. */
-type Terms = {
-  payout: bigint;
-  gain: string | null;
-  /** Simple annualized return if repaid, in basis points. */
-  yieldBps: number | null;
-  leftMs: number;
-};
-
+/** The listing read like a bond, against the agreement it sells. */
 function termsOf(
   l: Listing,
   loan: LoanView | undefined,
   now: number,
-): Terms | null {
-  if (!loan) return null;
-  const slot = l.index === null ? undefined : loan.protectors[l.index];
-  const payout =
-    l.role === "lender"
-      ? BigInt(loan.remainingDebt)
-      : slot
-        ? BigInt(slot.remainingReserve)
-        : null;
-  if (payout === null) return null;
-  const price = BigInt(l.price);
-  const leftMs = Number(loan.maturityMs) - now;
-  const yieldBps =
-    price > 0n && leftMs > 0
-      ? Math.round(
-          (Number(((payout - price) * 1_000_000n) / price) / 100) *
-            ((365 * DAY) / leftMs),
-        )
-      : null;
-  return {
-    payout,
-    gain: percent(payout - price, price, 1),
-    yieldBps,
-    leftMs,
-  };
+): PositionYield | null {
+  return loan ? positionYield(l, loan, BigInt(Math.floor(now))) : null;
 }
 
-const bpsText = (bps: number | null) =>
-  bps === null ? "—" : `${(bps / 100).toFixed(1)}%`;
-const daysText = (ms: number) =>
-  ms <= 0 ? "Matured" : `${Math.max(1, Math.round(ms / DAY))} days`;
+const daysText = (t: PositionYield) =>
+  t.matured ? "Matured" : `${t.daysLeft} ${t.daysLeft === 1n ? "day" : "days"}`;
 
 /* ----------------------------------------------------------------- panels */
 
@@ -306,7 +285,7 @@ function Overview({
   previous,
 }: {
   listing: Listing | null;
-  terms: Terms | null;
+  terms: PositionYield | null;
   previous: Listing | null;
 }) {
   const change =
@@ -362,16 +341,14 @@ function Overview({
                 listing.role === "lender" ? "Remaining Debt" : "Reserve Held"
               }
             >
-              {terms ? units(terms.payout.toString()) : "—"}
+              {terms ? units(terms.payoff.toString()) : "—"}
             </Fact>
-            <Fact label="Yield (APR)">
+            <Fact label="Annualized if repaid">
               <span className="rounded-[7px] bg-[color:var(--tc-f9dfe7)] px-[7px] text-[color:var(--tc-a3112e)]">
-                {bpsText(terms?.yieldBps ?? null)}
+                {bpsText(terms?.annualBps ?? null)}
               </span>
             </Fact>
-            <Fact label="Time Remaining">
-              {terms ? daysText(terms.leftMs) : "—"}
-            </Fact>
+            <Fact label="Time Remaining">{terms ? daysText(terms) : "—"}</Fact>
             <Fact label="Status">
               <span
                 className={cn(
@@ -385,6 +362,136 @@ function Overview({
               </span>
             </Fact>
           </dl>
+        </>
+      )}
+    </Panel>
+  );
+}
+
+/** Lovelace as ADA, whole when exact, from integers. */
+function adaText(lovelace: bigint): string {
+  const whole = (lovelace / 1_000_000n).toLocaleString("en-US");
+  const frac = lovelace % 1_000_000n;
+  return frac === 0n
+    ? `${whole} ADA`
+    : `${whole}.${frac.toString().padStart(6, "0")} ADA`;
+}
+
+/** The selected listing's two outcomes for a buyer: repaid, or default. */
+function Scenarios({
+  listing,
+  terms,
+}: {
+  listing: Listing | null;
+  terms: PositionYield | null;
+}) {
+  const lender = listing?.role === "lender";
+  return (
+    <Panel
+      aria-labelledby="scenarios-title"
+      data-testid="payoff-scenarios"
+      className="px-[18px] pt-[14px] pb-[14px]"
+    >
+      <Title id="scenarios-title">
+        <ChartColumn
+          aria-hidden="true"
+          strokeWidth={2}
+          className="size-[21px] text-[color:var(--tc-c4142f)]"
+        />
+        Payoff Scenarios
+      </Title>
+      {!listing ? (
+        <p className="mt-[8px] text-[14px] text-[color:var(--tc-3a2a31)]">
+          Pick a listing to see what it pays.
+        </p>
+      ) : !terms ? (
+        <p className="mt-[8px] text-[14px] text-[color:var(--tc-3a2a31)]">
+          Loading the agreement this listing sells…
+        </p>
+      ) : (
+        <>
+          <p className="text-[13px] text-[color:var(--tc-2a1218)]">
+            {code(listing)} · {positionLabel(listing)} · asking{" "}
+            {units(listing.price)}
+          </p>
+          <h3 className="mt-[10px] text-[14.5px] font-semibold text-[color:var(--tc-2a0d14)]">
+            If the loan is repaid by maturity
+          </h3>
+          {terms.matured ? (
+            <p
+              data-testid="matured-note"
+              className="mt-[4px] rounded-[10px] bg-[#fde8c8] px-[10px] py-[6px] text-[13px] text-[#7a4005]"
+            >
+              Past maturity: the loan can no longer be repaid, so only the
+              default outcome below applies.
+            </p>
+          ) : null}
+          <dl data-testid="if-repaid">
+            <Fact label={lender ? "Remaining debt paid" : "Reserve returned"}>
+              {units(terms.payoff.toString())}
+            </Fact>
+            <Fact label="Return">
+              <span
+                className={cn(
+                  terms.gain < 0n && "text-[color:var(--tc-9c0c28)]",
+                )}
+              >
+                {signedText(terms.gain)} tUSDM ({bpsText(terms.gainBps)})
+              </span>
+            </Fact>
+            <Fact label="Days to maturity">{daysText(terms)}</Fact>
+            <Fact label="Annualized (simple, 365 days)">
+              {bpsText(terms.annualBps)}
+            </Fact>
+          </dl>
+          <p className="text-[12.5px] text-[color:var(--tc-3a2a31)]">
+            If repaid, not guaranteed.
+            {terms.gain < 0n
+              ? " The asking price is above the payoff: a buyer loses money even if the loan is repaid."
+              : ""}
+          </p>
+          <h3 className="mt-[10px] text-[14.5px] font-semibold text-[color:var(--tc-2a0d14)]">
+            If the borrower defaults (worst case)
+          </h3>
+          <dl data-testid="if-default">
+            {lender ? (
+              <>
+                <Fact label="Collateral received">
+                  {adaText(terms.atDefault.lovelace)}
+                </Fact>
+                <Fact label="Reserves received">
+                  {units(terms.atDefault.tokens.toString())}
+                </Fact>
+                <Fact label="tUSDM against the price">
+                  <span
+                    className={cn(
+                      terms.atDefault.tokenGain < 0n &&
+                        "text-[color:var(--tc-9c0c28)]",
+                    )}
+                  >
+                    {signedText(terms.atDefault.tokenGain)} tUSDM
+                  </span>
+                </Fact>
+              </>
+            ) : (
+              <>
+                <Fact label="Reserve lost to the lender">
+                  {units(terms.reserveAtRisk.toString())}
+                </Fact>
+                <Fact label="Received">Nothing</Fact>
+                <Fact label="Result against the price">
+                  <span className="text-[color:var(--tc-9c0c28)]">
+                    {signedText(terms.atDefault.tokenGain)} tUSDM
+                  </span>
+                </Fact>
+              </>
+            )}
+          </dl>
+          <p className="text-[12.5px] text-[color:var(--tc-3a2a31)]">
+            {lender
+              ? "Collateral is a fixed quantity of ADA: its value against the debt depends on the ADA price at the time."
+              : "The premium was paid to the original protector when the loan opened and stays there; a buyer does not receive it."}
+          </p>
         </>
       )}
     </Panel>
@@ -942,7 +1049,8 @@ const TERMS = [
   { id: "long", label: "Over 30 days" },
 ] as const;
 const SORTS = [
-  { id: "yield", label: "Highest Yield" },
+  { id: "yield", label: "Highest Annualized" },
+  { id: "return", label: "Highest Return" },
   { id: "low", label: "Lowest Price" },
   { id: "high", label: "Highest Price" },
   { id: "expiring", label: "Expiring Soon" },
@@ -992,7 +1100,7 @@ export default function PositionsPage() {
         if (term === "all") return true;
         const t = termsFor(l);
         if (!t) return false;
-        const days = t.leftMs / DAY;
+        const days = Number(t.leftMs) / DAY;
         return term === "week"
           ? days <= 7
           : term === "month"
@@ -1008,8 +1116,11 @@ export default function PositionsPage() {
     const by = (x: bigint | number, y: bigint | number) =>
       x === y ? 0 : x < y ? -1 : 1;
     return rows.sort((a, b) => {
+      const tie = a.listingId < b.listingId ? -1 : 1;
+      if (sort === "return")
+        return compareReturn(termsFor(a), termsFor(b), tie);
       if (sort === "yield")
-        return by(termsFor(b)?.yieldBps ?? -1e9, termsFor(a)?.yieldBps ?? -1e9);
+        return compareAnnualized(termsFor(a), termsFor(b), tie);
       if (sort === "low") return by(BigInt(a.price), BigInt(b.price));
       if (sort === "high") return by(BigInt(b.price), BigInt(a.price));
       if (sort === "expiring")
@@ -1330,15 +1441,18 @@ export default function PositionsPage() {
               <>
                 <div
                   aria-hidden="true"
-                  className="mt-[6px] hidden grid-cols-[112px_1.3fr_0.8fr_1fr_0.8fr_0.8fr_0.9fr_74px] gap-x-[10px] px-[12px] pb-[4px] text-[13.5px] text-[color:var(--tc-2a1218)] md:grid"
+                  className={cn(
+                    "mt-[6px] hidden gap-x-[10px] px-[12px] pb-[4px] text-[13.5px] leading-[17px] text-[color:var(--tc-2a1218)] md:grid",
+                    LISTING_COLUMNS,
+                  )}
                 >
                   <span>Position</span>
                   <span>Type</span>
-                  <span>Asset</span>
                   <span>Price (tUSDM)</span>
-                  <span>Yield (APR)</span>
-                  <span>Term</span>
-                  <span>Status</span>
+                  <span>Payoff if repaid</span>
+                  <span>Return if repaid</span>
+                  <span>Annualized*</span>
+                  <span>To maturity</span>
                   <span className="text-center">Action</span>
                 </div>
                 <ul className="flex flex-col gap-[4px]">
@@ -1347,13 +1461,15 @@ export default function PositionsPage() {
                     const on = selected?.listingId === l.listingId;
                     const t = termsFor(l);
                     const Icon = l.role === "lender" ? Layers : Shield;
+                    const loss = t !== null && t.gain < 0n;
                     return (
                       <li
                         key={l.listingId}
                         data-listing={l.listingId}
                         data-validity={l.validity}
                         className={cn(
-                          "figures relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[10px] gap-y-[3px] rounded-[12px] px-[12px] py-[6px] text-[14.5px] text-[color:var(--tc-1e0a10)] md:grid-cols-[112px_1.3fr_0.8fr_1fr_0.8fr_0.8fr_0.9fr_74px]",
+                          "figures relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[10px] gap-y-[3px] rounded-[12px] px-[12px] py-[6px] text-[14.5px] text-[color:var(--tc-1e0a10)]",
+                          LISTING_COLUMNS,
                           on ? "dash-tile" : "bg-white/35",
                         )}
                       >
@@ -1371,7 +1487,7 @@ export default function PositionsPage() {
                           />
                           {code(l)}
                         </button>
-                        <span className="hidden md:block">
+                        <span className="hidden min-w-0 md:block">
                           <span
                             className={cn(
                               "rounded-full px-[10px] py-[2px] text-[13px] font-medium whitespace-nowrap",
@@ -1382,30 +1498,72 @@ export default function PositionsPage() {
                           >
                             {positionLabel(l)}
                           </span>
-                        </span>
-                        <span className="hidden md:block">
-                          {isNative(l.asset) ? "tUSDM" : "CIP-113"}
+                          {isNative(l.asset) ? null : (
+                            <span className="ml-[6px] text-[13px]">
+                              CIP-113
+                            </span>
+                          )}
+                          {l.validity === "valid" ? null : (
+                            <span
+                              className={cn(
+                                "ml-[6px] rounded-[8px] px-[8px] py-[2px] text-[13px] font-semibold",
+                                PILL[l.validity],
+                              )}
+                            >
+                              {l.validity}
+                            </span>
+                          )}
                         </span>
                         <span className="hidden font-semibold md:block">
+                          <span className="sr-only">Price </span>
                           {tokens(BigInt(l.price))}
                         </span>
-                        <span className="hidden md:block">
-                          <span className="rounded-[7px] bg-[color:var(--tc-f9dfe7)] px-[7px] py-[1px] font-semibold text-[color:var(--tc-a3112e)]">
-                            {bpsText(t?.yieldBps ?? null)}
+                        <span data-figure="payoff" className="hidden md:block">
+                          <span className="sr-only">Payoff if repaid </span>
+                          {t ? tokens(t.payoff) : "—"}
+                        </span>
+                        <span
+                          data-figure="return"
+                          className={cn(
+                            "hidden leading-[18px] md:block",
+                            loss && "text-[color:var(--tc-9c0c28)]",
+                          )}
+                        >
+                          <span className="sr-only">Return if repaid </span>
+                          {t ? (
+                            <>
+                              <span className="font-semibold">
+                                {signedText(t.gain)}
+                              </span>{" "}
+                              <span className="text-[13px]">
+                                ({bpsText(t.gainBps)})
+                              </span>
+                            </>
+                          ) : (
+                            "—"
+                          )}
+                        </span>
+                        <span
+                          data-figure="annualized"
+                          className="hidden md:block"
+                        >
+                          <span className="sr-only">
+                            Annualized if repaid, not guaranteed{" "}
                           </span>
-                        </span>
-                        <span className="hidden md:block">
-                          {t ? daysText(t.leftMs) : "—"}
-                        </span>
-                        <span className="hidden md:block">
                           <span
                             className={cn(
-                              "rounded-[8px] px-[8px] py-[2px] text-[13px] font-semibold",
-                              PILL[l.validity],
+                              "rounded-[7px] px-[7px] py-[1px] font-semibold",
+                              loss
+                                ? "bg-[color:var(--tc-fbe0e5)] text-[color:var(--tc-9c0c28)]"
+                                : "bg-[color:var(--tc-f9dfe7)] text-[color:var(--tc-a3112e)]",
                             )}
                           >
-                            {l.validity === "valid" ? "Tradable" : l.validity}
+                            {bpsText(t?.annualBps ?? null)}
                           </span>
+                        </span>
+                        <span data-figure="days" className="hidden md:block">
+                          <span className="sr-only">To maturity </span>
+                          {t ? daysText(t) : "—"}
                         </span>
                         <span className="flex justify-center">
                           {own ? (
@@ -1423,14 +1581,27 @@ export default function PositionsPage() {
                           )}
                         </span>
                         <span className="col-span-2 text-[13px] text-[color:var(--tc-3a2a31)] md:hidden">
-                          {positionLabel(l)} · {units(l.price)} · yield{" "}
-                          {bpsText(t?.yieldBps ?? null)} ·{" "}
-                          {t ? daysText(t.leftMs) : "—"}
+                          {positionLabel(l)} · price {units(l.price)}
+                          {t ? (
+                            <>
+                              {" "}
+                              · pays {tokens(t.payoff)} if repaid · return{" "}
+                              {signedText(t.gain)} ({bpsText(t.gainBps)}) ·{" "}
+                              {bpsText(t.annualBps)} annualized* · {daysText(t)}
+                            </>
+                          ) : null}
                         </span>
                       </li>
                     );
                   })}
                 </ul>
+                <p className="mt-[8px] px-[4px] text-[12.5px] text-[color:var(--tc-3a2a31)]">
+                  Payoff and return assume the loan is repaid in full by
+                  maturity. *Annualized is a simple 365-day figure if repaid,
+                  not guaranteed. On default a lender position receives the
+                  collateral and reserves in kind, and a protector slot loses
+                  its reserve.
+                </p>
               </>
             )}
           </Panel>
@@ -1448,6 +1619,10 @@ export default function PositionsPage() {
                 block: "start",
               })
             }
+          />
+          <Scenarios
+            listing={selected}
+            terms={selected ? termsFor(selected) : null}
           />
           <RecentTrades sales={sales} now={now} />
         </div>
