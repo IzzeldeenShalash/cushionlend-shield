@@ -1,0 +1,88 @@
+/*
+ * Agreement receipt on paper: only the receipt prints, on A4, black on
+ * white with thin rules. The rules apply only while a receipt is open, so
+ * printing the loan page otherwise is unchanged (as report.css does).
+ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm 16mm;
+  }
+
+  html:has(.loan-receipt),
+  body:has(.loan-receipt) {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body:has(.loan-receipt)
+    :not(:has(.loan-receipt), .loan-receipt, .loan-receipt *) {
+    display: none !important;
+  }
+
+  body:has(.loan-receipt) :has(.loan-receipt) {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    animation: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    background: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  .loan-receipt {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #1e0a10 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    font-size: 10pt;
+  }
+  .loan-receipt,
+  .loan-receipt * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    animation: none !important;
+    transition: none !important;
+  }
+  .loan-receipt::before,
+  .loan-receipt::after {
+    display: none !important;
+  }
+  .loan-receipt .receipt-head {
+    border-bottom: 1.5pt solid #a3112e;
+    padding-bottom: 8pt;
+  }
+  .loan-receipt .receipt-block,
+  .loan-receipt tr {
+    break-inside: avoid;
+  }
+  .loan-receipt table {
+    width: 100% !important;
+    font-size: 8.5pt;
+  }
+  .loan-receipt thead {
+    display: table-header-group;
+  }
+  .loan-receipt :is(th, td) {
+    padding: 3pt 4pt !important;
+  }
+  .loan-receipt a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
