@@ -14,7 +14,7 @@ import { EmbedBadge, InviteFriend } from "./share-extras";
 const W = 1200;
 const H = 630;
 
-function roundRect(
+export function roundRect(
   x: CanvasRenderingContext2D,
   left: number,
   top: number,
