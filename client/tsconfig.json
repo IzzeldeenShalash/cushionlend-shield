@@ -8,6 +8,7 @@
   "include": [
     "src/config.ts",
     "src/query-keys.ts",
-    "src/features/activity/notifications.ts"
+    "src/features/activity/notifications.ts",
+    "src/features/assistant/coach.ts"
   ]
 }

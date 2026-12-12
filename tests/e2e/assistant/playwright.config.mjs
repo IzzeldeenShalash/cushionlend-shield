@@ -7,12 +7,13 @@ const real = process.env.SHIELD_ASSISTANT_REAL === "1";
 const gateway =
   process.env.PREPROD_GATEWAY_URL ?? "http://127.0.0.1:4888/api/v1/";
 
-// assistant.spec.ts mocks the API in the page (facts still come from the
-// server's deterministic code); real.spec.ts runs the server against the
-// pinned local Ollama model.
+// assistant.spec.ts and loan-coach.spec.ts mock the API in the page (facts
+// still come from the server's deterministic code); real.spec.ts runs the
+// server against the pinned local Ollama model.
 export default defineConfig({
   testDir: ".",
-  testMatch: real ? /real\.spec\.ts$/ : /assistant\.spec\.ts$/,
+  testMatch: real ? /real\.spec\.ts$/ : /\.spec\.ts$/,
+  testIgnore: real ? [] : /real\.spec\.ts$/,
   outputDir: "../../../evidence/stages/35/playwright-output",
   fullyParallel: false,
   workers: 1,
