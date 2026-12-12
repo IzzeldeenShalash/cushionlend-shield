@@ -67,6 +67,7 @@ import { useReviewedFlow } from "../transactions/flow";
 import { TxPanel } from "../transactions/tx-panel";
 import { useWallet } from "../wallet/wallet-context";
 import { BasketPanel } from "./basket-panel";
+import { ExposurePanel } from "./exposure-panel";
 
 const MIN_DEPOSIT_ADA = 3n;
 
@@ -1226,6 +1227,10 @@ export default function ProtectionPage() {
               />
             )}
           </Panel>
+
+          {address ? (
+            <ExposurePanel rows={rows} loading={loading} now={now} />
+          ) : null}
 
           <Panel
             aria-labelledby="options-title"
