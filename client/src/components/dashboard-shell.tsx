@@ -31,6 +31,7 @@ import ribbon from "../assets/dashboard/ribbon.webp";
 import sideWave from "../assets/dashboard/side-wave.webp";
 import { useActivity } from "../features/activity/activity-context";
 import { AssistantDock } from "../features/assistant/assistant-dock";
+import { IndexBadge } from "../features/status/index-badge";
 import { useWallet } from "../features/wallet/wallet-context";
 import { openWalletPanel, WalletPanel } from "../features/wallet/wallet-panel";
 import { useOnline } from "../lib/chain-events";
@@ -740,13 +741,17 @@ export function DashboardShell() {
                 <SearchBar />
               </div>
               <div className="ml-auto flex items-center gap-[28px] lg:pr-[10px] max-md:gap-2">
+                <IndexBadge className="max-md:hidden" />
                 <NetworkPill />
                 <BellLink />
                 <WalletPanel variant="pill" />
               </div>
             </div>
-            <div className="mt-2 md:hidden">
-              <SearchBar />
+            <div className="mt-2 flex items-center gap-2 md:hidden">
+              <div className="min-w-0 flex-1">
+                <SearchBar />
+              </div>
+              <IndexBadge />
             </div>
             <WrongNetworkBanner />
             <OfflineBanner />

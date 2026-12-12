@@ -35,6 +35,7 @@ import { BrandMark } from "../../components/brand";
 import { Backdrop, NetworkPill } from "../../components/dashboard-shell";
 import { GlassFilter } from "../../components/ui/liquid-glass";
 import type { Check } from "../../features/status/checks";
+import { IndexBadge } from "../../features/status/index-badge";
 import { WalletPanel } from "../../features/wallet/wallet-panel";
 import { cn } from "../../lib/cn";
 
@@ -366,11 +367,24 @@ export function HomeFrame({ children }: { children: ReactNode }) {
               ledger and validators decide every outcome; this interface never
               holds keys.
             </p>
+            <IndexBadge variant="footer" />
             <Link
               to="/leaderboard"
               className="ml-auto text-[14px] font-semibold text-[color:var(--tc-a3112e)] underline underline-offset-2"
             >
               Public leaderboard
+            </Link>
+            <Link
+              to="/reserves"
+              className="text-[14px] font-semibold text-[color:var(--tc-a3112e)] underline underline-offset-2"
+            >
+              Proof of reserves
+            </Link>
+            <Link
+              to="/status"
+              className="text-[14px] font-semibold text-[color:var(--tc-a3112e)] underline underline-offset-2"
+            >
+              Service status
             </Link>
           </footer>
         </div>

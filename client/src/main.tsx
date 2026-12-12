@@ -31,6 +31,9 @@ const PUBLIC = {
   "/check": lazy(() => import("./routes/home/check-page")),
   // Opt-in public leaderboard: public to read, signed to join or leave.
   "/leaderboard": lazy(() => import("./routes/home/leaderboard-page")),
+  // Proof of reserves and service status: public, read-only.
+  "/reserves": lazy(() => import("./routes/home/reserves-page")),
+  "/status": lazy(() => import("./routes/home/status-page")),
 };
 const Pending = lazy(() => import("./routes/pending"));
 const NotFound = lazy(() => import("./routes/not-found"));
