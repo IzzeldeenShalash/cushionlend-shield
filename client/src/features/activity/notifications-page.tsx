@@ -26,7 +26,13 @@ import { useNetworkInfo } from "../../lib/chain";
 import { cn } from "../../lib/cn";
 import { explorerLink, useCredit } from "../analytics/model";
 import { DAY, Panel, TICKER, Title, tokens } from "../dashboard/parts";
-import { short, useChainNow } from "../loans/model";
+import { AddressLabel } from "../labels/address-label";
+import {
+  type LoanView,
+  short,
+  useChainNow,
+  useLoanPositions,
+} from "../loans/model";
 import { useWallet } from "../wallet/wallet-context";
 import { useActivity } from "./activity-context";
 import type { Notification } from "./model";
@@ -355,16 +361,44 @@ function RowMenu({
   );
 }
 
+type Party = { role: "borrower" | "lender"; key: string };
+
+/**
+ * The counterparty of each agreement the wallet holds now: the lender for
+ * its loans, the borrower for the loans it funds or protects.
+ */
+function partiesOf(
+  p:
+    | {
+        borrowing: LoanView[];
+        lending: LoanView[];
+        protecting: LoanView[];
+      }
+    | undefined,
+): Map<string, Party> {
+  const out = new Map<string, Party>();
+  if (!p) return out;
+  for (const l of p.borrowing)
+    out.set(l.loanId, { role: "lender", key: l.lender });
+  for (const l of [...p.lending, ...p.protecting])
+    if (!out.has(l.loanId))
+      out.set(l.loanId, { role: "borrower", key: l.borrower });
+  return out;
+}
+
 function Row({
   n,
   amount,
   now,
   network,
+  party,
 }: {
   n: Notification;
   amount: Amount | undefined;
   now: number;
   network: string | undefined;
+  /** The other side of the agreement, where the wallet's positions name it. */
+  party?: Party;
 }) {
   const a = useActivity();
   const read = a.isRead(n.id);
@@ -429,6 +463,19 @@ function Row({
             Protect a basket in the protection market
           </Link>
         ) : null}
+        {party ? (
+          <p
+            className="mt-[2px] flex flex-wrap items-center gap-x-[6px] text-[13.5px] text-[color:var(--tc-2a1218)]"
+            data-testid="notification-party"
+          >
+            <span>With the {party.role}</span>
+            <AddressLabel
+              subject={party.key}
+              who={party.role}
+              className="justify-start"
+            />
+          </p>
+        ) : null}
       </div>
       <p className="relative hidden shrink-0 text-[14px] whitespace-nowrap text-[color:var(--tc-2a1218)] sm:block">
         {whenOf(n, now)}
@@ -466,6 +513,11 @@ export default function NotificationsPage() {
   );
   const amountOf = (n: Notification) =>
     n.txHash ? amountsByTx.get(`${n.txHash}:${n.loanId}`) : undefined;
+  const positions = useLoanPositions(address);
+  const parties = useMemo(
+    () => partiesOf(address ? positions.data : undefined),
+    [address, positions.data],
+  );
 
   const all = a.inbox;
   const shown = all.filter((n) => !hidden.includes(groupOf(n)));
@@ -638,6 +690,7 @@ export default function NotificationsPage() {
                   amount={amountOf(n)}
                   now={now}
                   network={network}
+                  party={parties.get(n.loanId)}
                 />
               ))}
             </ul>

@@ -39,6 +39,7 @@ import {
   splashEnabled,
 } from "../../lib/preferences";
 import { useActivity } from "../activity/activity-context";
+import { LabelsPanel } from "../labels/labels-panel";
 import { short } from "../loans/model";
 import { PREF_KEY as AI_KEY } from "../risk/assistant/model";
 import { useWallet } from "../wallet/wallet-context";
@@ -398,6 +399,7 @@ export default function SettingsPage() {
         <NetworkStatus />
         <Preferences />
         <WalletSection />
+        <LabelsPanel />
         <AppSection />
         <ProviderSetup />
       </div>
