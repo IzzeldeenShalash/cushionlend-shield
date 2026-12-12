@@ -65,6 +65,7 @@ import { ConsolidatePayouts } from "../transactions/consolidate";
 import { useReviewedFlow } from "../transactions/flow";
 import { TxPanel } from "../transactions/tx-panel";
 import { useWallet } from "../wallet/wallet-context";
+import { BasketPanel } from "./basket-panel";
 
 const MIN_DEPOSIT_ADA = 3n;
 
@@ -90,16 +91,28 @@ function useOwner() {
 const premiumRate = (premium: string, reserve: string) =>
   (percent(BigInt(premium), BigInt(reserve), 1) ?? "—").replace("+", "");
 
-function CommitForm({ offer }: { offer: OfferView }) {
+/** Reserve and premium a basket suggestion fills in for review. */
+type Suggested = { reserve: string; premium: string };
+
+function CommitForm({
+  offer,
+  suggested,
+}: {
+  offer: OfferView;
+  suggested?: Suggested | null;
+}) {
   const { state: wallet } = useWallet();
   const flow = useReviewedFlow();
   const scope = useChainScope();
   const queryClient = useQueryClient();
   const { matches } = useDeploymentMatches();
   const [reserve, setReserve] = useState(
-    offer.maxProtection === "0" ? "" : offer.maxProtection,
+    suggested?.reserve ??
+      (offer.maxProtection === "0" ? "" : offer.maxProtection),
   );
-  const [premium, setPremium] = useState(offer.maxPremium);
+  const [premium, setPremium] = useState(
+    suggested?.premium ?? offer.maxPremium,
+  );
   const [hours, setHours] = useState("24");
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -379,7 +392,13 @@ function MyCommitments() {
   );
 }
 
-function SelectedOffer({ refText }: { refText: string }) {
+function SelectedOffer({
+  refText,
+  suggested,
+}: {
+  refText: string;
+  suggested: Suggested | null;
+}) {
   const offer = useOffer(refText);
   const protections = useProtections(refText);
   const box = useRef<HTMLDivElement>(null);
@@ -458,7 +477,24 @@ function SelectedOffer({ refText }: { refText: string }) {
                       termMs={BigInt(o.durationMs)}
                       kinds={["premium", "interest"]}
                     />
-                    <CommitForm offer={o} />
+                    {suggested ? (
+                      <p
+                        role="status"
+                        data-testid="basket-prefill"
+                        className="mt-[12px] rounded-[10px] bg-[#dcf1e0] px-3 py-2 text-[13.5px] text-[#1b6e31]"
+                      >
+                        From your basket: a reserve of{" "}
+                        {units(suggested.reserve)} and a premium of{" "}
+                        {units(suggested.premium)} are filled in. Check or
+                        change them, then build and review this commitment on
+                        its own.
+                      </p>
+                    ) : null}
+                    <CommitForm
+                      key={`${o.ref}:${suggested?.reserve ?? ""}:${suggested?.premium ?? ""}`}
+                      offer={o}
+                      suggested={suggested}
+                    />
                   </>
                 )}
               </>
@@ -980,6 +1016,15 @@ const OPTION_ICONS: LucideIcon[] = [Shield, Layers, Umbrella, CalendarClock];
 export default function ProtectionPage() {
   const [params] = useSearchParams();
   const selected = params.get("offer");
+  const suggestedReserve = params.get("reserve");
+  const suggestedPremium = params.get("premium");
+  const suggested =
+    suggestedReserve &&
+    suggestedPremium &&
+    /^\d{1,15}$/.test(suggestedReserve) &&
+    /^\d{1,15}$/.test(suggestedPremium)
+      ? { reserve: suggestedReserve, premium: suggestedPremium }
+      : null;
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("mine");
   const offers = useOffers({ lane: "native" });
   const { state: wallet } = useWallet();
@@ -1215,7 +1260,11 @@ export default function ProtectionPage() {
             )}
           </Panel>
 
-          {selected ? <SelectedOffer refText={selected} /> : null}
+          <BasketPanel offers={items} own={own} nowMs={chainNow.data ?? null} />
+
+          {selected ? (
+            <SelectedOffer refText={selected} suggested={suggested} />
+          ) : null}
         </div>
 
         <div className="flex min-w-0 flex-col gap-[20px]">

@@ -9,6 +9,7 @@
     "src/config.ts",
     "src/query-keys.ts",
     "src/features/activity/notifications.ts",
-    "src/features/positions/yield.ts"
+    "src/features/positions/yield.ts",
+    "src/features/protection/basket.ts"
   ]
 }
