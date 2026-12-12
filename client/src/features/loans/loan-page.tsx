@@ -39,6 +39,7 @@ import {
   useChainNow,
   useLoan,
 } from "./model";
+import { RepaymentPlanner } from "./repayment-planner";
 
 export type Action = {
   id: "repay" | "partial" | "claim" | "refinance";
@@ -254,6 +255,12 @@ export default function LoanPage() {
               ]}
             />
           </GlassPanel>
+
+          <RepaymentPlanner
+            loan={loan}
+            nowMs={now.data ?? null}
+            borrower={role === "borrower"}
+          />
 
           <GlassPanel
             aria-labelledby="history-title"
