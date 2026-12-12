@@ -8,6 +8,7 @@ import {
   passportShare,
   shortAddress,
 } from "./share-card";
+import { EmbedBadge, InviteFriend } from "./share-extras";
 
 const W = 1200;
 const H = 630;
@@ -177,7 +178,7 @@ export function SharePassport({
       <dialog
         ref={dialog}
         aria-labelledby="share-title"
-        className="m-auto w-[min(92vw,720px)] rounded-[24px] border border-[color:var(--tc-f0d3db,#f0d3db)] bg-white p-0 text-[color:var(--tc-2a0d14)] backdrop:bg-black/40"
+        className="m-auto max-h-[calc(100dvh-24px)] w-[min(92vw,720px)] overflow-y-auto rounded-[24px] border border-[color:var(--tc-f0d3db,#f0d3db)] bg-white p-0 text-[color:var(--tc-2a0d14)] backdrop:bg-black/40"
         data-testid="share-dialog"
       >
         <div className="flex items-center justify-between px-[22px] pt-[18px]">
@@ -198,7 +199,7 @@ export function SharePassport({
             Lenders can check this record for themselves at the link. The card
             shows the same figures as this page.
           </p>
-          <canvas ref={canvas} className="hidden" aria-hidden="true" />
+          <canvas ref={canvas} className="hidden" />
           {image ? (
             <img
               src={image}
@@ -236,6 +237,8 @@ export function SharePassport({
               </Button>
             ) : null}
           </div>
+          <EmbedBadge record={c.borrower} address={share.address} />
+          <InviteFriend address={share.address} />
         </div>
       </dialog>
     </>
