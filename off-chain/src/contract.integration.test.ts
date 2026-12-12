@@ -71,6 +71,19 @@ async function poll<T>(
   );
 }
 
+// The faucet answers "Topup failed" while the devnet's indexer is restarting
+// (an earlier suite stops and resumes it); ask again for up to 30 s.
+async function topup(provider: YaciProvider, address: string, ada: string) {
+  for (let i = 0; ; i++) {
+    try {
+      return await provider.addressTopup(address, ada);
+    } catch (error) {
+      if (i >= 14) throw error;
+      await wait(2000);
+    }
+  }
+}
+
 /**
  * Wait until a submitted tx is on-chain (its outputs are queryable). The
  * indexer returns 404 for a not-yet-included tx, so tolerate errors and retry.
@@ -115,8 +128,8 @@ async function confirmed(
       // Fund from the faucet: a small UTxO usable as collateral + a large one to
       // spend. NOTE: Yaci's topup amount is in ADA, not lovelace. Wait until both
       // UTxOs are indexed before building a transaction.
-      await provider.addressTopup(address, "10"); // 10 ADA (collateral)
-      await provider.addressTopup(address, "10000"); // 10,000 ADA (funds)
+      await topup(provider, address, "10"); // 10 ADA (collateral)
+      await topup(provider, address, "10000"); // 10,000 ADA (funds)
       await poll(
         () => provider.fetchAddressUTxOs(address),
         (utxos) => utxos.length >= 2,
