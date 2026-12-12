@@ -695,7 +695,11 @@ export default function ActivityPage() {
     [address, credit.data],
   );
   const amountOf = (n: Notification) =>
-    n.txHash ? money.get(`${n.txHash}:${n.loanId}`) : undefined;
+    n.amount
+      ? ({ value: BigInt(n.amount), sign: 1 } as const)
+      : n.txHash
+        ? money.get(`${n.txHash}:${n.loanId}`)
+        : undefined;
 
   const within = (n: Notification, from: number, to: number) =>
     n.atMs !== null && n.atMs > from && n.atMs <= to;

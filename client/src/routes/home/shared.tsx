@@ -366,6 +366,12 @@ export function HomeFrame({ children }: { children: ReactNode }) {
               ledger and validators decide every outcome; this interface never
               holds keys.
             </p>
+            <Link
+              to="/leaderboard"
+              className="ml-auto text-[14px] font-semibold text-[color:var(--tc-a3112e)] underline underline-offset-2"
+            >
+              Public leaderboard
+            </Link>
           </footer>
         </div>
       </div>

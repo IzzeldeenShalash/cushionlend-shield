@@ -314,6 +314,22 @@ export const COLLECTIONS: readonly Spec[] = [
     ],
   },
   {
+    // Opt-in public leaderboard: one wallet per payment key, after a
+    // verified CIP-8 proof. No key, signature or nonce is stored.
+    name: "leaderboardOptIns",
+    properties: {
+      paymentKeyHash: HEX(28),
+      address: STR(200),
+      verifiedProofDigest: HEX(32),
+      optedInAt: DATE,
+    },
+    required: ["paymentKeyHash", "address", "verifiedProofDigest", "optedInAt"],
+    indexes: [
+      unique("leaderboard_key", { paymentKeyHash: 1 }),
+      index("leaderboard_opted_in", { optedInAt: 1 }),
+    ],
+  },
+  {
     name: "indexerCheckpoints",
     properties: {
       source: STR(64),

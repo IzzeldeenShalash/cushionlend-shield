@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   ShieldPlus,
   TriangleAlert,
+  Undo2,
   Wallet,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -99,6 +100,8 @@ export const HEADLINE: Record<string, string> = {
   "Maturity reminder": "Maturity Reminder",
   "Matching offer": "Matching Offer",
   "Collateral health alert": "Collateral Health Alert",
+  "Reserve returned": "Reserve Returned",
+  "Reserve partly returned": "Reserve Partly Returned",
   "Confirmed transaction": "Confirmed Transaction",
 };
 export function headline(n: Notification): string {
@@ -128,6 +131,7 @@ export const TYPE_LABEL: Record<Category, string> = {
 };
 
 export function iconOf(n: Notification): LucideIcon {
+  if (n.kind === "reserve") return Undo2;
   switch (categoryOf(n)) {
     case "opened":
       return n.role === "borrower"

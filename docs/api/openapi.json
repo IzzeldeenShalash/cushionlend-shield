@@ -8678,6 +8678,716 @@
         }
       }
     },
+    "/api/v1/leaderboard": {
+      "get": {
+        "summary": "The opt-in public leaderboard: top borrowers by repayment record (the passport's grade) and top protectors by premiums earned and loans protected, computed from indexed chain data. Only wallets that proved control of their address and opted in appear.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The opt-in public leaderboard: top borrowers by repayment record (the passport's grade) and top protectors by premiums earned and loans protected, computed from indexed chain data. Only wallets that proved control of their address and opted in appear.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "optedIn": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        },
+                        "borrowers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "rank": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "address": {
+                                "type": "string",
+                                "minLength": 20,
+                                "maxLength": 200,
+                                "format": "starts_with",
+                                "pattern": "^addr_test1.*"
+                              },
+                              "paymentKeyHash": {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{56}$"
+                              },
+                              "agreements": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "active": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "repaid": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "defaulted": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "grade": {
+                                "type": "string",
+                                "enum": [
+                                  "A+",
+                                  "A",
+                                  "B",
+                                  "C",
+                                  "D",
+                                  "F",
+                                  "New"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "rank",
+                              "address",
+                              "paymentKeyHash",
+                              "agreements",
+                              "active",
+                              "repaid",
+                              "defaulted",
+                              "grade"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "protectors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "rank": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "address": {
+                                "type": "string",
+                                "minLength": 20,
+                                "maxLength": 200,
+                                "format": "starts_with",
+                                "pattern": "^addr_test1.*"
+                              },
+                              "paymentKeyHash": {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{56}$"
+                              },
+                              "loansProtected": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "active": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "repaid": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "defaulted": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "premiumsEarned": {
+                                "type": "string",
+                                "pattern": "^(?:0|[1-9]\\d{0,39})$"
+                              }
+                            },
+                            "required": [
+                              "rank",
+                              "address",
+                              "paymentKeyHash",
+                              "loansProtected",
+                              "active",
+                              "repaid",
+                              "defaulted",
+                              "premiumsEarned"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "limitations": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "optedIn",
+                        "truncated",
+                        "borrowers",
+                        "protectors",
+                        "limitations"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "network",
+                        "asOf",
+                        "stale",
+                        "requestId"
+                      ],
+                      "properties": {
+                        "network": {
+                          "enum": [
+                            "preprod",
+                            "devnet"
+                          ]
+                        },
+                        "asOf": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "chainSlot": {
+                          "type": "string"
+                        },
+                        "stale": {
+                          "type": "boolean"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/leaderboard/status": {
+      "get": {
+        "summary": "Whether one address is opted in to the public leaderboard",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 200,
+              "format": "starts_with",
+              "pattern": "^addr_test1.*"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether one address is opted in to the public leaderboard",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "address": {
+                          "type": "string",
+                          "minLength": 20,
+                          "maxLength": 200,
+                          "format": "starts_with",
+                          "pattern": "^addr_test1.*"
+                        },
+                        "optedIn": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "address",
+                        "optedIn"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "network",
+                        "asOf",
+                        "stale",
+                        "requestId"
+                      ],
+                      "properties": {
+                        "network": {
+                          "enum": [
+                            "preprod",
+                            "devnet"
+                          ]
+                        },
+                        "asOf": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "chainSlot": {
+                          "type": "string"
+                        },
+                        "stale": {
+                          "type": "boolean"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/leaderboard/challenges": {
+      "post": {
+        "summary": "A short-lived, single-use nonce for one address and one action (opt-in or opt-out), and the exact message the wallet signs with CIP-30 signData: \"Show my CushionLend record on the public leaderboard: <nonce>\" or \"Remove my CushionLend record from the public leaderboard: <nonce>\".",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 200,
+                    "format": "starts_with",
+                    "pattern": "^addr_test1.*"
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "opt-in",
+                      "opt-out"
+                    ]
+                  }
+                },
+                "required": [
+                  "address",
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Challenge",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "nonce": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "action": {
+                          "type": "string",
+                          "enum": [
+                            "opt-in",
+                            "opt-out"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nonce",
+                        "action",
+                        "message",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "network",
+                        "asOf",
+                        "stale",
+                        "requestId"
+                      ],
+                      "properties": {
+                        "network": {
+                          "enum": [
+                            "preprod",
+                            "devnet"
+                          ]
+                        },
+                        "asOf": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "chainSlot": {
+                          "type": "string"
+                        },
+                        "stale": {
+                          "type": "boolean"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/leaderboard/opt-in": {
+      "post": {
+        "summary": "Show this address on the public leaderboard. Requires the CIP-8 proof by the address's payment key over the opt-in message with an unused, unexpired opt-in nonce for this address. The challenge is consumed once; no key, signature or nonce is stored.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 200,
+                    "format": "starts_with",
+                    "pattern": "^addr_test1.*"
+                  },
+                  "nonce": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "pattern": "^(?:[a-f0-9]{2})+$"
+                  },
+                  "key": {
+                    "type": "string",
+                    "maxLength": 400,
+                    "pattern": "^(?:[a-f0-9]{2})+$"
+                  }
+                },
+                "required": [
+                  "address",
+                  "nonce",
+                  "signature",
+                  "key"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Opted in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "address": {
+                          "type": "string",
+                          "minLength": 20,
+                          "maxLength": 200,
+                          "format": "starts_with",
+                          "pattern": "^addr_test1.*"
+                        },
+                        "optedIn": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "address",
+                        "optedIn"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "network",
+                        "asOf",
+                        "stale",
+                        "requestId"
+                      ],
+                      "properties": {
+                        "network": {
+                          "enum": [
+                            "preprod",
+                            "devnet"
+                          ]
+                        },
+                        "asOf": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "chainSlot": {
+                          "type": "string"
+                        },
+                        "stale": {
+                          "type": "boolean"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/leaderboard/opt-out": {
+      "post": {
+        "summary": "Remove this address from the public leaderboard, with the same kind of proof over the opt-out message and an opt-out nonce. The stored opt-in is deleted.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 200,
+                    "format": "starts_with",
+                    "pattern": "^addr_test1.*"
+                  },
+                  "nonce": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "signature": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "pattern": "^(?:[a-f0-9]{2})+$"
+                  },
+                  "key": {
+                    "type": "string",
+                    "maxLength": 400,
+                    "pattern": "^(?:[a-f0-9]{2})+$"
+                  }
+                },
+                "required": [
+                  "address",
+                  "nonce",
+                  "signature",
+                  "key"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Opted out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "address": {
+                          "type": "string",
+                          "minLength": 20,
+                          "maxLength": 200,
+                          "format": "starts_with",
+                          "pattern": "^addr_test1.*"
+                        },
+                        "optedIn": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "address",
+                        "optedIn"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "network",
+                        "asOf",
+                        "stale",
+                        "requestId"
+                      ],
+                      "properties": {
+                        "network": {
+                          "enum": [
+                            "preprod",
+                            "devnet"
+                          ]
+                        },
+                        "asOf": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "chainSlot": {
+                          "type": "string"
+                        },
+                        "stale": {
+                          "type": "boolean"
+                        },
+                        "requestId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/v1/build/refinance": {
       "post": {
         "summary": "Unsigned body that atomically pays an agreement's remaining debt from a new offer and opens the successor. Built by the verified off-chain builder from live chain data; never signed, submitted, stored or logged. The client must inspect the exact bytes before signing.",

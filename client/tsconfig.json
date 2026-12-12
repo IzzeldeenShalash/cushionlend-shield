@@ -9,6 +9,8 @@
     "src/config.ts",
     "src/query-keys.ts",
     "src/features/activity/notifications.ts",
+    "src/features/activity/reserve-returned.ts",
+    "src/features/leaderboard/board.ts",
     "src/features/credit/grade.ts",
     "src/features/credit/share-card.ts",
     "src/features/credit/badge.ts",

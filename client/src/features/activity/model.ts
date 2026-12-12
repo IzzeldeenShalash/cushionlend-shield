@@ -6,6 +6,11 @@ export {
   type Notification,
   type Role,
 } from "./notifications";
+export {
+  mergeNotifications,
+  type ProtectedLoan,
+  reserveReturned,
+} from "./reserve-returned";
 
 /* Local state: read/dismiss marks and the watch list (public IDs only). */
 export const STATE_KEY = "shield.activity.state.v1";

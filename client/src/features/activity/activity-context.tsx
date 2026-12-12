@@ -12,6 +12,7 @@ import { apiGet } from "../../lib/api";
 import { useChainScope } from "../../lib/chain";
 import { type TransitionNotice, useChainNotices } from "../../lib/chain-events";
 import { chainKeys } from "../../query-keys";
+import { useCredit } from "../analytics/model";
 import {
   type LoanDetail,
   type LoanView,
@@ -28,8 +29,11 @@ import {
   loadReminders,
   loadWatch,
   type Marks,
+  mergeNotifications,
   type Notification,
+  type ProtectedLoan,
   type Role,
+  reserveReturned,
   saveAlerts,
   saveMarks,
   saveReminders,
@@ -38,6 +42,8 @@ import {
 
 /** Agreements followed at most, newest first, to bound index reads. */
 const MAX_FOLLOWED = 20;
+/** Protected agreements read for returned-reserve alerts, at most. */
+const MAX_PROTECTED = 12;
 
 type Value = {
   /** Agreement notifications (confirmed steps and reminders). */
@@ -92,6 +98,28 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     at: number;
   } | null>(null);
 
+  // Agreements this wallet protects, kept after they close (positions list
+  // only active ones), so a repayment that returns the reserve is seen.
+  const credit = useCredit(address ?? undefined);
+  const [protectedSeen, setProtectedSeen] = useState<string[]>([]);
+  const protectingIds = (positions.data?.protecting ?? [])
+    .map((l) => l.loanId)
+    .join(",");
+  useEffect(() => {
+    if (!protectingIds) return;
+    setProtectedSeen((prev) => {
+      const next = [...new Set([...protectingIds.split(","), ...prev])];
+      return next.length === prev.length ? prev : next.slice(0, MAX_PROTECTED);
+    });
+  }, [protectingIds]);
+  const protectedIds = useMemo(() => {
+    if (!address) return [];
+    const repaid = (credit.data?.protector.loans ?? [])
+      .filter((l) => l.outcome === "repaid" || l.partialRepayments > 0)
+      .map((l) => l.loanId);
+    return [...new Set([...protectedSeen, ...repaid])].slice(0, MAX_PROTECTED);
+  }, [address, credit.data, protectedSeen]);
+
   // Party roles first (borrower, lender, protector), then watched IDs.
   const roles = useMemo(() => {
     const m = new Map<string, { role: Role; slot: number; active: boolean }>();
@@ -123,6 +151,17 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
   const ids = [...roles.keys()];
   const details = useQueries({
     queries: ids.map((id) => ({
+      queryKey: scope ? chainKeys.loan(scope, id) : ["chain", "pending", id],
+      enabled: Boolean(scope),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        apiGet<LoanDetail>(`/api/v1/loans/${encodeURIComponent(id)}`, signal),
+      refetchInterval: 15_000,
+    })),
+  });
+
+  // The same agreement queries as above: one read per agreement.
+  const protectedDetails = useQueries({
+    queries: protectedIds.map((id) => ({
       queryKey: scope ? chainKeys.loan(scope, id) : ["chain", "pending", id],
       enabled: Boolean(scope),
       queryFn: ({ signal }: { signal: AbortSignal }) =>
@@ -195,8 +234,19 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     ];
   });
 
-  const all = [
-    ...buildNotifications(
+  const protectedLoans: ProtectedLoan[] = protectedDetails.flatMap((d) =>
+    d.data
+      ? [
+          {
+            ...d.data.loan,
+            transitions: d.data.transitions,
+          },
+        ]
+      : [],
+  );
+  const key = positions.data?.paymentKeyHash ?? credit.data?.paymentKeyHash;
+  const all = mergeNotifications(
+    buildNotifications(
       loans,
       now.data !== undefined ? Number(now.data) : null,
       rollback,
@@ -204,8 +254,8 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
       Object.fromEntries(live.map((x) => [x.eventId, x.loanId])),
       reminders,
     ),
-    ...alerts,
-  ].sort((a, b) => (b.atMs ?? 0) - (a.atMs ?? 0));
+    [...alerts, ...(key ? reserveReturned(key, protectedLoans, rollback) : [])],
+  );
   const offerMatches = useOfferNotifications();
   const dismissedSet = new Set(marks.dismissed);
   const readSet = new Set(marks.read);

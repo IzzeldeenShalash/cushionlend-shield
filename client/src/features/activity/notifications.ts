@@ -29,8 +29,9 @@ export type Notification = {
   /**
    * "offer": a new open offer matched one of the wallet's offer watches.
    * "alert": a collateral health alert the wallet set on an agreement.
+   * "reserve": a repayment returned (part of) the wallet's protector reserve.
    */
-  kind: "confirmed" | "maturity" | "offer" | "alert";
+  kind: "confirmed" | "maturity" | "offer" | "alert" | "reserve";
   loanId: string;
   role: Role;
   title: string;
@@ -40,6 +41,8 @@ export type Notification = {
   /** Ledger time in ms, for ordering; null when unknown. */
   atMs: number | null;
   rolledBack: boolean;
+  /** Base units the step paid this wallet, where the index states it. */
+  amount?: string | null;
   /** Where the notification leads, when not the agreement page. */
   href?: string;
 };

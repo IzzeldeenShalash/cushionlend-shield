@@ -63,6 +63,7 @@ type GroupId = (typeof GROUPS)[number]["id"];
 
 function groupOf(n: Notification): GroupId {
   if (n.kind === "offer") return "offers";
+  if (n.kind === "reserve") return "protection";
   if (n.kind !== "confirmed") return "reminders";
   if (n.role === "watching") return "watched";
   if (categoryOf(n) === "repayment") return "repayments";
@@ -323,13 +324,16 @@ function RowMenu({
           ) : null}
           {n.href ? (
             <Link to={n.href} className={item}>
-              Borrow with this offer
+              {n.kind === "offer"
+                ? "Borrow with this offer"
+                : "Open the protection market"}
             </Link>
-          ) : (
+          ) : null}
+          {n.kind !== "offer" ? (
             <Link to={`/app/loans/${n.loanId}`} className={item}>
               Open agreement {short(n.loanId)}
             </Link>
-          )}
+          ) : null}
           {link ? (
             <a href={link} target="_blank" rel="noreferrer" className={item}>
               View transaction on Cardanoscan
@@ -405,12 +409,26 @@ function Row({
             </span>
           ) : null}
         </h3>
-        <p className="truncate text-[14.5px] leading-[20px] text-[color:var(--tc-2a1218)]">
+        <p
+          className={cn(
+            "text-[14.5px] leading-[20px] text-[color:var(--tc-2a1218)]",
+            n.href ? "line-clamp-2" : "truncate",
+          )}
+        >
           {sentence(n, amount)}
           {n.rolledBack
             ? " The index rolled back past this block; it may confirm again."
             : ""}
         </p>
+        {n.href ? (
+          <Link
+            to={n.href}
+            data-testid="reserve-alert-link"
+            className="mt-[2px] inline-flex items-center gap-[5px] text-[14px] font-semibold text-[color:var(--tc-a3112e)] underline underline-offset-2 hover:text-[color:var(--tc-7a0c22)]"
+          >
+            Protect a basket in the protection market
+          </Link>
+        ) : null}
       </div>
       <p className="relative hidden shrink-0 text-[14px] whitespace-nowrap text-[color:var(--tc-2a1218)] sm:block">
         {whenOf(n, now)}

@@ -15,6 +15,7 @@ import { creditWordingRouter } from "./api/credit-wording.js";
 import { describeRouter } from "./api/describe.js";
 import { eventsRouter } from "./api/events.js";
 import { healthRouter } from "./api/health.js";
+import { leaderboardRouter } from "./api/leaderboard.js";
 import { listingsRouter } from "./api/listings.js";
 import { openApiDocument } from "./api/openapi.js";
 import { pricingRouter } from "./api/pricing.js";
@@ -36,6 +37,7 @@ import { type ChainProvider, koiosSubsetProvider } from "./provider/preprod.js";
 import { AnalyticsService } from "./services/analytics/index.js";
 import { PricingService } from "./services/analytics/pricing.js";
 import type { BuilderService } from "./services/builder.js";
+import { LeaderboardService } from "./services/leaderboard.js";
 import { ListingService } from "./services/listings.js";
 import type { ReadService } from "./services/read.js";
 
@@ -59,6 +61,8 @@ export type AppOptions = {
    * database, bound to the configured client origin as the signing domain.
    */
   listings?: ListingService | null;
+  /** Opt-in public leaderboard; by default on the read index's database. */
+  leaderboard?: LeaderboardService | null;
   /** Local AI assistant; defaults to the configured (or disabled) model. */
   assistant?: AssistantService;
   guide?: GuideService;
@@ -126,6 +130,17 @@ export function createApp(config: ServerConfig, options: AppOptions) {
     limit: limits.evaluate,
     windowMs: 60_000,
   });
+  const leaderboard =
+    options.leaderboard !== undefined
+      ? options.leaderboard
+      : read
+        ? new LeaderboardService(read.db, read.scope)
+        : null;
+  const leaderboardWrites = rateLimit({
+    name: "leaderboard",
+    limit: limits.evaluate,
+    windowMs: 60_000,
+  });
 
   app.use("/api/v1", boundedQuery());
   // Long-lived streams first: they are limited by connection attempts and
@@ -147,6 +162,11 @@ export function createApp(config: ServerConfig, options: AppOptions) {
   app.use(/^\/api\/v1\/listing(?:s|-challenges)/, (request, response, next) =>
     request.method === "GET" ? next() : listingWrites(request, response, next),
   );
+  app.use("/api/v1/leaderboard", (request, response, next) =>
+    request.method === "GET"
+      ? next()
+      : leaderboardWrites(request, response, next),
+  );
   app.use(
     "/api/v1",
     rateLimit({ name: "read", limit: limits.read, windowMs: 60_000 }),
@@ -165,6 +185,7 @@ export function createApp(config: ServerConfig, options: AppOptions) {
   app.use(readRouter(config, deployment, read, provider));
   app.use(buildRouter(config.network, options.builder ?? null));
   app.use(listingsRouter(config.network, listings));
+  app.use(leaderboardRouter(config.network, leaderboard));
   app.use(simulateRouter(config.network));
   const assistant =
     options.assistant ??
