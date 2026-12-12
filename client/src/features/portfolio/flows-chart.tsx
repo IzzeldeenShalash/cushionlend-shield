@@ -1,3 +1,4 @@
+import { ChartColumnIncreasing } from "lucide-react";
 import { type CSSProperties, useMemo, useState } from "react";
 import { RetryPanel } from "../../components/status";
 import { ScrollRegion, Skeleton } from "../../components/ui/primitives";
@@ -404,7 +405,11 @@ function FlowsTable({
 
 /** "Portfolio over time": income and flows per month for the wallet. */
 export function MonthlyFlows({ className }: { className?: string }) {
-  const { address, credit, rows } = useAccountingRows();
+  // Reading the rows fetches every agreement's detail, so it waits for a
+  // click; the CSV export shares the cache, so a later download is free.
+  const [requested, setRequested] = useState(false);
+  const { address, credit, rows } = useAccountingRows(requested);
+  const open = requested && Boolean(address);
   const [view, setView] = useState<FlowView>("income");
   const [display, setDisplay] = useState<"chart" | "table">("chart");
   const [picked, setPicked] = useState<string | null>(null);
@@ -434,6 +439,7 @@ export function MonthlyFlows({ className }: { className?: string }) {
       data-testid="monthly-flows"
       data-view={view}
       data-asset={asset}
+      data-loaded={open ? "true" : "false"}
       className={cn("pb-[16px]", className)}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -441,43 +447,66 @@ export function MonthlyFlows({ className }: { className?: string }) {
           Income and Flows by Month
           <InfoTip text="From your accounting events (the same rows as the CSV), grouped by UTC month. Originations and position purchases are left out: they are capital you put in, not flows back." />
         </Title>
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-          <Segmented
-            legend="Flows to show"
-            name="view"
-            options={VIEWS}
-            value={view}
-            onChange={setView}
-          />
-          {assets.length > 1 ? (
+        {open ? (
+          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
             <Segmented
-              legend="Asset"
-              name="asset"
-              options={assets.map((a) => ({ id: a, label: a }))}
-              value={asset}
-              onChange={setPicked}
+              legend="Flows to show"
+              name="view"
+              options={VIEWS}
+              value={view}
+              onChange={setView}
             />
-          ) : null}
-          <Segmented
-            legend="Display"
-            name="display"
-            options={[
-              { id: "chart", label: "Chart" },
-              { id: "table", label: "Table" },
-            ]}
-            value={display}
-            onChange={setDisplay}
-          />
-        </div>
+            {assets.length > 1 ? (
+              <Segmented
+                legend="Asset"
+                name="asset"
+                options={assets.map((a) => ({ id: a, label: a }))}
+                value={asset}
+                onChange={setPicked}
+              />
+            ) : null}
+            <Segmented
+              legend="Display"
+              name="display"
+              options={[
+                { id: "chart", label: "Chart" },
+                { id: "table", label: "Table" },
+              ]}
+              value={display}
+              onChange={setDisplay}
+            />
+          </div>
+        ) : null}
       </div>
-      <p className="mt-[4px] text-[13px] text-[color:var(--tc-3a2a31)]">
-        {NOTE[view]} Amounts in {asset}.
-      </p>
+      {open ? (
+        <p className="mt-[4px] text-[13px] text-[color:var(--tc-3a2a31)]">
+          {NOTE[view]} Amounts in {asset}.
+        </p>
+      ) : null}
 
       {!address ? (
         <p className="mt-4 rounded-[12px] border border-dashed border-[color:var(--tc-dcc8d2)] bg-white/30 p-6 text-center text-sm text-[color:var(--tc-3a2a31)]">
           Connect a wallet to chart your income and flows by month.
         </p>
+      ) : !requested ? (
+        <div className="mt-[6px] flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-[13.5px] text-[color:var(--tc-3a2a31)]">
+            Interest, premiums, repayments and claims per month, read from each
+            of your agreements when you ask.
+          </p>
+          <button
+            type="button"
+            onClick={() => setRequested(true)}
+            className="dash-tile inline-flex min-h-11 items-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold text-[color:var(--tc-a3112e)] hover:bg-white/70"
+          >
+            <ChartColumnIncreasing
+              aria-hidden="true"
+              strokeWidth={2}
+              className="size-[17px]"
+            />
+            Show monthly chart
+          </button>
+        </div>
       ) : failed ? (
         <div className="mt-4">
           <RetryPanel

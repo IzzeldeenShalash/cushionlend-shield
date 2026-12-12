@@ -87,8 +87,12 @@ export function useAccountingSource() {
   return { address, credit, scope, history, load };
 }
 
-/** The connected wallet's accounting rows, read once its history is in. */
-export function useAccountingRows() {
+/**
+ * The connected wallet's accounting rows, read once its history is in and
+ * `requested` is true: reading them fetches every agreement's detail, so it
+ * waits for the user to ask.
+ */
+export function useAccountingRows(requested: boolean) {
   const source = useAccountingSource();
   const { address, scope, history, credit } = source;
   const rows = useQuery({
@@ -96,7 +100,7 @@ export function useAccountingRows() {
       scope && address
         ? [...chainKeys.all(scope), "accounting", address, credit.dataUpdatedAt]
         : ["chain", "pending"],
-    enabled: Boolean(scope && address && history),
+    enabled: requested && Boolean(scope && address && history),
     queryFn: source.load,
     retry: false,
   });

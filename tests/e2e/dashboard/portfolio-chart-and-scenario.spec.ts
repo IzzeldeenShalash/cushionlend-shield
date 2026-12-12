@@ -2,7 +2,8 @@
  * The Portfolio's month-by-month income and flows, and the Risk Lab's
  * shareable scenario link, against the dashboard's mocked chain (scene.ts).
  *
- * The chart reads the same accounting rows as the CSV export: in the scene
+ * The chart loads on request and reads the same accounting rows as the CSV
+ * export: in the scene
  * those are eight repaid borrowings (−1,050 tUSDM each), a protection
  * premium received (+15) and two partial repayments without a stated
  * amount. The link carries the Lab's inputs and custom price shocks, and
@@ -40,6 +41,12 @@ test("portfolio: income and principal flows by month, as a chart and a table", a
 }) => {
   const now = Date.now();
   await setup(page);
+  // Detail reads of the scene's closed (repaid) agreements: only the chart's
+  // loader asks for them.
+  const reads: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/api/v1/loans/2930")) reads.push(r.url());
+  });
   await page.goto("/app/portfolio");
   await connect(page);
 
@@ -47,6 +54,18 @@ test("portfolio: income and principal flows by month, as a chart and a table", a
     name: "Income and Flows by Month",
   });
   await expect(panel).toBeVisible();
+  // Nothing is read until the chart is asked for.
+  await expect(panel).toHaveAttribute("data-loaded", "false");
+  const show = panel.getByRole("button", { name: "Show monthly chart" });
+  await expect(show).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(reads).toEqual([]);
+  await settle(page);
+  await accessible(page);
+  await show.click();
+  await expect(panel).toHaveAttribute("data-loaded", "true");
+  await expect(show).toHaveCount(0);
+  await expect.poll(() => reads.length).toBeGreaterThan(0);
   await expect(panel).toHaveAttribute("data-view", "income");
   await expect(panel).toHaveAttribute("data-asset", "tUSDM");
 
