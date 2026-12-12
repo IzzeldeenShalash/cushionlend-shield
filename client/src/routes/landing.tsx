@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   CircleCheck,
+  CirclePlay,
   Code,
   FileCode2,
   FileText,
@@ -26,6 +27,7 @@ import { Link, useNavigate } from "react-router";
 import heroArt from "../assets/dashboard/home-hero.webp";
 import { CONTRACTS } from "../features/contracts/contracts-view";
 import { enterDemo, isDemo } from "../features/demo/demo-mode";
+import { startTour } from "../features/demo/tour-session";
 import { useStatusChecks } from "../features/status/checks";
 import { useWallet } from "../features/wallet/wallet-context";
 import { openWalletPanel } from "../features/wallet/wallet-panel";
@@ -398,6 +400,18 @@ function Hero() {
                 Explore Public Data
               </Link>
             </div>
+            <button
+              type="button"
+              onClick={startTour}
+              data-testid="tour-start-home"
+              className="mt-[16px] inline-flex h-[46px] items-center gap-[10px] rounded-full border-[1.5px] border-dashed border-[color:var(--tc-e36a86)] bg-white/60 px-[18px] text-[15.5px] font-semibold whitespace-nowrap text-[color:var(--tc-a3112e)] hover:bg-white"
+            >
+              <CirclePlay aria-hidden className="size-[20px]" />
+              Take the 2-minute tour
+              <span className="text-[13.5px] font-normal text-[color:var(--tc-5a464e)] max-sm:hidden">
+                · demo data, no wallet
+              </span>
+            </button>
           </div>
           <ul className="relative mt-[34px] grid gap-[17px] sm:grid-cols-2 xl:grid-cols-[206fr_222fr_235fr_228fr]">
             {tiles.map((t) => (

@@ -1,7 +1,8 @@
-import { FlaskConical, LogOut } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { CirclePlay, FlaskConical, LogOut } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useWallet } from "../wallet/wallet-context";
 import { DEMO_WALLET, exitDemo } from "./demo-mode";
+import { readTourStep, startTour, TOUR_EVENT } from "./tour-session";
 
 /** In demo mode the demo account connects by itself, once per visit. */
 export function DemoAutoConnect() {
@@ -18,6 +19,12 @@ export function DemoAutoConnect() {
 
 /** Shown on every screen while demo mode is on. */
 export function DemoBanner() {
+  const [touring, setTouring] = useState(() => readTourStep() !== null);
+  useEffect(() => {
+    const on = () => setTouring(readTourStep() !== null);
+    window.addEventListener(TOUR_EVENT, on);
+    return () => window.removeEventListener(TOUR_EVENT, on);
+  }, []);
   return (
     <div
       role="note"
@@ -32,6 +39,17 @@ export function DemoBanner() {
       <span>
         Demo data<span className="max-sm:hidden"> · made up, read-only</span>
       </span>
+      {touring ? null : (
+        <button
+          type="button"
+          onClick={startTour}
+          data-testid="tour-start"
+          className="inline-flex h-[30px] items-center gap-[6px] rounded-full border border-[color:var(--tc-e36a86)] bg-white px-[12px] text-[13px] font-semibold text-[color:var(--tc-a3112e)] hover:bg-[color:var(--tc-fde6ec)]"
+        >
+          <CirclePlay aria-hidden className="size-[14px]" />
+          Tour
+        </button>
+      )}
       <button
         type="button"
         onClick={exitDemo}

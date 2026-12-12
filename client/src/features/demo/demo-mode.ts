@@ -31,6 +31,8 @@ export function enterDemo(to = "/app") {
 export function exitDemo() {
   try {
     sessionStorage.removeItem(FLAG);
+    // The guided tour (tour-session.ts) ends with the demo.
+    sessionStorage.removeItem("shield.tour");
   } catch {
     // Nothing stored, nothing to clear.
   }

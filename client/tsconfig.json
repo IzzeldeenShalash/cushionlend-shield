@@ -17,6 +17,7 @@
     "src/features/loans/reminders.ts",
     "src/features/assistant/coach.ts",
     "src/features/report/accounting.ts",
-    "src/features/report/summary.ts"
+    "src/features/report/summary.ts",
+    "src/features/demo/tour-steps.ts"
   ]
 }

@@ -58,6 +58,8 @@ const XRay = lazy(() => import("./features/xray/xray-page"));
 const Docs = lazy(() => import("./features/docs/docs-page"));
 const Contracts = lazy(() => import("./features/contracts/contracts-page"));
 const Status = lazy(() => import("./features/status/status-page"));
+// The guided demo tour loads only in demo mode, with the demo data.
+const DemoTour = lazy(() => import("./features/demo/demo-tour"));
 
 /**
  * Screens with no design reference of their own, restyled in the designs'
@@ -185,6 +187,7 @@ if (demo)
 else start();
 
 function start() {
+  const router = buildRouter();
   createRoot(container).render(
     <StrictMode>
       <ErrorBoundary>
@@ -196,8 +199,13 @@ function start() {
                 <ChainEventsProvider>
                   <ActivityProvider>
                     <Splash />
-                    <RouterProvider router={buildRouter()} />
+                    <RouterProvider router={router} />
                     {demo ? <DemoBanner /> : null}
+                    {demo ? (
+                      <Suspense fallback={null}>
+                        <DemoTour router={router} />
+                      </Suspense>
+                    ) : null}
                   </ActivityProvider>
                 </ChainEventsProvider>
               </WalletProvider>
