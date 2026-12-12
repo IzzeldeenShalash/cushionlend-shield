@@ -68,8 +68,16 @@ export function CommandPalette() {
   const input = useRef<HTMLInputElement>(null);
   /** Where focus goes on close, when a command moved it elsewhere. */
   const handedOff = useRef(false);
+  // The palette has no Radix trigger, so it returns focus itself.
+  const returnTo = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    const remember = () => {
+      returnTo.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+    };
     const onKey = (event: KeyboardEvent) => {
       if (
         (event.metaKey || event.ctrlKey) &&
@@ -77,10 +85,16 @@ export function CommandPalette() {
         event.key.toLowerCase() === "k"
       ) {
         event.preventDefault();
-        setOpen((o) => !o);
+        setOpen((o) => {
+          if (!o) remember();
+          return !o;
+        });
       }
     };
-    const onOpen = () => setOpen(true);
+    const onOpen = () => {
+      remember();
+      setOpen(true);
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => {
@@ -112,6 +126,11 @@ export function CommandPalette() {
   });
 
   const change = (next: boolean) => {
+    if (next && !open)
+      returnTo.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
     setOpen(next);
     if (!next) {
       setQuery("");
@@ -177,10 +196,14 @@ export function CommandPalette() {
             input.current?.focus();
           }}
           onCloseAutoFocus={(event) => {
+            event.preventDefault();
             if (handedOff.current) {
-              event.preventDefault();
               handedOff.current = false;
+              return;
             }
+            const back = returnTo.current;
+            returnTo.current = null;
+            if (back?.isConnected) back.focus();
           }}
           className="cl-dash fixed top-[max(12px,10vh)] left-1/2 z-50 flex max-h-[min(620px,calc(100dvh-24px))] w-[min(640px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden rounded-[22px] border border-white/70 bg-white/95 shadow-[0_24px_60px_rgb(60_20_40/0.25)]"
         >
@@ -323,7 +346,6 @@ export function PaletteButton({ className }: { className?: string }) {
     <button
       type="button"
       onClick={openPalette}
-      aria-label="Jump to a screen, agreement or action"
       aria-keyshortcuts="Control+K Meta+K"
       aria-haspopup="dialog"
       title={`Jump to anything (${keys})`}
@@ -334,10 +356,15 @@ export function PaletteButton({ className }: { className?: string }) {
       )}
     >
       <Command aria-hidden="true" className="size-[14px]" />
-      <span>Jump to</span>
-      <kbd className="font-sans text-[12.5px] text-[color:var(--tc-5a464e)] max-sm:hidden">
+      <span>
+        Jump to<span className="sr-only"> a screen, agreement or action</span>
+      </span>
+      <span
+        aria-hidden="true"
+        className="font-sans text-[12.5px] text-[color:var(--tc-5a464e)] max-sm:hidden"
+      >
         {keys}
-      </kbd>
+      </span>
     </button>
   );
 }
