@@ -2,6 +2,7 @@ import { Check, Copy, Download, Share2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../components/ui/button";
 import type { Credit } from "../analytics/model";
+import { QrCodeBlock } from "../share/qr-code";
 import {
   type PassportShare,
   passportLink,
@@ -13,7 +14,7 @@ import { EmbedBadge, InviteFriend } from "./share-extras";
 const W = 1200;
 const H = 630;
 
-function roundRect(
+export function roundRect(
   x: CanvasRenderingContext2D,
   left: number,
   top: number,
@@ -217,6 +218,13 @@ export function SharePassport({
           >
             {link}
           </p>
+          <QrCodeBlock
+            value={link}
+            what="passport link"
+            file={`credit-passport-qr-${share.address.slice(-8) || "record"}`}
+            className="mt-[10px]"
+            testId="passport-qr"
+          />
           <div className="mt-[14px] flex flex-wrap gap-[10px]">
             <Button onClick={download} disabled={!image}>
               <Download aria-hidden="true" className="size-[18px]" />

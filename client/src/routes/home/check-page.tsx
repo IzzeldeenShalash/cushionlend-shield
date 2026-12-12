@@ -35,6 +35,7 @@ import {
 } from "../../features/check/reading";
 import { slotMs, TICKER } from "../../features/dashboard/parts";
 import { short } from "../../features/loans/model";
+import { QrCodeBlock } from "../../features/share/qr-code";
 import {
   type Analysis,
   analyze,
@@ -192,6 +193,13 @@ function ShareLink({ hash }: { hash: string }) {
             ? "Copying is blocked here; the link is selected so you can copy it."
             : ""}
       </p>
+      <QrCodeBlock
+        value={link}
+        what="share link"
+        file={`cushionlend-check-${hash.slice(0, 10)}`}
+        className="bg-white/70"
+        testId="check-qr"
+      />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { Check, Copy, Share2, UserPlus } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Button } from "../../components/ui/button";
 import { isDemo } from "../demo/demo-mode";
+import { QrCodeBlock } from "../share/qr-code";
 import { badgeDataUrl, badgeOf, badgeSnippets, badgeUrl } from "./badge";
 import { INVITE_MESSAGE, inviteCode, inviteLink } from "./invite";
 
@@ -175,6 +176,13 @@ export function InviteFriend({ address }: { address: string }) {
           {link}
         </span>
       </p>
+      <QrCodeBlock
+        value={link}
+        what="invite link"
+        file={`cushionlend-invite-${inviteCode(address)}`}
+        className="mt-[10px]"
+        testId="invite-qr"
+      />
       <div className="mt-[10px] flex flex-wrap gap-[10px]">
         <Button variant="secondary" onClick={() => copy(text)}>
           {copied ? (

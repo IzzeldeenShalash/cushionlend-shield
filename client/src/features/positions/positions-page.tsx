@@ -44,6 +44,7 @@ import {
   tokens,
   ViewAll,
 } from "../dashboard/parts";
+import { AddressLabel } from "../labels/address-label";
 import {
   type LoanDetail,
   type LoanView,
@@ -284,10 +285,12 @@ function Overview({
   listing,
   terms,
   previous,
+  borrower,
 }: {
   listing: Listing | null;
   terms: PositionYield | null;
   previous: Listing | null;
+  borrower: string | null;
 }) {
   const change =
     listing && previous
@@ -350,6 +353,14 @@ function Overview({
               </span>
             </Fact>
             <Fact label="Time Remaining">{terms ? daysText(terms) : "—"}</Fact>
+            <Fact label="Seller">
+              <AddressLabel subject={listing.seller} who="seller" />
+            </Fact>
+            {borrower ? (
+              <Fact label="Borrower">
+                <AddressLabel subject={borrower} who="borrower" />
+              </Fact>
+            ) : null}
             <Fact label="Status">
               <span
                 className={cn(
@@ -1370,6 +1381,9 @@ export default function PositionsPage() {
               listing={selected}
               terms={selected ? termsFor(selected) : null}
               previous={previous}
+              borrower={
+                selected ? (loans.get(selected.loanId)?.borrower ?? null) : null
+              }
             />
             <PriceChart history={past} selected={selected} now={now} />
             <OrderBook

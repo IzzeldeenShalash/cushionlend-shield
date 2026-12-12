@@ -17,9 +17,12 @@ import {
   useCredit,
 } from "../analytics/model";
 import { Panel } from "../dashboard/parts";
+import { AddressLabel } from "../labels/address-label";
 import { short, useChainNow } from "../loans/model";
 import { units } from "../market/model";
+import { useWallet } from "../wallet/wallet-context";
 import { PassportPanels, PassportStats, SECTIONS } from "./credit-view";
+import { MilestoneCard } from "./milestone-card";
 import { SharePassport } from "./share-passport";
 import { RecordSummary } from "./summary-card";
 
@@ -156,6 +159,12 @@ export default function CreditPage() {
   };
   const c = credit.data;
   const nowMs = now === undefined ? Date.now() : Number(now);
+  const { state: wallet } = useWallet();
+  // Milestones are the connected wallet's own, on its own passport.
+  const own =
+    wallet.status === "connected" &&
+    address !== undefined &&
+    address === wallet.snapshot.changeAddress;
   return (
     <div className="flex flex-col">
       <div className="grid gap-x-[16px] 2xl:grid-cols-[1040fr_316fr]">
@@ -174,6 +183,19 @@ export default function CreditPage() {
               <Term id="credit-passport" /> across lending, borrowing and
               protection on this protocol.
             </p>
+            {c?.paymentKeyHash ? (
+              <div
+                className="mt-[6px] flex flex-wrap items-center gap-x-[8px] gap-y-[4px] text-[14.5px] text-[color:var(--tc-3a2a31)]"
+                data-testid="passport-holder"
+              >
+                <span>Record of the payment key</span>
+                <AddressLabel
+                  subject={c.paymentKeyHash}
+                  who="passport holder"
+                  className="justify-start"
+                />
+              </div>
+            ) : null}
             {c ? (
               <div className="mt-[10px]">
                 <SharePassport
@@ -194,6 +216,16 @@ export default function CreditPage() {
           />
         </div>
       </div>
+
+      {c && own ? (
+        <div className="mt-[17px]">
+          <MilestoneCard
+            c={c}
+            address={address ?? c.address}
+            network={network ?? "preprod"}
+          />
+        </div>
+      ) : null}
 
       {credit.isPending ? (
         <div role="status" className="mt-[16px] flex flex-col gap-3">

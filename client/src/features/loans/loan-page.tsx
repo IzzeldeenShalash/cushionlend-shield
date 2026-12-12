@@ -29,6 +29,7 @@ import { cn } from "../../lib/cn";
 import { ada } from "../../lib/format";
 import { MaturityStatus } from "../default/maturity";
 import type { GlossaryId } from "../glossary/glossary";
+import { AddressLabel } from "../labels/address-label";
 import { FreshnessNote } from "../market/market-page";
 import { duration, ownerOf, units, when } from "../market/model";
 import { useWallet } from "../wallet/wallet-context";
@@ -277,8 +278,18 @@ export default function LoanPage() {
                   testId: "maturity",
                 },
                 { label: "Term", value: term },
-                { label: "Borrower", value: short(loan.borrower) },
-                { label: "Lender", value: short(loan.lender) },
+                {
+                  label: "Borrower",
+                  value: (
+                    <AddressLabel subject={loan.borrower} who="borrower" />
+                  ),
+                  testId: "loan-borrower",
+                },
+                {
+                  label: "Lender",
+                  value: <AddressLabel subject={loan.lender} who="lender" />,
+                  testId: "loan-lender",
+                },
                 {
                   label: "Current output",
                   value: short(loan.currentRef),
@@ -403,7 +414,11 @@ export default function LoanPage() {
                     key={p.protector}
                     className="border-b border-[color:var(--tc-f0e2e8)] py-[10px] text-[14.5px] text-[color:var(--tc-2a0d14)] last:border-0"
                   >
-                    <span className="font-semibold">{short(p.protector)}</span>{" "}
+                    <AddressLabel
+                      subject={p.protector}
+                      who="protector"
+                      className="justify-start font-semibold"
+                    />{" "}
                     · reserve {units(p.remainingReserve)} of{" "}
                     {units(p.originalReserve)} · premium {units(p.premiumPaid)}
                   </li>
