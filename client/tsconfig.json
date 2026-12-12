@@ -36,6 +36,12 @@
     "src/features/risk/model.ts",
     "src/features/risk/scenario-link.ts",
     "src/features/glossary/glossary.ts",
-    "src/features/onboarding/checklist.ts"
+    "src/features/onboarding/checklist.ts",
+    "src/i18n/core.ts",
+    "src/i18n/languages.ts",
+    "src/i18n/machine.ts",
+    "src/i18n/en.ts",
+    "src/i18n/loaders.ts",
+    "src/i18n/locales/*.ts"
   ]
 }
