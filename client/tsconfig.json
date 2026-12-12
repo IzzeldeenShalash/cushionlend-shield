@@ -23,6 +23,7 @@
     "src/features/loans/extend.ts",
     "src/features/loans/health.ts",
     "src/features/loans/repayment-plan.ts",
+    "src/features/loans/explain.ts",
     "src/features/assistant/voice.ts",
     "src/features/market/ladder.ts",
     "src/features/assistant/coach.ts",
