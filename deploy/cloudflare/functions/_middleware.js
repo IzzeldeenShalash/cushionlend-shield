@@ -26,12 +26,13 @@ export async function onRequest({ request, env, next }) {
   // its data on a timer instead.
   if (url.pathname === "/api/v1/events")
     return new Response(null, { status: 204 });
-  if (!env.ORIGIN_URL || !env.ORIGIN_SECRET)
+  const secret = String(env.ORIGIN_SECRET ?? "").trim();
+  if (!env.ORIGIN_URL || !secret)
     return unavailable("The demo server is not connected.");
   const headers = new Headers(request.headers);
   for (const name of [...headers.keys()])
     if (name.startsWith("cf-") || name === "x-forwarded-for") headers.delete(name);
-  headers.set("x-shield-origin", env.ORIGIN_SECRET);
+  headers.set("x-shield-origin", secret);
   headers.set("x-shield-client", request.headers.get("cf-connecting-ip") ?? "");
   const method = request.method;
   try {

@@ -167,10 +167,18 @@ ORIGIN_URL = "$origin"
 "@ | Set-Content -Encoding ascii "$stage\wrangler.toml"
   Push-Location $stage
   try {
-    $ErrorActionPreference = "Continue"
-    $secret | & $Wrangler pages secret put ORIGIN_SECRET --project-name $Project 2>&1 | Out-Null
-    $code = $LASTEXITCODE
-    $ErrorActionPreference = "Stop"
+    # From a short-lived JSON file: piping text into wrangler.cmd adds a line
+    # ending, and the stored secret then never matches the proxy's.
+    $secretFile = "$Cf\origin-secret.json"
+    try {
+      [IO.File]::WriteAllText($secretFile, (@{ ORIGIN_SECRET = $secret } | ConvertTo-Json -Compress))
+      $ErrorActionPreference = "Continue"
+      & $Wrangler pages secret bulk $secretFile --project-name $Project 2>&1 | Out-Null
+      $code = $LASTEXITCODE
+    } finally {
+      $ErrorActionPreference = "Stop"
+      Remove-Item $secretFile -Force -ErrorAction SilentlyContinue
+    }
     if ($code -ne 0) { throw "could not store the origin secret" }
     Invoke-Wrangler pages deploy --project-name $Project --branch main --commit-dirty=true
   } finally { Pop-Location }
