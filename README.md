@@ -833,6 +833,8 @@ CushionLend Shield is a fixed-term lending protocol on Cardano **Preprod**. A le
 
 It is a **testnet build**. Its assets have no value, and nothing here is an audit, a formal proof or a financial product. [MCP.md](MCP.md) is the specification, refined by [spec/DECISIONS.md](spec/DECISIONS.md).
 
+To host it publicly for free, see [deploy/oracle](deploy/oracle/README.md). It covers one Oracle Cloud Always Free server with HTTPS on a free DuckDNS name; the AI model is reached from your own PC through a restricted SSH tunnel.
+
 ### Getting started
 
 New to Cardano development? The [Cardano Developer Portal](https://developers.cardano.org/) covers the basics (this project follows its [Get started](https://developers.cardano.org/docs/developers/onboarding/get-started/overview/) path), and its [smart-contract security guide](https://developers.cardano.org/docs/developers/curriculum/smart-contracts/security/) is the checklist this protocol was built against.

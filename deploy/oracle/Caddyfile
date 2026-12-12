@@ -1,0 +1,29 @@
+# CushionLend Shield. Caddy gets and renews the HTTPS certificate by itself.
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	# The API and its health checks, on loopback only.
+	@api path /api/* /health /health/*
+	handle @api {
+		reverse_proxy 127.0.0.1:4000
+	}
+
+	# The built client: hashed assets cache for a year, pages never.
+	handle {
+		root * /opt/cushionlend/client/dist/app
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/*
+		header @pages Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

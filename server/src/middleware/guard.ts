@@ -44,7 +44,7 @@ export function rateLimit(options: {
   const now = options.now ?? Date.now;
   const maxClients = options.maxClients ?? 10_000;
   return (request, response, next) => {
-    const key = request.socket.remoteAddress ?? "unknown";
+    const key = request.ip ?? request.socket.remoteAddress ?? "unknown";
     const t = now();
     let window = windows.get(key);
     if (!window || t - window.start >= options.windowMs) {

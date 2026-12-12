@@ -12,11 +12,12 @@ const base = {
   DEPLOYMENT_MANIFEST: "deployments/preprod.json",
 };
 
-async function serve(env, fn) {
+async function serve(env, fn, extra = {}) {
   const logged = [];
   const app = createApp(readServerConfig(env), {
     root,
     log: (error) => logged.push(error),
+    ...extra,
   });
   const server = app.listen(0, "127.0.0.1");
   await new Promise((done) => server.once("listening", done));
@@ -99,4 +100,40 @@ test("security headers are set and the framework is not advertised", async () =>
     );
     assert.notEqual(response.headers.get("x-request-id"), "bad id with spaces");
   });
+});
+
+test("client addresses come from a local proxy only when TRUST_PROXY=loopback", async () => {
+  const hit = (url, from) =>
+    fetch(`${url}/api/v1/openapi.json`, {
+      headers: { "x-forwarded-for": from },
+    }).then((r) => r.status);
+  // Direct: a forged X-Forwarded-For cannot buy a fresh window.
+  await serve(
+    base,
+    async (url) => {
+      const codes = [];
+      for (const from of ["198.51.100.1", "198.51.100.2", "198.51.100.3"])
+        codes.push(await hit(url, from));
+      assert.deepEqual(codes, [200, 200, 429]);
+    },
+    { limits: { read: 2 } },
+  );
+  // Behind a loopback proxy: each visitor has a window of its own.
+  await serve(
+    { ...base, TRUST_PROXY: "loopback" },
+    async (url) => {
+      const codes = [];
+      for (const from of ["198.51.100.1", "198.51.100.2", "198.51.100.3"])
+        codes.push(await hit(url, from));
+      assert.deepEqual(codes, [200, 200, 200]);
+      const same = [];
+      for (let i = 0; i < 3; i++) same.push(await hit(url, "198.51.100.9"));
+      assert.deepEqual(same, [200, 200, 429]);
+    },
+    { limits: { read: 2 } },
+  );
+  assert.throws(
+    () => readServerConfig({ ...base, TRUST_PROXY: "true" }),
+    /TRUST_PROXY must be blank/,
+  );
 });

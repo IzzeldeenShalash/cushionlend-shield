@@ -108,7 +108,8 @@ export function loadPublicDeployment(config: ServerConfig, root: string) {
 export function createApp(config: ServerConfig, options: AppOptions) {
   const app = express();
   app.disable("x-powered-by");
-  app.set("trust proxy", false);
+  // Only a proxy on this machine may name the client (TRUST_PROXY=loopback).
+  app.set("trust proxy", config.behindProxy ? "loopback" : false);
   app.use(requestId);
   app.use(
     helmet({

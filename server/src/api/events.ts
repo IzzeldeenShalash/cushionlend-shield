@@ -183,7 +183,7 @@ export function eventsRouter(
     const filter = parse(EventsQuery, request.query);
     const source = need();
     let from = parsePoint(request.get("last-event-id"));
-    const client = request.socket.remoteAddress ?? "unknown";
+    const client = request.ip ?? request.socket.remoteAddress ?? "unknown";
     if (
       (open.get(client) ?? 0) >= (options.perClient ?? 4) ||
       total >= (options.total ?? 200)

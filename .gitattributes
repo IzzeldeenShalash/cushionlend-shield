@@ -11,3 +11,7 @@ MCP.md -text
 *.css text eol=lf
 *.html text eol=lf
 *.cjs text eol=lf
+
+# Server configuration for Linux hosts keeps Linux line endings everywhere.
+deploy/oracle/* text eol=lf
+deploy/oracle/pc/* text eol=crlf

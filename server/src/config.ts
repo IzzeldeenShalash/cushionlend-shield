@@ -26,7 +26,21 @@ export type ServerConfig = Provider & {
   push?: PushConfig | null;
   /** Telegram digest bot; absent or null means disabled. */
   telegram?: TelegramConfig | null;
+  /**
+   * True when a reverse proxy on this machine forwards every request. Client
+   * addresses then come from the proxy's X-Forwarded-For, trusted only from a
+   * loopback peer; otherwise that header is ignored.
+   */
+  behindProxy?: boolean;
 };
+
+/** TRUST_PROXY: blank or "false" (direct), or "loopback" (a local proxy). */
+function readBehindProxy(env: Readonly<NodeJS.ProcessEnv>) {
+  const value = env.TRUST_PROXY?.trim() ?? "";
+  if (value === "" || value === "false") return false;
+  if (value === "loopback") return true;
+  throw new Error('TRUST_PROXY must be blank, "false" or "loopback".');
+}
 
 /** Loopback MongoDB only; credentials or remote hosts are refused. */
 function readMongo(env: Readonly<NodeJS.ProcessEnv>) {
@@ -139,5 +153,6 @@ export function readServerConfig(
     ai: readAiConfig(env),
     push: readPushConfig(env),
     telegram: readTelegramConfig(env),
+    behindProxy: readBehindProxy(env),
   };
 }
