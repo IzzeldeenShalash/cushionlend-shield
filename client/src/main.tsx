@@ -34,6 +34,7 @@ const NewOffer = lazy(() => import("./features/market/new-offer-page"));
 const Protection = lazy(() => import("./features/protection/protection-page"));
 const Borrow = lazy(() => import("./features/borrow/borrow-page"));
 const Portfolio = lazy(() => import("./features/portfolio/portfolio-page"));
+const Report = lazy(() => import("./features/report/report-page"));
 const Loan = lazy(() => import("./features/loans/loan-page"));
 const Repay = lazy(() => import("./features/repayment/repay-page"));
 const Refinance = lazy(() => import("./features/refinance/refinance-page"));
@@ -75,6 +76,8 @@ const RESTYLED: Record<string, React.ComponentType> = {
 const DESIGNED: Record<string, React.ComponentType> = {
   "/app": Dashboard,
   "/app/portfolio": Portfolio,
+  // A print-ready Treasury Desk report of the wallet, in the same frame.
+  "/app/report": Report,
   "/app/activity": Activity,
   // Added with the owner's design (spec/DECISIONS.md): the in-app inbox.
   "/app/notifications": Notifications,

@@ -30,6 +30,7 @@
     "../tests/e2e/assistant",
     "../tests/e2e/pwa",
     "../tests/e2e/security",
-    "../tests/e2e/quality"
+    "../tests/e2e/quality",
+    "../tests/e2e/dashboard/treasury-report.spec.ts"
   ]
 }

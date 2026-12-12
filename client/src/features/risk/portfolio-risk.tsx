@@ -146,7 +146,7 @@ export const pct = (v: number | null, digits = 1) =>
   v === null || !Number.isFinite(v) ? "—" : `${(v * 100).toFixed(digits)}%`;
 export const whole = (v: number) => tokens(BigInt(Math.round(v)));
 
-function level(score: number) {
+export function level(score: number) {
   return score < 34
     ? ["Low Risk", "bg-[#dcf1e0] text-[#1b6e31]"]
     : score < 67
@@ -276,7 +276,7 @@ function Exposure({
 
 /* ------------------------------------------------------------- stress test */
 
-const SCENARIOS: { name: string; shock: number; icon: LucideIcon }[] = [
+export const SCENARIOS: { name: string; shock: number; icon: LucideIcon }[] = [
   { name: "Mild Bear", shock: -10, icon: ChartColumnIncreasing },
   { name: "Moderate Bear", shock: -25, icon: ChartColumnIncreasing },
   { name: "Severe Bear", shock: -40, icon: ChartColumnIncreasing },

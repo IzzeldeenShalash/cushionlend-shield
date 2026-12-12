@@ -77,6 +77,12 @@ export const SCREENS: readonly ScreenRoute[] = [
     nav: { group: "Positions", label: "Portfolio", icon: Briefcase },
   },
   {
+    path: "/app/report",
+    title: "Treasury Desk report",
+    summary: "A print-ready statement of the wallet's agreements and risk.",
+    stage: 36,
+  },
+  {
     path: "/app/loans/:id",
     title: "Agreement",
     summary: "Exact terms, current state and allowed actions.",
