@@ -1,56 +1,22 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { useId, useState } from "react";
-import { apiGet } from "../../lib/api";
-import { useChainScope, useNetworkInfo } from "../../lib/chain";
+import { useNetworkInfo } from "../../lib/chain";
 import { cn } from "../../lib/cn";
-import { chainKeys } from "../../query-keys";
-import { useCredit } from "../analytics/model";
-import { isNative, TICKER } from "../dashboard/parts";
-import type { LoanDetail } from "../loans/model";
-import { useWallet } from "../wallet/wallet-context";
-import { type AgreementDetail, accountingRows, toCsv } from "./accounting";
+import { toCsv } from "./accounting";
+import { useAccountingSource } from "./use-accounting";
 
-/** Agreements read at once while preparing the export. */
-const PARALLEL = 6;
-
-/** Each agreement's indexed detail; null where it could not be read. */
-async function readDetails(
-  ids: string[],
-  read: (id: string) => Promise<AgreementDetail>,
-) {
-  const out = new Map<string, AgreementDetail | null>();
-  let next = 0;
-  const worker = async () => {
-    while (next < ids.length) {
-      const id = ids[next++] as string;
-      out.set(id, await read(id).catch(() => null));
-    }
-  };
-  await Promise.all(
-    Array.from({ length: Math.min(PARALLEL, ids.length) }, worker),
-  );
-  return out;
-}
-
-export const assetName = (unit: string) => (isNative(unit) ? TICKER : unit);
+export { assetName } from "./use-accounting";
 
 /**
  * "Download CSV": the connected wallet's accounting events, one row each,
  * from its indexed history and each agreement's confirmed transitions.
  */
 export function AccountingExport({ className }: { className?: string }) {
-  const { state: wallet } = useWallet();
-  const address =
-    wallet.status === "connected" ? wallet.snapshot.changeAddress : null;
-  const credit = useCredit(address ?? undefined);
-  const scope = useChainScope();
+  const { address, credit, scope, history, load } = useAccountingSource();
   const network = useNetworkInfo().data?.network ?? "preprod";
-  const client = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const hint = useId();
-  const history = address ? credit.data : undefined;
   const ready = Boolean(history && scope) && !busy;
 
   const run = async () => {
@@ -58,29 +24,7 @@ export function AccountingExport({ className }: { className?: string }) {
     setBusy(true);
     setNote("Reading your agreements…");
     try {
-      const ids = [
-        ...new Set(
-          [history.borrower, history.lender, history.protector].flatMap((r) =>
-            r.loans.map((l) => l.loanId),
-          ),
-        ),
-      ];
-      const details = await readDetails(ids, (id) =>
-        client.fetchQuery({
-          queryKey: chainKeys.loan(scope, id),
-          queryFn: ({ signal }) =>
-            apiGet<LoanDetail>(
-              `/api/v1/loans/${encodeURIComponent(id)}`,
-              signal,
-            ),
-          staleTime: 15_000,
-          retry: false,
-        }),
-      );
-      const rows = accountingRows(history, details, {
-        paymentKeyHash: history.paymentKeyHash,
-        assetName,
-      });
+      const rows = await load();
       const blob = new Blob([toCsv(rows)], {
         type: "text/csv;charset=utf-8",
       });

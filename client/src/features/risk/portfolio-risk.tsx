@@ -30,6 +30,7 @@ import { type LoanView, useLoanPositions } from "../loans/model";
 import { useListings } from "../positions/model";
 import { useWallet } from "../wallet/wallet-context";
 import type { Inputs } from "./model";
+import { addShock, parseShock } from "./scenario-link";
 
 const DAY = 86_400_000;
 
@@ -283,20 +284,29 @@ export const SCENARIOS: { name: string; shock: number; icon: LucideIcon }[] = [
   { name: "Black Swan", shock: -60, icon: Bolt },
 ];
 
-function Stress({ book, rate }: { book: Book | null; rate: number | null }) {
-  const [custom, setCustom] = useState<number[]>([]);
+function Stress({
+  book,
+  rate,
+  custom,
+  onCustom,
+}: {
+  book: Book | null;
+  rate: number | null;
+  custom: number[];
+  onCustom: (shocks: number[]) => void;
+}) {
   const [text, setText] = useState("-50");
   const [error, setError] = useState<string | null>(null);
   const base = book && rate !== null ? at(book, rate) : null;
   const run = (event: FormEvent) => {
     event.preventDefault();
-    const v = Number(text);
-    if (!/^-?\d{1,2}(\.\d)?$/.test(text.trim()) || v <= -100 || v > 99) {
+    const v = parseShock(text);
+    if (v === null) {
       setError("Enter a price change from -99 to 99 percent.");
       return;
     }
     setError(null);
-    setCustom((c) => [...c.filter((x) => x !== v), v].slice(-2));
+    onCustom(addShock(custom, v));
   };
   const rows = [
     ...SCENARIOS,
@@ -639,9 +649,14 @@ const JUMPS = [
 export function PortfolioRisk({
   inputs,
   part,
+  shocks = [],
+  onShocks = () => undefined,
 }: {
   inputs: Inputs;
   part: "stats" | "panels";
+  /** The stress test's custom price shocks (percent), at most two. */
+  shocks?: number[];
+  onShocks?: (shocks: number[]) => void;
 }) {
   const { state: wallet } = useWallet();
   const address =
@@ -766,7 +781,7 @@ export function PortfolioRisk({
         />
       </div>
       <div className="mt-[20px] grid items-start gap-[20px] xl:grid-cols-2 2xl:grid-cols-[528fr_420fr_390fr]">
-        <Stress book={book} rate={rate} />
+        <Stress book={book} rate={rate} custom={shocks} onCustom={onShocks} />
         <Drivers book={book} rate={rate} now={now} />
         <Correlation book={book} rate={rate} />
       </div>

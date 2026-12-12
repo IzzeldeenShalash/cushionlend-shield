@@ -29,6 +29,9 @@
     "src/features/market/offer-watch.ts",
     "src/features/market/repeat-offer.ts",
     "src/features/market/rate-curve.ts",
-    "src/features/analytics/presenter.ts"
+    "src/features/analytics/presenter.ts",
+    "src/features/portfolio/monthly-flows.ts",
+    "src/features/risk/model.ts",
+    "src/features/risk/scenario-link.ts"
   ]
 }
