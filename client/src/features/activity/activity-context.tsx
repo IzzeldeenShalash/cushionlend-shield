@@ -18,6 +18,7 @@ import {
   useChainNow,
   useLoanPositions,
 } from "../loans/model";
+import { useOfferNotifications } from "../market/offer-watch-context";
 import { useWallet } from "../wallet/wallet-context";
 import {
   type ActivityLoan,
@@ -37,7 +38,10 @@ import {
 const MAX_FOLLOWED = 20;
 
 type Value = {
+  /** Agreement notifications (confirmed steps and reminders). */
   notifications: Notification[];
+  /** Everything in the inbox: agreement notifications and offer matches. */
+  inbox: Notification[];
   unread: number;
   isRead: (id: string) => boolean;
   markRead: (id: string) => void;
@@ -190,9 +194,14 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     Object.fromEntries(live.map((x) => [x.eventId, x.loanId])),
     reminders,
   );
+  const offerMatches = useOfferNotifications();
   const dismissedSet = new Set(marks.dismissed);
   const readSet = new Set(marks.read);
   const notifications = all.filter((n) => !dismissedSet.has(n.id));
+  const inbox = [
+    ...notifications,
+    ...offerMatches.filter((n) => !dismissedSet.has(n.id)),
+  ].sort((a, b) => (b.atMs ?? 0) - (a.atMs ?? 0));
 
   const update = useCallback((f: (m: Marks) => Marks) => {
     setMarks((m) => {
@@ -204,7 +213,8 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
 
   const value: Value = {
     notifications,
-    unread: notifications.filter((n) => !readSet.has(n.id)).length,
+    inbox,
+    unread: inbox.filter((n) => !readSet.has(n.id)).length,
     isRead: (id) => readSet.has(id),
     markRead: (id) =>
       update((m) =>
@@ -213,7 +223,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
     markAllRead: () =>
       update((m) => ({
         ...m,
-        read: [...new Set([...m.read, ...notifications.map((n) => n.id)])],
+        read: [...new Set([...m.read, ...inbox.map((n) => n.id)])],
       })),
     dismiss: (id) =>
       update((m) => ({
@@ -222,7 +232,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
           ? m.dismissed
           : [...m.dismissed, id],
       })),
-    dismissed: all.length - notifications.length,
+    dismissed: all.length + offerMatches.length - inbox.length,
     restoreDismissed: () => update((m) => ({ ...m, dismissed: [] })),
     watched,
     watch: (loanId) =>

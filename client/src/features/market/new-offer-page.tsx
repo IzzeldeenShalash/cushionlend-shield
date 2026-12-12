@@ -61,6 +61,7 @@ import {
   walletPlan,
 } from "./model";
 import { PricingHistoryPanel } from "./pricing-history";
+import { readRepeat, shortRef } from "./repeat-offer";
 
 /*
  * Lend (design/lend-reference.png): post a lending offer, priced against
@@ -700,15 +701,25 @@ export function draftFields(params: URLSearchParams): Partial<Fields> | null {
 export default function NewOfferPage() {
   const { state: wallet } = useWallet();
   const [params] = useSearchParams();
-  const [fields, setFields] = useState<Fields>(() => ({
-    ...DEFAULTS,
-    ...draftFields(params),
-  }));
-  const drafted = draftFields(params) !== null;
+  // "Repeat this offer": the same terms as one of the wallet's own offers.
+  const repeat = readRepeat(params);
+  const [fields, setFields] = useState<Fields>(() => {
+    const again = readRepeat(params);
+    return again
+      ? { ...DEFAULTS, ...again.fields }
+      : { ...DEFAULTS, ...draftFields(params) };
+  });
+  const drafted = !repeat && draftFields(params) !== null;
   const draftKey = params.toString();
-  // A new draft from the assistant while this screen is open.
+  // A new draft from the assistant (or a repeat) while this screen is open.
   useEffect(() => {
-    const draft = draftFields(new URLSearchParams(draftKey));
+    const q = new URLSearchParams(draftKey);
+    const again = readRepeat(q);
+    if (again) {
+      setFields({ ...DEFAULTS, ...again.fields });
+      return;
+    }
+    const draft = draftFields(q);
     if (draft) setFields((f) => ({ ...f, ...draft }));
   }, [draftKey]);
   const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>(
@@ -740,6 +751,7 @@ export default function NewOfferPage() {
     ? borrowerParam
     : null;
   const autoBuilt = useRef<string | null>(null);
+  const repeating = repeat !== null;
   const draftNow = draftFields(new URLSearchParams(draftKey));
   const draftApplied =
     draftNow !== null &&
@@ -747,6 +759,7 @@ export default function NewOfferPage() {
   useEffect(() => {
     if (
       params.get("go") !== "1" ||
+      repeating ||
       !ready ||
       !draftApplied ||
       autoBuilt.current === draftKey
@@ -754,7 +767,7 @@ export default function NewOfferPage() {
       return;
     autoBuilt.current = draftKey;
     formRef.current?.requestSubmit();
-  }, [params, ready, draftApplied, draftKey]);
+  }, [params, ready, draftApplied, draftKey, repeating]);
   const positions = useLoanPositions(address);
   const credit = useCredit(address ?? undefined);
   const p = address ? positions.data : undefined;
@@ -825,6 +838,13 @@ export default function NewOfferPage() {
       return d;
     });
   };
+
+  // A repeated offer brings the prefilled form into view for review.
+  useEffect(() => {
+    if (!repeating || !draftKey) return;
+    setErrors({});
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [repeating, draftKey]);
 
   const focusForm = () => {
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1069,6 +1089,23 @@ export default function NewOfferPage() {
                   : ""}{" "}
                 Check every field; nothing is sent until you review and sign in
                 your wallet.
+              </p>
+            ) : null}
+            {repeat ? (
+              <p
+                data-testid="repeat-note"
+                className="mt-[6px] rounded-[12px] bg-[color:var(--tc-fde8ec)] px-[12px] py-[8px] text-[13.5px] text-[color:var(--tc-8a0f2a)]"
+              >
+                <strong className="font-semibold">
+                  Prefilled from offer {shortRef(repeat.ref)} — review before
+                  signing.
+                </strong>{" "}
+                The offer lifetime starts again from the chain time when you
+                build it.
+                {borrowerPkh
+                  ? ` Private offer: only the borrower ${borrowerPkh.slice(0, 8)}…${borrowerPkh.slice(-6)} can accept it.`
+                  : ""}{" "}
+                Nothing is sent until you review and sign in your wallet.
               </p>
             ) : null}
             <form

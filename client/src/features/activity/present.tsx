@@ -3,6 +3,7 @@ import {
   ArrowDownToLine,
   ArrowLeftRight,
   ArrowRight,
+  BellRing,
   CircleCheck,
   CircleDashed,
   Layers,
@@ -43,7 +44,7 @@ export const LETTER: Record<Notification["role"], string> = {
   watching: "A",
 };
 export const refOf = (n: Notification) =>
-  `#${LETTER[n.role]}-${n.loanId.slice(0, 4).toUpperCase()}`;
+  `#${n.kind === "offer" ? "O" : LETTER[n.role]}-${n.loanId.slice(0, 4).toUpperCase()}`;
 
 export const utc = (ms: number | null) =>
   ms === null
@@ -61,6 +62,7 @@ export type Category =
   | "closed"
   | "updated"
   | "reminder"
+  | "offer"
   | "other";
 
 export const CATEGORY: Record<string, Category> = {
@@ -75,7 +77,11 @@ export const CATEGORY: Record<string, Category> = {
   "Agreement updated": "updated",
 };
 export const categoryOf = (n: Notification): Category =>
-  n.kind === "maturity" ? "reminder" : (CATEGORY[n.title] ?? "other");
+  n.kind === "maturity"
+    ? "reminder"
+    : n.kind === "offer"
+      ? "offer"
+      : (CATEGORY[n.title] ?? "other");
 
 export const HEADLINE: Record<string, string> = {
   "Partial repayment confirmed": "Partial Repayment",
@@ -87,6 +93,7 @@ export const HEADLINE: Record<string, string> = {
   "Agreement closed": "Agreement Closed",
   "Agreement updated": "Agreement Updated",
   "Maturity reminder": "Maturity Reminder",
+  "Matching offer": "Matching Offer",
   "Confirmed transaction": "Confirmed Transaction",
 };
 export function headline(n: Notification): string {
@@ -110,6 +117,7 @@ export const TYPE_LABEL: Record<Category, string> = {
   closed: "Agreement closed",
   updated: "Agreement updated",
   reminder: "Maturity reminder",
+  offer: "Matching offer",
   other: "Confirmed transaction",
 };
 
@@ -131,6 +139,8 @@ export function iconOf(n: Notification): LucideIcon {
       return ArrowRight;
     case "reminder":
       return AlarmClock;
+    case "offer":
+      return BellRing;
     case "closed":
       return CircleCheck;
     default:
@@ -208,7 +218,7 @@ export function StatusPill({ n }: { n: Notification }) {
         Rolled back
       </span>
     );
-  if (n.kind === "maturity")
+  if (n.kind === "maturity" || n.kind === "offer")
     return (
       <span
         className={cn(
@@ -216,7 +226,7 @@ export function StatusPill({ n }: { n: Notification }) {
           "bg-[color:var(--tc-f9dfe7)] text-[color:var(--tc-a3112e)]",
         )}
       >
-        Reminder
+        {n.kind === "offer" ? "Offer match" : "Reminder"}
       </span>
     );
   return (
