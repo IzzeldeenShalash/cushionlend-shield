@@ -25,6 +25,7 @@ import {
 import { RetryPanel } from "../../components/status";
 import { Term } from "../../components/term";
 import { Skeleton } from "../../components/ui/primitives";
+import { useT } from "../../i18n/context";
 import { cn } from "../../lib/cn";
 import { ada } from "../../lib/format";
 import { MaturityStatus } from "../default/maturity";
@@ -127,6 +128,7 @@ export function availableActions(
 }
 
 export default function LoanPage() {
+  const t = useT();
   const { id } = useParams();
   const detail = useLoan(id);
   const now = useChainNow();
@@ -141,7 +143,7 @@ export default function LoanPage() {
   if (detail.isError)
     return (
       <RetryPanel
-        title="This agreement could not be loaded"
+        title={t("loan.loadError")}
         message={detail.error.message}
         onRetry={() => void detail.refetch()}
       />
@@ -161,7 +163,7 @@ export default function LoanPage() {
     <div className="flex flex-col" data-testid="loan-page">
       <ScreenTop art={art}>
         <ScreenHeader
-          title={`Agreement ${short(loan.loanId)}`}
+          title={t("loan.title", { id: short(loan.loanId) })}
           icon={FileText}
           badge={
             <StatusPill
@@ -171,11 +173,7 @@ export default function LoanPage() {
               {loan.status}
             </StatusPill>
           }
-          subtitle={
-            role
-              ? `You are the ${role}.`
-              : "You hold no role in this agreement."
-          }
+          subtitle={role ? t(`loan.youAre.${role}`) : t("loan.noRole")}
         >
           <div className="mt-[8px] flex flex-col gap-2">
             <FreshnessNote freshness={detail.data.freshness} />
@@ -190,41 +188,42 @@ export default function LoanPage() {
         <div className="mt-[14px] grid grid-cols-2 gap-[10px] sm:gap-[16px] xl:grid-cols-4">
           <Figure
             icon={Coins}
-            label="Remaining Debt"
+            label={t("loan.remaining")}
             value={units(loan.remainingDebt)}
             sub={
               <>
-                of {units(loan.originalPrincipal)} principal
+                {t("loan.ofPrincipal", {
+                  amount: units(loan.originalPrincipal),
+                })}
                 <Term id="principal" />
               </>
             }
           />
           <Figure
             icon={LockKeyhole}
-            label="Collateral Locked"
+            label={t("loan.collateral")}
             tip={<Term id="collateral" />}
             value={adaShort(loan.remainingCollateralLovelace)}
-            sub="Under the validator"
+            sub={t("loan.underValidator")}
           />
           <Figure
             icon={ShieldCheck}
-            label="Reserve Remaining"
+            label={t("loan.reserve")}
             tip={<Term id="reserve" />}
             value={units(reserve.toString())}
             sub={
               <>
-                {loan.protectors.length}{" "}
-                {loan.protectors.length === 1 ? "protector" : "protectors"}
+                {t("loan.protectors", { count: loan.protectors.length })}
                 <Term id="protector" />
               </>
             }
           />
           <Figure
             icon={CalendarClock}
-            label="Matures"
+            label={t("loan.matures")}
             tip={<Term id="maturity" />}
             value={when(loan.maturityMs).slice(0, 10)}
-            sub={`Term ${term}`}
+            sub={t("loan.term", { term })}
           />
         </div>
       </ScreenTop>

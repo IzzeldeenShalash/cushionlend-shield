@@ -26,6 +26,7 @@ import heroArt from "../../assets/dashboard/lend-hero.webp";
 import { RetryPanel } from "../../components/status";
 import { Term } from "../../components/term";
 import { Skeleton } from "../../components/ui/primitives";
+import { useT } from "../../i18n/context";
 import { useChainScope } from "../../lib/chain";
 import { cn } from "../../lib/cn";
 import { ada } from "../../lib/format";
@@ -702,6 +703,7 @@ export function draftFields(params: URLSearchParams): Partial<Fields> | null {
 }
 
 export default function NewOfferPage() {
+  const t = useT();
   const { state: wallet } = useWallet();
   const [params] = useSearchParams();
   // "Repeat this offer": the same terms as one of the wallet's own offers.
@@ -942,7 +944,7 @@ export default function NewOfferPage() {
         <div className="min-w-0">
           <header className="pt-[16px]">
             <h1 className="flex items-center gap-[14px] text-[32px] leading-[40px] font-bold tracking-[-0.01em] text-[color:var(--tc-2a0d14)]">
-              Lend
+              {t("nav.lend")}
               <Layers
                 aria-hidden="true"
                 strokeWidth={1.9}
@@ -950,59 +952,61 @@ export default function NewOfferPage() {
               />
             </h1>
             <p className="mt-[4px] text-[16px] text-[color:var(--tc-3a2a31)]">
-              Lock {NATIVE_LANE.ticker} principal
-              <Term id="principal" /> in an offer, earn its fixed interest
-              <Term id="interest" />, and choose how much protection
-              <Term id="protector" /> a borrower brings.
+              {t.rich("lend.lead", {
+                ticker: NATIVE_LANE.ticker,
+                principal: <Term id="principal" />,
+                interest: <Term id="interest" />,
+                protection: <Term id="protector" />,
+              })}
             </p>
           </header>
           <div className="stat-grid mt-[18px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[315fr_213fr_223fr_204fr]">
             <StatCard
               icon={Database}
-              label="Total Lent"
+              label={t("lend.total")}
               variant="activity"
               wide
               loading={loading}
               value={show(lent)}
               sub={
                 address
-                  ? `${lending.length} active ${lending.length === 1 ? "agreement" : "agreements"}`
-                  : "Connect a wallet"
+                  ? t("lend.agreements", { count: lending.length })
+                  : t("common.connectWallet")
               }
             />
             <StatCard
               icon={Layers}
-              label="Active Positions"
+              label={t("lend.active")}
               variant="activity"
               unit={null}
               loading={loading}
               value={address ? String(lending.length) : null}
               sub={
                 address
-                  ? `${p?.openOffers.length ?? 0} open ${(p?.openOffers.length ?? 0) === 1 ? "offer" : "offers"}`
+                  ? t("lend.openOffers", { count: p?.openOffers.length ?? 0 })
                   : ""
               }
             />
             <StatCard
               icon={Percent}
-              label="Avg. Lending Rate"
+              label={t("lend.avgRate")}
               variant="activity"
               unit={null}
               loading={loading}
               value={address && avg ? avg.replace("+", "") : null}
-              sub="Interest over each term"
+              sub={t("lend.avgRateSub")}
             />
             <StatCard
               icon={ChartColumnIncreasing}
-              label="Interest Earned"
+              label={t("lend.earned")}
               variant="activity"
               loading={loading || (Boolean(address) && credit.isPending)}
               value={show(earned)}
               sub={
                 address
                   ? due > 0n
-                    ? `+${tokens(due)} due on active`
-                    : `On ${repaidCount} repaid ${repaidCount === 1 ? "loan" : "loans"}`
+                    ? t("lend.dueOnActive", { amount: tokens(due) })
+                    : t("lend.onRepaid", { count: repaidCount })
                   : ""
               }
             />

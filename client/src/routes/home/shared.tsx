@@ -37,6 +37,9 @@ import { GlassFilter } from "../../components/ui/liquid-glass";
 import type { Check } from "../../features/status/checks";
 import { IndexBadge } from "../../features/status/index-badge";
 import { WalletPanel } from "../../features/wallet/wallet-panel";
+import { type Translate, useT } from "../../i18n/context";
+import type { MessageKey } from "../../i18n/en";
+import { LanguagePicker } from "../../i18n/picker";
 import { cn } from "../../lib/cn";
 
 /**
@@ -52,6 +55,15 @@ export const NAV = [
   { to: "/security", label: "Security" },
   { to: "/protocol-status", label: "Protocol Status" },
 ] as const;
+
+/** The catalog keys of the header links, by route. */
+export const NAV_KEY: Record<(typeof NAV)[number]["to"], MessageKey> = {
+  "/": "public.nav.overview",
+  "/features": "public.nav.features",
+  "/documentation": "public.nav.documentation",
+  "/security": "public.nav.security",
+  "/protocol-status": "public.nav.status",
+};
 
 export type Feature = {
   icon: LucideIcon;
@@ -112,6 +124,24 @@ export const FEATURES: Feature[] = [
   },
 ];
 
+/** The catalog keys of each feature's title and text, by route. */
+export const FEATURE_KEY: Record<string, [MessageKey, MessageKey]> = {
+  "/app/market/new": ["nav.lend", "public.feature.lend"],
+  "/app/market": ["nav.borrow", "public.feature.borrow"],
+  "/app/protection": ["nav.protection", "public.feature.protection"],
+  "/app/positions": ["nav.secondary", "public.feature.secondary"],
+  "/app/risk": ["nav.risk", "public.feature.risk"],
+  "/app/explorer": ["nav.explorer", "public.feature.explorer"],
+  "/app/xray": ["public.feature.xrayTitle", "public.feature.xray"],
+  "/app/security": ["nav.security", "public.feature.security"],
+};
+
+/** A feature's title and text in the language on screen. */
+export function featureText(t: Translate, f: Feature): [string, string] {
+  const keys = FEATURE_KEY[f.to];
+  return keys ? [t(keys[0]), t(keys[1])] : [f.title, f.body];
+}
+
 export const ROLES = [
   {
     icon: HandCoins,
@@ -130,10 +160,24 @@ export const ROLES = [
   },
 ];
 
+/** ROLES' title and text keys, in the same order. */
+export const ROLE_KEYS: [MessageKey, MessageKey][] = [
+  ["public.role.borrowers", "public.role.borrowersBody"],
+  ["public.role.lenders", "public.role.lendersBody"],
+  ["public.role.protectors", "public.role.protectorsBody"],
+];
+
 export const FLOW = [
   "The lender posts an offer and protectors commit reserves to it.",
   "The borrower accepts in one transaction: principal and premiums move, collateral and reserves lock under the validator.",
   "Repayment returns collateral and reserves. After maturity without repayment, the lender claims reserves and collateral.",
+];
+
+/** FLOW's keys, in the same order. */
+export const FLOW_KEYS: MessageKey[] = [
+  "public.flow.1",
+  "public.flow.2",
+  "public.flow.3",
 ];
 
 export const RISKS = [
@@ -141,6 +185,14 @@ export const RISKS = [
   "Defaults settle in kind. The value of ADA collateral can fall below the debt.",
   "Protectors can lose their committed reserve when a protected loan defaults.",
   "Transactions are final once confirmed. Check every detail before you sign.",
+];
+
+/** RISKS' keys, in the same order. */
+export const RISK_KEYS: MessageKey[] = [
+  "public.risk.1",
+  "public.risk.2",
+  "public.risk.3",
+  "public.risk.4",
 ];
 
 export const GREEN = "bg-[#d5f2db] text-[#17702f]";
@@ -152,6 +204,14 @@ export const CHECK_PILL: Record<Check, [string, string]> = {
   degraded: ["Degraded", AMBER],
   down: ["Down", RED],
   checking: ["Checking", GREY],
+};
+
+/** CHECK_PILL's label keys. */
+export const CHECK_KEY: Record<Check, MessageKey> = {
+  healthy: "public.check.healthy",
+  degraded: "public.check.degraded",
+  down: "public.check.down",
+  checking: "public.check.checking",
 };
 
 export const n = (x: number) => x.toLocaleString("en-US");
@@ -166,6 +226,7 @@ export const dateFmt = new Intl.DateTimeFormat("en-US", {
 
 function FeaturesMenu({ current }: { current: boolean }) {
   const [open, setOpen] = useState(false);
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
@@ -198,7 +259,7 @@ function FeaturesMenu({ current }: { current: boolean }) {
             : "text-[color:var(--tc-2a0d14)] hover:bg-white/70",
         )}
       >
-        Features
+        {t("public.nav.features")}
         <ChevronDown
           aria-hidden
           className={cn(
@@ -210,15 +271,18 @@ function FeaturesMenu({ current }: { current: boolean }) {
       {open ? (
         <div
           id="features-menu"
-          className="dash-glass absolute top-[48px] left-0 z-40 w-[290px] rounded-[18px] bg-white/85 p-[8px]"
+          className="dash-glass absolute top-[48px] start-0 z-40 w-[290px] rounded-[18px] bg-white/85 p-[8px]"
         >
           <Link
             to="/features"
             onClick={() => setOpen(false)}
-            className="relative z-[2] flex w-full items-center gap-[10px] rounded-[12px] px-[10px] py-[8px] text-left text-[15px] font-semibold text-[color:var(--tc-8a0f2a)] hover:bg-[color:var(--tc-f9e1e8)]"
+            className="relative z-[2] flex w-full items-center gap-[10px] rounded-[12px] px-[10px] py-[8px] text-start text-[15px] font-semibold text-[color:var(--tc-8a0f2a)] hover:bg-[color:var(--tc-f9e1e8)]"
           >
-            All features
-            <ArrowRight aria-hidden className="ml-auto size-4" />
+            {t("public.allFeatures")}
+            <ArrowRight
+              aria-hidden
+              className="ms-auto size-4 rtl:-scale-x-100"
+            />
           </Link>
           <ul className="relative z-[2]">
             {FEATURES.map((f) => (
@@ -232,7 +296,7 @@ function FeaturesMenu({ current }: { current: boolean }) {
                     aria-hidden
                     className="size-[18px] text-[color:var(--tc-b3123a)]"
                   />
-                  {f.title}
+                  {featureText(t, f)[0]}
                 </Link>
               </li>
             ))}
@@ -245,12 +309,13 @@ function FeaturesMenu({ current }: { current: boolean }) {
 
 function Header() {
   const { pathname } = useLocation();
+  const t = useT();
   return (
     <header className="relative z-30 flex shrink-0 flex-wrap items-center gap-x-[20px] gap-y-3 pt-[16px] pb-[10px] xl:flex-nowrap">
       <Link
         to="/"
-        aria-label="CushionLend Shield home"
-        className="flex shrink-0 items-center gap-[8px] xl:pl-[26px]"
+        aria-label={t("shell.home")}
+        className="flex shrink-0 items-center gap-[8px] xl:ps-[26px]"
       >
         <BrandMark className="h-[56px] w-[58px] shrink-0" />
         <span className="text-[22px] leading-[25px] font-bold tracking-[-0.02em] text-[color:var(--tc-2a0d14)]">
@@ -260,8 +325,8 @@ function Header() {
         </span>
       </Link>
       <nav
-        aria-label="Site"
-        className="relative order-3 flex min-h-[52px] w-full flex-wrap items-center justify-center gap-[6px] rounded-[26px] px-[12px] py-[6px] xl:order-none xl:ml-[24px] xl:w-auto xl:flex-nowrap xl:gap-[12px] xl:rounded-full xl:px-[22px] xl:py-0"
+        aria-label={t("public.nav.site")}
+        className="relative order-3 flex min-h-[52px] w-full flex-wrap items-center justify-center gap-[6px] rounded-[26px] px-[12px] py-[6px] xl:order-none xl:ms-[24px] xl:w-auto xl:flex-nowrap xl:gap-[12px] xl:rounded-full xl:px-[22px] xl:py-0"
       >
         {/* The glass is a layer, not the nav: it clips, and the menu must not be. */}
         <span
@@ -285,12 +350,13 @@ function Header() {
                   : "text-[color:var(--tc-2a0d14)] hover:bg-white/70",
               )}
             >
-              {label}
+              {t(NAV_KEY[to]) || label}
             </Link>
           ),
         )}
       </nav>
-      <div className="ml-auto flex items-center gap-[28px] max-sm:gap-2">
+      <div className="ms-auto flex items-center gap-[28px] max-sm:gap-2">
+        <LanguagePicker />
         <NetworkPill />
         <WalletPanel variant="accent" />
       </div>
@@ -327,6 +393,7 @@ const designZoom = (zoom: number): CSSProperties => ({
 
 export function HomeFrame({ children }: { children: ReactNode }) {
   const zoom = useDesignZoom();
+  const t = useT();
   // Each page mounts its own frame, so this runs once per page and per hash.
   const { hash } = useLocation();
   useEffect(() => {
@@ -342,7 +409,7 @@ export function HomeFrame({ children }: { children: ReactNode }) {
         href="#main"
         className="sr-only z-50 rounded-md bg-white px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
-        Skip to content
+        {t("shell.skip")}
       </a>
       {/* The window never scrolls: the header stays and the page below it
           scrolls in its own area. On a laptop the page keeps its designed
@@ -363,14 +430,12 @@ export function HomeFrame({ children }: { children: ReactNode }) {
           <footer className="flex flex-wrap items-center gap-4 border-t border-[color:var(--tc-ead3dc)] py-6">
             <BrandMark className="h-[34px] w-[36px]" />
             <p className="text-[14px] text-[color:var(--tc-5a464e)]">
-              Testnet software. Assets on Preprod have no monetary value. The
-              ledger and validators decide every outcome; this interface never
-              holds keys.
+              {t("public.footer")}
             </p>
             <IndexBadge variant="footer" />
             <nav
               aria-label="More"
-              className="ml-auto flex flex-wrap gap-x-[18px] gap-y-2"
+              className="ms-auto flex flex-wrap gap-x-[18px] gap-y-2"
             >
               <Link
                 to="/business"
@@ -388,7 +453,7 @@ export function HomeFrame({ children }: { children: ReactNode }) {
                 to="/leaderboard"
                 className="text-[14px] font-semibold text-[color:var(--tc-a3112e)] underline underline-offset-2"
               >
-                Public leaderboard
+                {t("public.leaderboard")}
               </Link>
               <Link
                 to="/reserves"

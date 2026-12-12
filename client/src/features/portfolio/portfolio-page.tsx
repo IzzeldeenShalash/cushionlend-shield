@@ -16,6 +16,7 @@ import { Link } from "react-router";
 import walletArt from "../../assets/dashboard/wallet-hero.webp";
 import { RetryPanel } from "../../components/status";
 import { Skeleton } from "../../components/ui/primitives";
+import { useT } from "../../i18n/context";
 import { cn } from "../../lib/cn";
 import { ada } from "../../lib/format";
 import { type RoleHistory, useCredit } from "../analytics/model";
@@ -553,6 +554,7 @@ function OpenCommitments({ p }: { p: Positions }) {
 /* --------------------------------------------------------------------- page */
 
 export default function PortfolioPage() {
+  const t = useT();
   const { state: wallet } = useWallet();
   const address =
     wallet.status === "connected" ? wallet.snapshot.changeAddress : null;
@@ -629,7 +631,7 @@ export default function PortfolioPage() {
   if (positions.isError)
     return (
       <RetryPanel
-        title="Positions could not be loaded"
+        title={t("portfolio.loadError")}
         message={positions.error.message}
         onRetry={() => void positions.refetch()}
       />
@@ -641,11 +643,10 @@ export default function PortfolioPage() {
         <div className="flex min-w-0 flex-col">
           <header>
             <h1 className="mt-[2px] text-[32px] leading-[40px] font-bold tracking-[-0.015em] text-[color:var(--tc-2a0a10)]">
-              Portfolio
+              {t("nav.portfolio")}
             </h1>
             <p className="mt-[-2px] text-[15px] text-[color:var(--tc-2f1d24)]">
-              Your complete overview of positions, assets and performance, read
-              from the chain index.
+              {t("portfolio.lead")}
             </p>
             {p ? (
               <div className={p.freshness?.stale ? "mt-2" : "sr-only"}>
@@ -658,15 +659,15 @@ export default function PortfolioPage() {
                   aria-hidden="true"
                   className="size-4 text-[color:var(--tc-b3123a)]"
                 />
-                Read-only view.
+                {t("portfolio.readOnly")}
                 <button
                   type="button"
                   onClick={openWalletPanel}
                   className="font-semibold text-[color:var(--tc-a3112e)] underline-offset-2 hover:underline"
                 >
-                  Connect a wallet
+                  {t("common.connectWallet")}
                 </button>
-                to see your positions.
+                {t("portfolio.toSee")}
               </p>
             ) : null}
             <div className="mt-[12px] flex flex-wrap items-start gap-[12px]">
@@ -675,7 +676,7 @@ export default function PortfolioPage() {
                 className="dash-accent inline-flex min-h-11 items-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold text-white"
               >
                 <FileText aria-hidden="true" className="size-[17px]" />
-                Treasury report
+                {t("portfolio.report")}
               </Link>
               <AccountingExport />
             </div>
@@ -685,7 +686,7 @@ export default function PortfolioPage() {
               <StatCard
                 variant="portfolio"
                 icon={Layers}
-                label="Total Portfolio Value"
+                label={t("portfolio.total")}
                 value={show(figures.total)}
                 loading={figures.loading}
                 wide
@@ -693,7 +694,7 @@ export default function PortfolioPage() {
                   figures.connected ? (
                     <Trend change={totalChange} />
                   ) : (
-                    "Principal of your agreements"
+                    t("portfolio.totalSub")
                   )
                 }
               />
@@ -701,11 +702,11 @@ export default function PortfolioPage() {
             <StatCard
               variant="portfolio"
               icon={Layers}
-              label="Lending"
+              label={t("portfolio.lending")}
               to="/app/market/new"
               value={show(figures.lending.amount)}
               loading={figures.loading}
-              sub={`${figures.lending.count} ${figures.lending.count === 1 ? "position" : "positions"}`}
+              sub={t("portfolio.positions", { count: figures.lending.count })}
               extra={
                 figures.connected ? (
                   <Weekly change={weekly(creditData?.lender)} />
@@ -715,11 +716,13 @@ export default function PortfolioPage() {
             <StatCard
               variant="portfolio"
               icon={Wallet}
-              label="Borrowing"
+              label={t("portfolio.borrowing")}
               to="/app/market"
               value={show(figures.borrowing.amount)}
               loading={figures.loading}
-              sub={`${figures.borrowing.count} ${figures.borrowing.count === 1 ? "position" : "positions"}`}
+              sub={t("portfolio.positions", {
+                count: figures.borrowing.count,
+              })}
               extra={
                 figures.connected ? (
                   <Weekly change={weekly(creditData?.borrower)} />
@@ -729,11 +732,11 @@ export default function PortfolioPage() {
             <StatCard
               variant="portfolio"
               icon={ShieldPlus}
-              label="Protection"
+              label={t("nav.protection")}
               to="/app/protection"
               value={show(figures.protecting.amount)}
               loading={figures.loading}
-              sub={`${figures.protecting.count} ${figures.protecting.count === 1 ? "cover" : "covers"}`}
+              sub={t("portfolio.covers", { count: figures.protecting.count })}
               extra={
                 figures.connected ? (
                   <Weekly change={weekly(creditData?.protector)} />
@@ -743,7 +746,7 @@ export default function PortfolioPage() {
             <StatCard
               variant="portfolio"
               icon={ChartColumnIncreasing}
-              label="Net Earnings"
+              label={t("portfolio.earnings")}
               value={show(figures.earnings)}
               loading={figures.loading}
               sub={

@@ -21,6 +21,8 @@ import { Link } from "react-router";
 import bellArt from "../../assets/dashboard/bell.webp";
 import totalArt from "../../assets/dashboard/total-wave.webp";
 import { Skeleton } from "../../components/ui/primitives";
+import { useT } from "../../i18n/context";
+import type { MessageKey } from "../../i18n/en";
 import { useNetworkInfo } from "../../lib/chain";
 import { cn } from "../../lib/cn";
 import { explorerLink, useCredit } from "../analytics/model";
@@ -69,6 +71,16 @@ const GROUPS = [
   { id: "offers", label: "Offers", icon: Store },
 ] as const;
 type GroupId = (typeof GROUPS)[number]["id"];
+
+const TAB_KEY: Record<GroupId | "all", MessageKey> = {
+  all: "notifications.tab.all",
+  loans: "notifications.tab.loans",
+  protection: "nav.protection",
+  repayments: "notifications.tab.repayments",
+  reminders: "notifications.tab.reminders",
+  watched: "notifications.tab.watched",
+  offers: "notifications.tab.offers",
+};
 
 function groupOf(n: Notification): GroupId {
   if (n.kind === "offer" || n.kind === "request") return "offers";
@@ -437,6 +449,7 @@ function Row({
 /* ------------------------------------------------------------------- page */
 
 export default function NotificationsPage() {
+  const translate = useT();
   const a = useActivity();
   const { state: wallet } = useWallet();
   const address =
@@ -480,7 +493,7 @@ export default function NotificationsPage() {
       <div className="flex min-w-0 flex-col">
         <header className="pt-[16px]">
           <h1 className="flex items-center gap-[12px] text-[32px] leading-[40px] font-bold tracking-[-0.01em] text-[color:var(--tc-2a0d14)]">
-            Notifications
+            {translate("nav.notifications")}
             <Bell
               aria-hidden="true"
               strokeWidth={2}
@@ -488,35 +501,34 @@ export default function NotificationsPage() {
             />
           </h1>
           <p className="mt-[4px] text-[16px] text-[color:var(--tc-3a2a31)]">
-            Stay updated on your loans, repayments and protection, from
-            confirmed transactions on the chain index.
+            {translate("notifications.lead")}
           </p>
         </header>
 
         <div className="mt-[18px] grid gap-[18px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[294fr_213fr_203fr_204fr]">
           <Count
             icon={Bell}
-            label="All Notifications"
+            label={translate("notifications.all")}
             value={all.length}
             loading={loading}
             wide
           />
           <Count
             icon={CircleCheck}
-            label="Unread"
+            label={translate("notifications.unread")}
             value={a.unread}
             loading={loading}
             accent={a.unread > 0}
           />
           <Count
             icon={CalendarDays}
-            label="Today"
+            label={translate("notifications.today")}
             value={since(today.getTime())}
             loading={loading}
           />
           <Count
             icon={Clock}
-            label="This Week"
+            label={translate("notifications.week")}
             value={since(now - 7 * DAY)}
             loading={loading}
           />
@@ -524,7 +536,7 @@ export default function NotificationsPage() {
 
         <div
           role="tablist"
-          aria-label="Notification type"
+          aria-label={translate("notifications.type")}
           className="dash-glass relative mt-[22px] flex max-w-full gap-[6px] self-start overflow-x-auto rounded-[16px] p-[6px]"
         >
           {[{ id: "all" as const, label: "All", icon: null }, ...GROUPS].map(
@@ -558,7 +570,7 @@ export default function NotificationsPage() {
                       )}
                     />
                   ) : null}
-                  {t.label}
+                  {translate(TAB_KEY[t.id]) || t.label}
                 </button>
               );
             },

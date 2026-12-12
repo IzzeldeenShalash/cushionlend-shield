@@ -23,6 +23,7 @@ import heroArt from "../../assets/dashboard/secondary-hero.webp";
 import { RetryPanel } from "../../components/status";
 import { Term } from "../../components/term";
 import { Skeleton } from "../../components/ui/primitives";
+import { useT } from "../../i18n/context";
 import { apiGet } from "../../lib/api";
 import { useChainScope } from "../../lib/chain";
 import { cn } from "../../lib/cn";
@@ -1071,6 +1072,7 @@ const SORTS = [
 
 /** Listed positions, and listing or withdrawing your own (metadata only). */
 export default function PositionsPage() {
+  const t = useT();
   const { state: wallet } = useWallet();
   const connected = wallet.status === "connected";
   const address = connected ? wallet.snapshot.changeAddress : null;
@@ -1199,7 +1201,7 @@ export default function PositionsPage() {
         <div className="min-w-0">
           <header className="pt-[16px]">
             <h1 className="flex items-center gap-[14px] text-[32px] leading-[40px] font-bold tracking-[-0.01em] text-[color:var(--tc-2a0d14)]">
-              Secondary Market
+              {t("nav.secondary")}
               <ArrowLeftRight
                 aria-hidden="true"
                 strokeWidth={2.1}
@@ -1207,16 +1209,15 @@ export default function PositionsPage() {
               />
             </h1>
             <p className="mt-[4px] text-[16px] text-[color:var(--tc-3a2a31)]">
-              Buy or sell lender positions and protector slots. A listing holds
-              no funds; a sale
-              <Term id="position-sale" /> is one transaction the borrower,
-              seller and buyer all sign.
+              {t.rich("positions.lead", {
+                term: <Term id="position-sale" />,
+              })}
             </p>
           </header>
           <div className="stat-grid mt-[14px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[318fr_210fr_216fr_216fr]">
             <StatCard
               icon={Layers}
-              label="Total Listed Volume"
+              label={t("positions.volume")}
               variant="activity"
               wide
               loading={listings.isPending}
@@ -1227,13 +1228,13 @@ export default function PositionsPage() {
                     sum(newNow.map((l) => BigInt(l.price))),
                     sum(newBefore.map((l) => BigInt(l.price))),
                   )}
-                  against="last 30 days"
+                  against={t("trend.last30")}
                 />
               }
             />
             <StatCard
               icon={ArrowLeftRight}
-              label="Active Listings"
+              label={t("positions.active")}
               variant="activity"
               unit={null}
               loading={listings.isPending}
@@ -1244,22 +1245,22 @@ export default function PositionsPage() {
                     BigInt(newNow.length),
                     BigInt(newBefore.length),
                   )}
-                  against="last 30 days"
+                  against={t("trend.last30")}
                 />
               }
             />
             <StatCard
               icon={Users}
-              label="Unique Traders"
+              label={t("positions.traders")}
               variant="activity"
               unit={null}
               loading={listings.isPending || analytics.isPending}
               value={String(traders.size)}
-              sub="Wallets that have listed"
+              sub={t("positions.tradersSub")}
             />
             <StatCard
               icon={ChartColumn}
-              label="Total Trades"
+              label={t("positions.trades")}
               variant="activity"
               unit={null}
               loading={analytics.isPending}
@@ -1268,7 +1269,7 @@ export default function PositionsPage() {
                   ? String(analytics.data.agreements.assignments)
                   : null
               }
-              sub="Sold on chain, all time"
+              sub={t("positions.tradesSub")}
             />
           </div>
         </div>

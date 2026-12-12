@@ -52,6 +52,12 @@
     "src/features/status/lag.ts",
     "src/features/reserves/model.ts",
     "src/features/loans/timeline.ts",
-    "src/features/push/push-model.ts"
+    "src/features/push/push-model.ts",
+    "src/i18n/core.ts",
+    "src/i18n/languages.ts",
+    "src/i18n/machine.ts",
+    "src/i18n/en.ts",
+    "src/i18n/loaders.ts",
+    "src/i18n/locales/*.ts"
   ]
 }

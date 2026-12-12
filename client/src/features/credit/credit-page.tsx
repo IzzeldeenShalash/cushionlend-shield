@@ -5,6 +5,7 @@ import heroArt from "../../assets/dashboard/credit-hero.webp";
 import { RetryPanel } from "../../components/status";
 import { Term } from "../../components/term";
 import { ScrollRegion, Skeleton } from "../../components/ui/primitives";
+import { useT } from "../../i18n/context";
 import { useNetworkInfo } from "../../lib/chain";
 import { cn } from "../../lib/cn";
 import { prefersReducedMotion } from "../../lib/preferences";
@@ -145,6 +146,7 @@ function Role({
 
 /** Public, chain-derived history of one payment credential; not a rating. */
 export default function CreditPage() {
+  const t = useT();
   const { address } = useParams();
   const credit = useCredit(address);
   const network = useNetworkInfo().data?.network;
@@ -171,7 +173,7 @@ export default function CreditPage() {
         <div className="min-w-0">
           <header className="pt-[14px]">
             <h1 className="flex items-center gap-[14px] text-[32px] leading-[40px] font-bold tracking-[-0.01em] text-[color:var(--tc-2a0d14)]">
-              Credit Passport
+              {t("nav.credit")}
               <NotebookText
                 aria-hidden="true"
                 strokeWidth={1.9}
@@ -179,9 +181,9 @@ export default function CreditPage() {
               />
             </h1>
             <p className="mt-[2px] text-[16px] text-[color:var(--tc-3a2a31)]">
-              Your verifiable, on-chain record
-              <Term id="credit-passport" /> across lending, borrowing and
-              protection on this protocol.
+              {t.rich("credit.lead", {
+                term: <Term id="credit-passport" />,
+              })}
             </p>
             {c?.paymentKeyHash ? (
               <div
@@ -229,14 +231,14 @@ export default function CreditPage() {
 
       {credit.isPending ? (
         <div role="status" className="mt-[16px] flex flex-col gap-3">
-          <span className="sr-only">Loading the credit passport</span>
+          <span className="sr-only">{t("credit.loading")}</span>
           <Skeleton className="h-32" />
           <Skeleton className="h-64" />
         </div>
       ) : credit.isError ? (
         <div className="mt-[16px]">
           <RetryPanel
-            title="This history could not be loaded"
+            title={t("credit.loadError")}
             message={credit.error.message}
             onRetry={() => void credit.refetch()}
           />
@@ -244,7 +246,7 @@ export default function CreditPage() {
       ) : c ? (
         <>
           <nav
-            aria-label="Passport sections"
+            aria-label={t("credit.sections")}
             className="mt-[17px] flex max-w-full flex-wrap gap-[10px] pb-[2px] 2xl:flex-nowrap 2xl:gap-[12px]"
           >
             {SECTIONS.map((t) => (

@@ -25,6 +25,7 @@ import riskArt from "../../assets/dashboard/risk-wave.webp";
 import sphereArt from "../../assets/dashboard/sphere.webp";
 import xrayArt from "../../assets/dashboard/xray.webp";
 import { Skeleton } from "../../components/ui/primitives";
+import { type Translate, useT } from "../../i18n/context";
 import { useNetworkInfo } from "../../lib/chain";
 import { cn } from "../../lib/cn";
 import { type Credit, useAnalytics, useCredit } from "../analytics/model";
@@ -55,9 +56,13 @@ import {
   valueAt,
 } from "./parts";
 
-function greeting(now: Date): string {
+function greeting(now: Date, t: Translate): string {
   const h = now.getHours();
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  return h < 12
+    ? t("dashboard.morning")
+    : h < 18
+      ? t("dashboard.afternoon")
+      : t("dashboard.evening");
 }
 
 function ActivePositions({
@@ -470,6 +475,7 @@ function CreditPassport({
 
 /** The dashboard: the connected wallet's agreements, read from the chain index. */
 export default function DashboardPage() {
+  const t = useT();
   const { state } = useWallet();
   const address =
     state.status === "connected" ? state.snapshot.changeAddress : null;
@@ -510,11 +516,10 @@ export default function DashboardPage() {
         <div className="flex min-w-0 flex-col">
           <header>
             <h1 className="mt-[4px] text-[32px] leading-[40px] font-bold tracking-[-0.015em] text-[color:var(--tc-2a0a10)]">
-              {greeting(new Date())}
+              {greeting(new Date(), t)}
             </h1>
             <p className="mt-[-1px] text-[15px] text-[color:var(--tc-2f1d24)]">
-              Manage your loans, lending, protection and rewards on CushionLend
-              Shield.
+              {t("dashboard.lead")}
             </p>
             {!address ? (
               <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-sm text-[color:var(--tc-2a0d14)] shadow-sm">
@@ -522,15 +527,15 @@ export default function DashboardPage() {
                   aria-hidden="true"
                   className="size-4 text-[color:var(--tc-b3123a)]"
                 />
-                Read-only view.
+                {t("portfolio.readOnly")}
                 <button
                   type="button"
                   onClick={openWalletPanel}
                   className="font-semibold text-[color:var(--tc-a3112e)] underline-offset-2 hover:underline"
                 >
-                  Connect a wallet
+                  {t("common.connectWallet")}
                 </button>
-                to see your positions.
+                {t("portfolio.toSee")}
               </p>
             ) : null}
           </header>
@@ -539,7 +544,7 @@ export default function DashboardPage() {
             <div className="sm:col-span-2 lg:col-span-1">
               <StatCard
                 icon={Layers}
-                label="Total Portfolio Value"
+                label={t("portfolio.total")}
                 value={show(figures.total)}
                 loading={figures.loading}
                 wide
@@ -547,38 +552,44 @@ export default function DashboardPage() {
                   figures.connected ? (
                     <Trend change={totalChange} />
                   ) : (
-                    "Principal of your agreements"
+                    t("portfolio.totalSub")
                   )
                 }
               />
             </div>
             <StatCard
               icon={Layers}
-              label="Lending"
+              label={t("portfolio.lending")}
               to="/app/portfolio"
               value={show(figures.lending.amount)}
               loading={figures.loading}
-              sub={`${figures.lending.count} active ${figures.lending.count === 1 ? "position" : "positions"}`}
+              sub={t("dashboard.activePositions", {
+                count: figures.lending.count,
+              })}
             />
             <StatCard
               icon={Wallet}
-              label="Borrowing"
+              label={t("portfolio.borrowing")}
               to="/app/portfolio"
               value={show(figures.borrowing.amount)}
               loading={figures.loading}
-              sub={`${figures.borrowing.count} active ${figures.borrowing.count === 1 ? "loan" : "loans"}`}
+              sub={t("dashboard.activeLoans", {
+                count: figures.borrowing.count,
+              })}
             />
             <StatCard
               icon={ShieldPlus}
-              label="Protection"
+              label={t("nav.protection")}
               to="/app/portfolio"
               value={show(figures.protecting.amount)}
               loading={figures.loading}
-              sub={`${figures.protecting.count} active ${figures.protecting.count === 1 ? "cover" : "covers"}`}
+              sub={t("dashboard.activeCovers", {
+                count: figures.protecting.count,
+              })}
             />
             <StatCard
               icon={ChartColumnIncreasing}
-              label="Net Earnings"
+              label={t("portfolio.earnings")}
               value={show(figures.earnings)}
               loading={figures.loading}
               sub={
@@ -592,7 +603,7 @@ export default function DashboardPage() {
                     {yieldPct}
                   </span>
                 ) : (
-                  "Interest and premiums"
+                  t("dashboard.earningsSub")
                 )
               }
             />

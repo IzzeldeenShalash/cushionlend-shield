@@ -1,5 +1,6 @@
 import { CirclePlay, FlaskConical, LogOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "../../i18n/context";
 import { useWallet } from "../wallet/wallet-context";
 import { DEMO_WALLET, exitDemo } from "./demo-mode";
 import { readTourStep, startTour, TOUR_EVENT } from "./tour-session";
@@ -19,6 +20,7 @@ export function DemoAutoConnect() {
 
 /** Shown on every screen while demo mode is on. */
 export function DemoBanner() {
+  const t = useT();
   const [touring, setTouring] = useState(() => readTourStep() !== null);
   useEffect(() => {
     const on = () => setTouring(readTourStep() !== null);
@@ -28,7 +30,7 @@ export function DemoBanner() {
   return (
     <div
       role="note"
-      aria-label="Demo mode"
+      aria-label={t("demo.label")}
       data-testid="demo-banner"
       className="demo-banner fixed bottom-[14px] left-1/2 z-50 flex -translate-x-1/2 items-center gap-[10px] rounded-full border border-[color:var(--tc-e36a86)] bg-white/90 py-[6px] pr-[6px] pl-[14px] text-[13.5px] font-semibold text-[color:var(--tc-2a0d14)] shadow-[var(--shadow-lift)] backdrop-blur"
     >
@@ -37,7 +39,8 @@ export function DemoBanner() {
         className="size-[17px] text-[color:var(--tc-c4142f)]"
       />
       <span>
-        Demo data<span className="max-sm:hidden"> · made up, read-only</span>
+        {t("demo.data")}
+        <span className="max-sm:hidden"> {t("demo.note")}</span>
       </span>
       {touring ? null : (
         <button
@@ -47,7 +50,7 @@ export function DemoBanner() {
           className="inline-flex h-[30px] items-center gap-[6px] rounded-full border border-[color:var(--tc-e36a86)] bg-white px-[12px] text-[13px] font-semibold text-[color:var(--tc-a3112e)] hover:bg-[color:var(--tc-fde6ec)]"
         >
           <CirclePlay aria-hidden className="size-[14px]" />
-          Tour
+          {t("demo.tour")}
         </button>
       )}
       <button
@@ -56,7 +59,7 @@ export function DemoBanner() {
         className="dash-accent inline-flex h-[30px] items-center gap-[6px] rounded-full px-[12px] text-[13px] font-semibold"
       >
         <LogOut aria-hidden className="size-[14px]" />
-        Exit demo
+        {t("demo.exit")}
       </button>
     </div>
   );

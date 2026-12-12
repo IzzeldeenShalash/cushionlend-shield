@@ -43,6 +43,7 @@ import {
   shortAddress,
   useRawTx,
 } from "../../features/xray/model";
+import { useT } from "../../i18n/context";
 import { type NetworkInfo, useNetworkInfo } from "../../lib/chain";
 import { cn } from "../../lib/cn";
 import {
@@ -554,6 +555,7 @@ function Result({
 /* ---------------------------------------------------------------- page */
 
 export default function CheckPage() {
+  const t = useT();
   const [search, setSearch] = useSearchParams();
   const param = search.get("tx") ?? "";
   const hash = parseTxHash(param);
@@ -582,38 +584,29 @@ export default function CheckPage() {
       <section aria-labelledby="page-title" className="mt-[34px]">
         <div className="grid gap-[30px] xl:grid-cols-[minmax(0,1fr)_420px]">
           <div className="min-w-0 xl:pl-[40px]">
-            <Eyebrow icon={ScanSearch}>
-              Public • No wallet needed • Cardano Preprod
-            </Eyebrow>
+            <Eyebrow icon={ScanSearch}>{t("check.eyebrow")}</Eyebrow>
             <h1
               id="page-title"
               className="mt-[20px] text-[58px] leading-[62px] font-extrabold tracking-[-0.045em] text-[color:var(--tc-2a0a12)] max-sm:text-[40px] max-sm:leading-[44px]"
             >
-              Check any transaction
+              {t("home.check.title")}
             </h1>
             <p className="mt-[16px] max-w-[720px] text-[20px] leading-[28px] tracking-[-0.01em] text-[color:var(--tc-2a0d14)] max-sm:text-[17px] max-sm:leading-[24px]">
-              Paste a transaction hash to read what it does in plain words: what
-              it spends, where the value goes, which scripts ran and what it
-              mints. Then share the reading with a link.
+              {t("check.lead")}
             </p>
             <Card className="mt-[26px] rounded-[26px] px-[26px] pt-[22px] pb-[22px] max-sm:px-[16px]">
-              <form
-                aria-label="Check a transaction"
-                onSubmit={submit}
-                noValidate
-              >
+              <form aria-label={t("check.form")} onSubmit={submit} noValidate>
                 <label
                   htmlFor="check-hash"
                   className="text-[17px] font-bold text-[color:var(--tc-2a0d14)]"
                 >
-                  Transaction hash
+                  {t("home.check.hash")}
                 </label>
                 <p
                   id="check-hash-help"
                   className="mt-[2px] text-[14.5px] text-[color:var(--tc-3a2a31)]"
                 >
-                  64 hexadecimal characters, or an explorer link that ends in
-                  one.
+                  {t("check.help")}
                 </p>
                 <div className="mt-[12px] flex flex-col gap-[12px] lg:flex-row lg:items-stretch">
                   <textarea
@@ -630,7 +623,10 @@ export default function CheckPage() {
                         ? "check-hash-help check-hash-error"
                         : "check-hash-help"
                     }
-                    placeholder="e.g. 3fa54ac0c48a4cd1cfdab9d8a5cbca5f479c70869bde8bc71afd767090ece9b0"
+                    placeholder={t("check.placeholder", {
+                      example:
+                        "3fa54ac0c48a4cd1cfdab9d8a5cbca5f479c70869bde8bc71afd767090ece9b0",
+                    })}
                     onChange={(e) => {
                       setText(e.target.value);
                       setInvalid(false);
@@ -648,7 +644,7 @@ export default function CheckPage() {
                     className={cn(accentButton, "justify-center lg:h-auto")}
                   >
                     <Search aria-hidden="true" className="size-[20px]" />
-                    Check transaction
+                    {t("check.submit")}
                   </button>
                 </div>
                 {invalid ? (
@@ -657,8 +653,7 @@ export default function CheckPage() {
                     role="alert"
                     className="mt-[8px] text-[14.5px] font-semibold text-[color:var(--tc-c4142f)]"
                   >
-                    That is not a transaction hash. Enter the 64-character hash,
-                    for example from your wallet's history.
+                    {t("check.invalid")}
                   </p>
                 ) : null}
               </form>
@@ -676,7 +671,7 @@ export default function CheckPage() {
 
       {hash ? (
         <section
-          aria-label="Reading"
+          aria-label={t("check.reading")}
           className="-mt-[40px] flex flex-col gap-[22px] xl:px-[40px]"
         >
           <Result
@@ -692,20 +687,11 @@ export default function CheckPage() {
           className="-mt-[40px] xl:px-[40px]"
         >
           <Card className="rounded-[26px]">
-            <CardTitle id="check-how-title">What the check reads</CardTitle>
-            <ul className="mt-[10px] flex list-disc flex-col gap-[4px] pl-[22px] text-[16px] leading-[24px] text-[color:var(--tc-2a0d14)] marker:text-[color:var(--tc-c4142f)]">
-              <li>
-                The transaction's own body, as confirmed on Cardano Preprod.
-              </li>
-              <li>
-                Whether this protocol's index recorded it, and if so, which loan
-                action it was.
-              </li>
-              <li>
-                For any other transaction, only what it does: inputs, outputs,
-                scripts, mints and fee. The check does not judge whether it is
-                safe.
-              </li>
+            <CardTitle id="check-how-title">{t("check.how")}</CardTitle>
+            <ul className="mt-[10px] flex list-disc flex-col gap-[4px] ps-[22px] text-[16px] leading-[24px] text-[color:var(--tc-2a0d14)] marker:text-[color:var(--tc-c4142f)]">
+              <li>{t("check.how1")}</li>
+              <li>{t("check.how2")}</li>
+              <li>{t("check.how3")}</li>
             </ul>
           </Card>
         </section>

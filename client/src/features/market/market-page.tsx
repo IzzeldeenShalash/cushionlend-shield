@@ -23,6 +23,7 @@ import { RetryPanel } from "../../components/status";
 import { Term as Explain } from "../../components/term";
 import { Button } from "../../components/ui/button";
 import { Badge, Card, Skeleton } from "../../components/ui/primitives";
+import { useT } from "../../i18n/context";
 import { type Freshness, useChainScope, useNetworkInfo } from "../../lib/chain";
 import { cn } from "../../lib/cn";
 import { ada } from "../../lib/format";
@@ -717,6 +718,7 @@ function MyBorrows({
 }
 
 export default function MarketPage() {
+  const t = useT();
   const [params, setParams] = useSearchParams();
   const selected = params.get("offer");
   const [filters, setFilters] = useState<OfferFilters>({});
@@ -802,7 +804,7 @@ export default function MarketPage() {
         <div className="min-w-0">
           <header className="pt-[16px]">
             <h1 className="flex items-center gap-[14px] text-[32px] leading-[40px] font-bold tracking-[-0.01em] text-[color:var(--tc-2a0d14)]">
-              Borrow
+              {t("nav.borrow")}
               <WalletIcon
                 aria-hidden="true"
                 strokeWidth={1.9}
@@ -810,37 +812,45 @@ export default function MarketPage() {
               />
             </h1>
             <p className="mt-[4px] text-[16px] text-[color:var(--tc-3a2a31)]">
-              Borrow {NATIVE_LANE.ticker} against ADA collateral
-              <Explain id="collateral" /> by accepting an open offer, with its
-              full cost shown up front.
+              {t.rich("market.lead", {
+                ticker: NATIVE_LANE.ticker,
+                explain: <Explain id="collateral" />,
+              })}
             </p>
           </header>
           <div className="stat-grid mt-[16px] grid gap-[20px] sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-[316fr_207fr_222fr_208fr]">
             <StatCard
               icon={Layers}
-              label="Total Borrowed"
+              label={t("market.totalBorrowed")}
               variant="activity"
               wide
               loading={loading}
               value={show(borrowed)}
               sub={
                 address
-                  ? `Principal in ${borrowing.length} active ${borrowing.length === 1 ? "loan" : "loans"}`
-                  : "Connect a wallet"
+                  ? t("market.principalIn", { count: borrowing.length })
+                  : t("common.connectWallet")
               }
             />
             <StatCard
               icon={Box}
-              label="Active Borrows"
+              label={t("market.activeBorrows")}
               variant="activity"
               unit={null}
               loading={loading}
               value={address ? String(borrowing.length) : null}
-              sub={address ? `${tokens(owed)} ${NATIVE_LANE.ticker} due` : ""}
+              sub={
+                address
+                  ? t("market.due", {
+                      amount: tokens(owed),
+                      ticker: NATIVE_LANE.ticker,
+                    })
+                  : ""
+              }
             />
             <StatCard
               icon={Percent}
-              label="Avg. Borrow Rate"
+              label={t("market.avgRate")}
               variant="activity"
               unit={null}
               loading={loading}
@@ -849,17 +859,17 @@ export default function MarketPage() {
                   ? (percent(interest, borrowed, 1) ?? "").replace("+", "")
                   : null
               }
-              sub="Fixed over each term"
+              sub={t("market.fixedTerm")}
             />
             <StatCard
               icon={CalendarCheck}
-              label="Total Repaid"
+              label={t("market.totalRepaid")}
               variant="activity"
               loading={loading || (Boolean(address) && credit.isPending)}
               value={show(repaidTotal)}
               sub={
                 address
-                  ? `${repaid.length} ${repaid.length === 1 ? "loan" : "loans"} repaid in full`
+                  ? t("market.repaidInFull", { count: repaid.length })
                   : ""
               }
             />
@@ -881,8 +891,7 @@ export default function MarketPage() {
             className="rounded-[12px] bg-[color:var(--tc-fbe0e5)] px-3 py-2 text-[14px] text-[color:var(--tc-9c0c28)]"
             data-testid="deployment-mismatch"
           >
-            The server reports a different deployment than this app was built
-            for. Transactions are disabled.
+            {t("common.deploymentMismatch")}
           </p>
         ) : null}
         <Onboarding need="lend" />
