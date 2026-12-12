@@ -73,6 +73,7 @@
 | **How is it proven?** | 50 of 50 threat checks pass, balanced malicious transactions were refused by the real Preprod ledger, and 60 lifecycle transactions are confirmed on chain. |
 | **Where does AI fit?** | A local model explains transactions and answers questions in plain words, and an in-app agent opens screens, ranks offers, filters your loans and drafts offers for review. It never signs, never invents numbers, and falls back to rules when its output fails a check. |
 | **How does it make money?** | The core contracts stay free and token-free. Revenue comes from an opt-in V2 fee fixed in each loan (15 to 30 bps), a Treasury Desk for DAOs, a protection pricing API and secondary routing: about USD 280K to 380K a year in the base case. See [Business model](#business-model). |
+| **Where can I see it?** | The app is live at [cushionlend.pages.dev](https://cushionlend.pages.dev): add `?demo=1` for a two-minute tour with no wallet. The pitch deck is here as an animated [PowerPoint](docs/pitch/CushionLend-Shield-Pitch.pptx) and a [PDF](docs/pitch/CushionLend-Shield-Pitch.pdf). |
 
 <br/>
 
