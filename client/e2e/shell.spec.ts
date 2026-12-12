@@ -1,6 +1,22 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+
+// The Preprod ledger attacks the Security page reports, read from the
+// same exported manifest the page shows, so a new run cannot stale the test.
+const manifest = JSON.parse(
+  readFileSync(
+    fileURLToPath(new URL("../public/security-manifest.json", import.meta.url)),
+    "utf8",
+  ),
+) as {
+  preprodLedgerRuns: { attacks: number; rejectedInPhase2: number }[];
+};
+const ledgerAttacks = manifest.preprodLedgerRuns.reduce(
+  (n, r) => n + r.attacks,
+  0,
+);
 
 const shots = fileURLToPath(
   new URL("../../evidence/stages/23/screenshots", import.meta.url),
@@ -105,11 +121,15 @@ test("public pages: features, documentation, security and protocol status", asyn
   await expect(page).toHaveURL(/\/security$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Security");
   await expect(page.getByTestId("security-record")).toContainText("50 / 50");
-  await expect(page.getByTestId("security-record")).toContainText("44 / 44");
+  await expect(page.getByTestId("security-record")).toContainText(
+    `${ledgerAttacks} / ${ledgerAttacks}`,
+  );
   await expect(
     page.getByTestId("security-catalogue").locator("tbody tr"),
   ).toHaveCount(50);
-  await expect(page.getByTestId("security-runs").locator("li")).toHaveCount(2);
+  await expect(page.getByTestId("security-runs").locator("li")).toHaveCount(
+    manifest.preprodLedgerRuns.length,
+  );
   await expect(
     page.getByRole("heading", { name: "Protocol risks" }),
   ).toBeVisible();
