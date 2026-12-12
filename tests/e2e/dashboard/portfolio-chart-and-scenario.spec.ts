@@ -251,7 +251,7 @@ test("risk lab: invalid link values fall back to the example with a note", async
 }) => {
   await setup(page);
   await page.goto(
-    "/app/risk?principal=250&haircut=150&adaPrice=abc&protectors=9&shock=-100&shock=-30",
+    "/app/risk?principal=95&haircut=150&adaPrice=abc&protectors=9&shock=-100&shock=-30",
   );
   const note = page.getByTestId("scenario-link-note");
   await expect(note).toHaveAttribute("data-link-valid", "false");
@@ -260,7 +260,7 @@ test("risk lab: invalid link values fall back to the example with a note", async
   await expect(note).toContainText('Price shock ("-100")');
   await expect(note).toContainText("9 protectors cut to the Lab's 3");
   const input = (id: string) => page.locator(`[data-input="${id}"]`);
-  await expect(input("principal")).toHaveValue("250");
+  await expect(input("principal")).toHaveValue("95");
   await expect(input("haircut")).toHaveValue("5");
   await expect(input("adaPrice")).toHaveValue("1");
   await expect(
