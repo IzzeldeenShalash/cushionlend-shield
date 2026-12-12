@@ -350,6 +350,24 @@ export function openApiDocument() {
         CreditView,
         [path("address", TestAddress)],
       ),
+      "/api/v1/credit/{address}/badge.svg": {
+        get: {
+          summary:
+            "Embeddable credit passport badge: a small SVG reading the same record as the credit passport, for example 'CushionLend · Grade A+ · 8/8 repaid' (the borrower's closed loans repaid and the client's grade rule), or a neutral 'No record' when no loan has closed. Served cross-origin with a short public cache; every text in it is escaped. Without the index it answers a neutral 'Record unavailable' badge with status 503. A record of past loans, not a credit rating.",
+          parameters: [path("address", TestAddress)],
+          responses: {
+            "200": {
+              description: "SVG badge",
+              content: { "image/svg+xml": { schema: { type: "string" } } },
+            },
+            "503": {
+              description: "Neutral 'Record unavailable' SVG badge",
+              content: { "image/svg+xml": { schema: { type: "string" } } },
+            },
+            ...errors(400, 429),
+          },
+        },
+      },
       "/api/v1/explorer/tx/{hash}": read(
         "Indexed protocol events in one transaction, with coverage.",
         ExplorerTxView,

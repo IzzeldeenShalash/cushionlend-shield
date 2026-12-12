@@ -26,8 +26,10 @@ import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import heroArt from "../assets/dashboard/home-hero.webp";
 import { CONTRACTS } from "../features/contracts/contracts-view";
+import { InviteBanner } from "../features/credit/invite-banner";
 import { enterDemo, isDemo } from "../features/demo/demo-mode";
 import { startTour } from "../features/demo/tour-session";
+import { EarnCalculator } from "../features/earn/earn-calculator";
 import { useStatusChecks } from "../features/status/checks";
 import { useWallet } from "../features/wallet/wallet-context";
 import { openWalletPanel } from "../features/wallet/wallet-panel";
@@ -998,8 +1000,12 @@ function Status() {
 export default function Landing() {
   return (
     <HomeFrame>
-      <Hero />
+      <div>
+        <InviteBanner />
+        <Hero />
+      </div>
       <CheckCallout />
+      <EarnCalculator />
       <Features />
       <Documentation />
       <Security />

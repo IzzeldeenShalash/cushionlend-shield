@@ -6324,6 +6324,53 @@
         }
       }
     },
+    "/api/v1/credit/{address}/badge.svg": {
+      "get": {
+        "summary": "Embeddable credit passport badge: a small SVG reading the same record as the credit passport, for example 'CushionLend · Grade A+ · 8/8 repaid' (the borrower's closed loans repaid and the client's grade rule), or a neutral 'No record' when no loan has closed. Served cross-origin with a short public cache; every text in it is escaped. Without the index it answers a neutral 'Record unavailable' badge with status 503. A record of past loans, not a credit rating.",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 200,
+              "format": "starts_with",
+              "pattern": "^addr_test1.*"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SVG badge",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "description": "Neutral 'Record unavailable' SVG badge",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/explorer/tx/{hash}": {
       "get": {
         "summary": "Indexed protocol events in one transaction, with coverage.",
