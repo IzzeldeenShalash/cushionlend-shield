@@ -952,7 +952,9 @@ Test fixtures and how to regenerate them are in [fixtures.md](docs/operations/fi
 
 ### Demo
 
-There is no hosted instance. To run the product against Preprod, configure `.env` as above (public Koios works without an index) and run `just frontend`. Then connect a CIP-30 wallet set to Preprod (Eternl was verified). Create a lending offer, add protection, accept it as the borrower and repay; each step shows its Transaction X-Ray before signing and links its confirmed Preprod transaction afterwards.
+The app is live at [cushionlend.pages.dev](https://cushionlend.pages.dev). For a two-minute tour with no wallet, open [cushionlend.pages.dev/?demo=1](https://cushionlend.pages.dev/?demo=1). The live demo's server runs on the team's PC ([how it is hosted](deploy/cloudflare/README.md)); if it is offline, the site still loads and says so.
+
+To run the product yourself against Preprod, configure `.env` as above (public Koios works without an index) and run `just frontend`. Then connect a CIP-30 wallet set to Preprod (Eternl was verified). Create a lending offer, add protection, accept it as the borrower and repay; each step shows its Transaction X-Ray before signing and links its confirmed Preprod transaction afterwards.
 
 ### Documentation
 
