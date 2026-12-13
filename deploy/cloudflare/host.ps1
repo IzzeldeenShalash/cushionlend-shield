@@ -72,7 +72,9 @@ if ($WrCode -ne 0 -or $who -match "not authenticated|wrangler login") {
 
 Step "Pages project '$Project'"
 $list = (Wr pages project list) -join "`n"
-if ($list -notmatch "(?m)^\W*$([regex]::Escape($Project))\W") {
+# Match the name between spaces: the table's box-drawing borders can arrive as
+# letters (code page 437 mojibake), so they cannot anchor the match.
+if ($list -notmatch "(?m)(^|\s)$([regex]::Escape($Project))(\s|$)") {
   # --force: create a classic Pages project, not Wrangler's Workers delegation.
   Invoke-Wrangler pages project create $Project --production-branch main --force
   $list = (Wr pages project list) -join "`n"
